@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+# regress.sh — UVM regression driver for verif/uvm.
+# Usage: scripts/regress.sh <SEEDS> <NUM_PACKETS>
+# Runs base_test, smoke_test and random_test for seeds 1..SEEDS on Verilator,
+# honours known_failures.txt, and writes:
+#   reports/summary.md              — pass/fail/known-fail per test and seed
+#   reports/cov/coverage_merged.json — functional coverage merged across seeds
+#   reports/cov_html/index.html      — code coverage (Verilator --coverage), merged across seeds
+set -u
+cd "$(dirname "$0")/.."
+
+SEEDS=${1:-5}
+NUM_PACKETS=${2:-300}
+REPORTS=reports
+RUN_DIR=$REPORTS/runs
+COV_DIR=$REPORTS/cov
+mkdir -p "$RUN_DIR" "$COV_DIR"
+
+TESTS="base_test smoke_test random_test"
+
+TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.sv \
+  env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
+  env/refmodel.sv env/scoreboard.sv env/cov_collector.sv env/ph_env.sv \
+  seq/ph_seqs.sv tests/ph_tests.sv tb_top.sv"
+UVM_INC="-Ibuild/uvm-core/src -Ibuild/uvm-core/src/macros"
+UVM_SRC="build/uvm-core/src/uvm_pkg.sv"
+DUT_SRC="../../packet_handler.v"
+
+make deps >/dev/null
+
+# ---- build once without code coverage for the functional regression ----
+# SKIP_BUILD=1 reuses an existing obj_dir/Vtb_top (development only).
+if [ "${SKIP_BUILD:-0}" != "1" ]; then
+  echo "== building Verilator simulation =="
+  verilator --binary -j 0 --timing -Wall -Wno-fatal --top-module tb_top \
+    +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top \
+    > "$RUN_DIR/build.log" 2>&1 || { echo "BUILD FAILED"; cat "$RUN_DIR/build.log"; exit 1; }
+fi
+
+is_known_fail() {
+  local t=$1 s=$2
+  [ -f known_failures.txt ] || return 1
+  grep -vE '^\s*(#|$)' known_failures.txt | \
+    awk -v t="$t" -v s="$s" '$1==t && $2==s {found=1} END{exit !found}'
+}
+
+SUMMARY=$REPORTS/summary.md
+{
+  echo "# UVM regression summary (packet_handler V2)"
+  echo
+  echo "- seeds: 1..$SEEDS, num_packets(random)=$NUM_PACKETS"
+  echo "- simulator: $(verilator --version)"
+  echo
+  echo "| test | seed | result |"
+  echo "|---|---|---|"
+} > "$SUMMARY"
+
+overall=0
+for t in $TESTS; do
+  for s in $(seq 1 "$SEEDS"); do
+    log="$RUN_DIR/${t}_seed${s}.log"
+    covf="$COV_DIR/${t}_seed${s}.json"
+    echo "== running $t seed=$s =="
+    ./obj_dir/Vtb_top +UVM_TESTNAME=$t +SEED=$s +NUM_PACKETS=$NUM_PACKETS \
+      +COV_FILE=$covf > "$log" 2>&1
+    if grep -q "TEST PASS" "$log" && ! grep -q "%Error" "$log"; then
+      if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="PASS"; fi
+    else
+      if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="FAIL"; overall=1; fi
+    fi
+    echo "| $t | $s | $res |" >> "$SUMMARY"
+    echo "   -> $res"
+  done
+done
+
+# ---- merge functional coverage across seeds ----
+echo "== merging functional coverage =="
+python3 scripts/merge_cov.py "$COV_DIR" "$REPORTS/cov/coverage_merged.json" >> "$SUMMARY" 2>&1 \
+  || echo "coverage merge failed" >> "$SUMMARY"
+
+# ---- code coverage: rebuild with --coverage, rerun all seeds, merge, HTML ----
+# SKIP_COV_BUILD=1 skips the (heavy) coverage build (development only).
+if [ "${SKIP_COV_BUILD:-0}" != "1" ]; then
+echo "== collecting code coverage (Verilator --coverage) =="
+verilator --binary -j 0 --timing -Wall -Wno-fatal --coverage --top-module tb_top \
+  +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
+  > "$RUN_DIR/build_cov.log" 2>&1 || echo "code-coverage build failed"
+fi
+if [ -x obj_dir/Vtb_top_cov ]; then
+  rm -f "$COV_DIR"/code_*.dat
+  for t in $TESTS; do
+    for s in $(seq 1 "$SEEDS"); do
+      (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
+        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null > /dev/null 2>&1)
+      [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"
+    done
+  done
+  if ls "$COV_DIR"/code_*.dat >/dev/null 2>&1; then
+    mkdir -p "$REPORTS/cov_html"
+    # annotated per-file sources (best effort)
+    verilator_coverage --annotate "$REPORTS/cov_html" --annotate-all \
+      $(ls "$COV_DIR"/code_*.dat) > "$RUN_DIR/cov_report.log" 2>&1 || true
+    # HTML index with the merged per-file summary
+    python3 scripts/cov_html.py $(ls "$COV_DIR"/code_*.dat) "$REPORTS/cov_html" >> "$RUN_DIR/cov_report.log" 2>&1 || true
+    echo "- code coverage HTML: reports/cov_html/index.html (annotated sources in the same dir)" >> "$SUMMARY"
+  fi
+fi
+
+echo >> "$SUMMARY"
+if [ $overall -eq 0 ]; then
+  echo "REGRESSION RESULT: PASS (known-fails allowed per known_failures.txt)" | tee -a "$SUMMARY"
+else
+  echo "REGRESSION RESULT: FAIL" | tee -a "$SUMMARY"
+fi
+exit $overall

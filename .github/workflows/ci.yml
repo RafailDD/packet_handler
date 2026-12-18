@@ -108,6 +108,30 @@ jobs:
         name: verilator-uvm-logs
         path: tests/uvm/logs/
 
+  # UVM verification environment regression (verif/uvm): runs on every pull
+  # request with fixed seeds; uploads the summary + coverage reports.
+  verif-uvm:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    # The UVM library needs a newer Verilator than Ubuntu's apt package, so run
+    # the regression inside the official image (same as the verilator-uvm job).
+    - name: Run UVM regression (Verilator v5.052 container, fixed seeds)
+      run: |
+        docker run --rm --entrypoint bash -v "$PWD":/work -w /work \
+          verilator/verilator:v5.052 -c \
+          "apt-get update && apt-get install -y --no-install-recommends ca-certificates git make z3 perl perl-doc python3 && make -C verif/uvm regress SEEDS=5"
+
+    - name: Upload UVM regression reports
+      if: always()
+      uses: actions/upload-artifact@v4
+      with:
+        name: verif-uvm-reports
+        path: |
+          verif/uvm/reports/
+
   synthesis:
     if: github.ref_name != 'claude-experimenting' || contains(github.event.head_commit.message, '[run ci]')
     runs-on: ubuntu-latest
@@ -251,10 +275,14 @@ jobs:
           exit 1
         fi
 
-        # (b) no hierarchical DUT references under verif/
+        # (b) no hierarchical DUT references under verif/. The DUT instance in
+        # verif/uvm/tb_top.sv is named "dut"; only top-level port connections
+        # are allowed, i.e. any dotted path through "dut" must end in a
+        # top-level port name.
         if [ -d verif ]; then
-          ports='i_clk|i_rst_n|i_data|i_valid|i_last|o_ready|o_data|o_valid|i_ready|o_packetLost'
-          viol=$(grep -rhoE '[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+' verif/ \
+          ports='i_clk|i_rst_n|i_data|i_valid|i_last|o_ready|o_data|o_valid|i_ready|o_packetLost|o_msgLengthError'
+          viol=$( { grep -rhoE '\bdut(\.[A-Za-z_][A-Za-z0-9_]*)+' verif/ ; \
+                    grep -rhoE '[A-Za-z_][A-Za-z0-9_]*\.dut(\.[A-Za-z_][A-Za-z0-9_]*)+' verif/ ; } \
                  | awk -F. '{print $NF}' | sort -u | grep -vE "^(${ports})$" || true)
           if [ -n "$viol" ]; then
             echo "::error::verif/ references non-port DUT members (hierarchical references are forbidden; only top-level port connections in the top-level testbench are allowed): $viol"
