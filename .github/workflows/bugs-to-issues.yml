@@ -1,0 +1,68 @@
+name: Bugs to Issues
+
+# On every push to claude-main, open a GitHub issue for each newly added
+# bugs/BUG-*.md that has no "issue:" line yet, then write the issue number
+# back into the file (title = first line of the file, body = file contents,
+# labels: bug + verification).
+on:
+  push:
+    branches: [ "claude-main" ]
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  bugs-to-issues:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Make sure the labels exist
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      run: |
+        gh label create bug --description "Verification bug report" --color d73a4a || true
+        gh label create verification --description "Verification" --color 0075ca || true
+
+    - name: Open an issue for each new bug file without an "issue:" line
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        BEFORE: ${{ github.event.before }}
+        AFTER: ${{ github.sha }}
+      run: |
+        set -euo pipefail
+
+        if [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
+          newfiles=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'bugs/BUG-*.md' || true)
+        else
+          newfiles=$(git ls-files 'bugs/BUG-*.md' || true)
+        fi
+
+        touched=0
+        for f in $newfiles; do
+          [ -f "$f" ] || continue
+          if grep -qE '^issue:' "$f"; then
+            echo "$f already has an issue link, skipping"
+            continue
+          fi
+          title=$(head -n 1 "$f" | sed 's/^#[[:space:]]*//')
+          num=$(gh issue create --title "$title" --body-file "$f" \
+                --label bug --label verification --json number --jq '.number')
+          sed -i "1a issue: #$num" "$f"
+          touched=1
+          echo "Opened issue #$num for $f"
+        done
+
+        if [ "$touched" -eq 1 ]; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bugs/
+          git commit -m "bugs: link new BUG files to their GitHub issues [skip ci]"
+          git push
+        else
+          echo "No new bug files needed an issue."
+        fi
