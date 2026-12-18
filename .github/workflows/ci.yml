@@ -213,3 +213,70 @@ jobs:
           build/**/*.log
           build/**/reports/**
           build/**/outputs/*.gds
+
+  # PR guards for the spec/verif/design separation (see "Roles and boundaries"
+  # in AGENTS.md):
+  #   (a) a PR must not change design paths and verif//bugs/ at the same time;
+  #   (b) nothing under verif/ may reference the DUT hierarchically (only
+  #       top-level port connections in the top-level testbench are allowed);
+  #   (c) docs/spec.md may only change in a PR whose title starts with "[spec]".
+  spec-guards:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        fetch-depth: 0
+
+    - name: Fetch the PR base branch
+      run: git fetch origin "${{ github.event.pull_request.base.ref }}"
+
+    - name: Enforce spec/verif/design guards
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        HEAD_SHA: ${{ github.sha }}
+        PR_TITLE: ${{ github.event.pull_request.title }}
+      run: |
+        set -euo pipefail
+
+        changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
+        echo "Changed files in this PR:"; echo "$changed"
+
+        # (a) design paths vs verif//bugs/ in the same PR
+        design=$(echo "$changed" | grep -E '^(packet_handler\.v|macros/|synth/|flow/)' || true)
+        verifbugs=$(echo "$changed" | grep -E '^(verif/|bugs/)' || true)
+        if [ -n "$design" ] && [ -n "$verifbugs" ]; then
+          echo "::error::This PR changes both design paths (packet_handler.v, macros/, synth/, flow/) and verif//bugs/ in the same PR. Split them: design changes and verification changes must not mix. Design:[$design] Verif/bugs:[$verifbugs]"
+          exit 1
+        fi
+
+        # (b) no hierarchical DUT references under verif/
+        if [ -d verif ]; then
+          ports='i_clk|i_rst_n|i_data|i_valid|i_last|o_ready|o_data|o_valid|i_ready|o_packetLost'
+          viol=$(grep -rhoE '[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)+' verif/ \
+                 | awk -F. '{print $NF}' | sort -u | grep -vE "^(${ports})$" || true)
+          if [ -n "$viol" ]; then
+            echo "::error::verif/ references non-port DUT members (hierarchical references are forbidden; only top-level port connections in the top-level testbench are allowed): $viol"
+            exit 1
+          fi
+          internal='ph_fifo_mem|sky130_sram|packetTracker|tracker_valid|in_state|in_streamId|in_stream_idx|in_packetLost|shiftReg|fifo_wr_ptr|fifo_rd_ptr|fifo_count|fifo_full|fifo_wr_en|fifo_rd_en|fifo_valid|fifo_data|fifo_last|fifo_pop|fbuf|mem_rd|mem_rdata|mem_words|o_packetLostReg'
+          hit=$(grep -rEn "$internal" verif/ || true)
+          if [ -n "$hit" ]; then
+            echo "::error::verif/ mentions DUT-internal names:"; echo "$hit"
+            exit 1
+          fi
+        fi
+
+        # (c) docs/spec.md only in "[spec]" PRs
+        if echo "$changed" | grep -q '^docs/spec\.md$'; then
+          case "$PR_TITLE" in
+            '[spec]'*) : ;;
+            *)
+              echo "::error::docs/spec.md changed but the PR title does not start with \"[spec]\": $PR_TITLE"
+              exit 1
+              ;;
+          esac
+        fi
+
+        echo "spec-guards: OK"

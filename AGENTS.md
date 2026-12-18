@@ -4,16 +4,50 @@
 
 `packet_handler` is a Verilog RTL module that receives 32-bit words over an
 AXI-stream-like handshake, assembles them into packets (8-byte header +
-variable-length payload), parses the header fields (`msgLength`, `streamId`,
-`seqNumber`), and emits the payload on a 296-bit output bus. It also tracks
-per-stream sequence numbers and pulses `o_packetLost` when a gap is detected.
+variable-length payload of 1–37 bytes), and emits the payload on a 296-bit
+output bus. It also tracks per-stream sequence numbers and pulses
+`o_packetLost` when a gap is detected.
 
 - **Language**: Verilog / SystemVerilog (RTL)
-- **Main RTL**: `packet_handler.v` — single-file module with a 256-deep input
-  FIFO, a one-hot 4-state output FSM, and per-stream sequence tracking
+- **Main RTL**: `packet_handler.v` — single-file module (DUT)
 - **Repo**: <https://github.com/RafailDD/packet_handler>
 - **Primary branch**: `claude-main` (also `main`, `jules-experimenting`)
 - **License**: MIT (see `LICENSE`)
+
+## Design specification
+
+The **black-box specification** of the DUT is [docs/spec.md](docs/spec.md).
+It is the single source of truth for everything observable at the top-level
+ports: ports, reset, input/output handshakes, packet format, exact `o_data`
+placement for every legal payload length, `o_packetLost` semantics, latency
+and throughput bounds, and the behaviour for illegal input. Items still
+awaiting an owner decision are tagged `[OPEN]` there and listed in its
+"Open questions for the owner" section. Implementation details live in
+[docs/design-notes.md](docs/design-notes.md) (design agents only).
+
+## Roles and boundaries
+
+- **VERIFICATION AGENTS** may read only `AGENTS.md`, `docs/spec.md`,
+  `docs/vplan.md`, `bugs/`, `verif/` (plus the root `Makefile` and CI
+  workflow for tool setup). They never open the RTL or anything derived
+  from it: `packet_handler.v`, `macros/`, `synth/`, `flow/`, `edacrux/`,
+  `docs/design-notes.md` and other design docs, any diagrams, and the old
+  `tests/`. They never change design files. When the DUT disagrees with the
+  spec they write `bugs/BUG-NNN.md` and never weaken a check.
+- **DESIGN AGENTS** may read `AGENTS.md`, `docs/spec.md`, `docs/vplan.md`,
+  `docs/design-notes.md`, `bugs/`, GitHub issues and the design files. They
+  never open `verif/` or `tests/`. They fix the RTL to match the spec; when
+  spec and bug report disagree they mark the bug "needs spec decision" and
+  stop.
+- Only the owner changes `docs/spec.md` (pull requests titled "`[spec]` …").
+  Pull request titles start with `[spec]`, `[verif]` or `[design]`.
+- Bug file format (`bugs/BUG-NNN.md`): first line
+  `# BUG-NNN: <feature>: <symptom>`; then Status (open / needs spec decision
+  / fixed / verified fixed); Spec section violated; vplan item; How to
+  reproduce (exact make command, test, seed); Expected (per spec) vs
+  Observed (port-level values and cycle numbers); Minimal stimulus described
+  in words; Severity. Never paste testbench code into a bug file, never
+  guess about RTL internals.
 
 ## FOSS / Open-Source Tooling Philosophy
 
@@ -42,38 +76,28 @@ every flow; do not introduce proprietary tools:
 packet_handler.v              # Main RTL module (DUT) — single file
 Makefile                      # Unified entry point for every flow (run `make` for help)
 LICENSE                       # MIT
-.github/workflows/ci.yml       # GitHub Actions CI (5 jobs: test, verilator-uvm, synthesis, siliconcompiler, asic)
-docs/                         # Evaluations and design notes
+AGENTS.md                     # This rulebook
+PROGRESS.md                   # Agent work log / decisions
+docs/
+  spec.md                     # Black-box specification (single source of truth)
+  design-notes.md             # Implementation details (design agents only)
   flow_manager_evaluation.md  #   SiliconCompiler vs Bender/Edalize/LogikBench
   memory_options.md           #   FIFO memory options (flops vs Sky130 SRAM macro)
   tardigrade_evaluation.md    #   Tardigrade synthesis evaluation
+.github/workflows/
+  ci.yml                      # GitHub Actions CI
+  bugs-to-issues.yml          # opens a GitHub issue for each new bugs/BUG-*.md
+bugs/                         # verification bug reports (BUG-NNN.md)
+verif/                        # verification environment (black-box only)
 edacrux/                      # EDACrux flows (LintCrux, SimCrux, WaveCrux, NetCrux)
 flow/                         # SiliconCompiler flows
-  sc_flow.py                  #   one design description, every flow: lint/sim/cocotb/uvm/syn/asic
-  tools/                      #   project SC tasks: UVM (Verilator, xezim), Tardigrade
-  Dockerfile                  #   packet-handler-eda image: sc_runner + cocotb + z3
 macros/
-  sky130_sram_model.v         #   simulation model of the Sky130 OpenRAM macro (SRAM=1)
-tests/
-  tb_smoke.v                  #   legacy Verilog smoke test (visual inspection)
-  tb_basic_sv.sv              #   standalone SystemVerilog TB (Icarus-compatible)
-  tb_uvm_sv.sv                #   pure SV "UVM-style" OOP TB (Verilator)
-  tb_cocotb.py                #   cocotb test suite (8 registered tests, self-checking)
-  benchmark.py                #   Python micro-benchmark (not a hardware test)
-  README.md                   #   Verification environment guide
-  uvm/                        #   standard IEEE 1800.2 UVM environment
-    tb_top.sv                 #     self-contained UVM testbench (the only compiled file)
-    Makefile                  #     xezim and Verilator UVM flows
-    verilator.vlt             #     Verilator lint/coverage waivers
-    env/, seq/, tests/, packet_if.sv  # split-out copies (keep in sync with tb_top.sv)
-synth/
-  synth.tcl                   #   Yosys synthesis script (Sky130 HD, timing-driven ABC)
-  packet_handler.sdc          #   timing constraints (clock, I/O delays)
-  sta.tcl                     #   OpenSTA script
-  scripts/synth_parse.py      #   summarizes synth + STA logs (area, WNS, TNS, Fmax)
+  sky130_sram_model.v         # simulation model of the Sky130 OpenRAM macro (SRAM=1)
+tests/                        # legacy testbenches (design-side, not for verif agents)
+synth/                        # Yosys synthesis + OpenSTA flow
 wavedrom_diagrams/            # WaveDrom timing diagrams
-TerosHDL_diagrams/            # TerosHDL module/FSM docs (STALE — predates the FIFO)
-sigasi_diagrams/              # Sigasi block diagram (STALE — predates the FIFO)
+TerosHDL_diagrams/            # TerosHDL module/FSM docs
+sigasi_diagrams/              # Sigasi block diagram
 ```
 
 ## Build & Verification Commands
@@ -130,7 +154,7 @@ make netcrux                          # open schematic
 | `WAVE=1` | dump waveforms (`.vcd` / `.fst`) |
 | `GUI=1` | implies `WAVE=1`, opens GTKWave after run |
 | `TB=<name>` | select testbench for `icarus` / `verilator` |
-| `SRAM=1` | use Sky130 SRAM macro for FIFO (defines `PH_SKY130_SRAM`) |
+| `SRAM=1` | use Sky130 SRAM macro for the input buffering (defines `PH_SKY130_SRAM`) |
 | `CLK_PERIOD_NS=<ns>` | synthesis clock target (default 10) |
 | `make clean` | remove generated sim/synth/UVM/EDACrux outputs |
 
@@ -140,7 +164,7 @@ Simulation logs go to `tests/logs/` (kept by `make clean`).
 
 `.github/workflows/ci.yml` runs on pushes/PRs to `main`, `jules-experimenting`,
 `claude-main` (and `claude-experimenting` only with `[run ci]` in the commit
-message), plus manual dispatch. Five jobs:
+message), plus manual dispatch. Jobs:
 
 | Job | What it runs |
 |---|---|
@@ -149,48 +173,22 @@ message), plus manual dispatch. Five jobs:
 | `synthesis` | `make synth` + `make synth_parse` (flops and SRAM=1), uploads reports |
 | `siliconcompiler` | lint, sim, cocotb, UVM, syn via `make sc` in the `packet-handler-eda` image |
 | `asic` | RTL-to-GDS via `make sc ARGS="asic [--sram]"` (manual dispatch + pushes to `main`/`claude-main` only, ~80 min flops / ~11 min sram) |
+| `spec-guards` | PR guards: design/verif separation, no hierarchical DUT references in `verif/`, `[spec]` PR title for `docs/spec.md` changes |
+
+`.github/workflows/bugs-to-issues.yml` runs on pushes to `claude-main` and
+opens a GitHub issue (labels `bug`, `verification`) for every new
+`bugs/BUG-*.md` that has no `issue:` line, then writes the issue number back
+into the file.
 
 All jobs must pass before merging.
 
 ## Coding Conventions
 
-- **RTL style**: Single-file module (`packet_handler.v`), one-hot FSM encoding,
-  async-asserted active-low reset (`i_rst_n`). Memory arrays are written from
-  reset-free always blocks for RAM inference; validity flags (`tracker_valid`)
-  are reset explicitly.
-- **Lint-clean**: Must pass `verilator --lint-only -Wall` with zero errors.
-  Use `/* verilator lint_off ... */` pragmas sparingly for intentional
-  constructs (e.g., `TIMESCALEMOD`, `UNUSEDSIGNAL`).
-- **Header comments**: RTL files start with a block comment describing the
-  module, interfaces, and synthesis notes.
-- **FIFO memory**: Default is a behavioral model; `PH_SKY130_SRAM` define
-  swaps in the Sky130 OpenRAM macro. The RTL never changes between builds —
-  only `ph_fifo_mem`'s body does.
-- **Testbenches**: Add new tests to the cocotb suite (`tests/tb_cocotb.py`) for
-  self-checking randomized/edge-case tests. Keep `tests/uvm/tb_top.sv` and its
-  split-out copies in `env/`, `seq/`, `tests/` in sync.
-- **No proprietary tools**: Stick to the FOSS toolchain listed above.
-- **Docs**: The TerosHDL/Sigasi diagrams are stale (pre-FIFO); regenerate them
-  from current RTL before relying on them.
-
-## Packet Format
-
-| Field | Size | Range | Notes |
-|---|---|---|---|
-| `msgLength` | 2 bytes | 9–45 | Total packet size (header + data) in bytes |
-| `streamId` | 2 bytes | 1–32 | Identifies the stream |
-| `seqNumber` | 4 bytes | starts at 1 | Increments per packet per stream |
-
-All fields are **little-endian**. Header is 8 bytes; payload follows.
-Bytes are sent MSB-first on the 32-bit `i_data` word.
-
-## Known Testbench Limitations
-
-- `tb_basic_sv` and `tb_uvm_sv` print PASSED unconditionally (no output comparison).
-- Only the **cocotb suite** checks `o_data` correctness.
-- The UVM scoreboard only checks input-side header fields (not DUT outputs).
-- `test_fifo_full_backpressure` and `test_max_length_packet` in `tb_cocotb.py`
-  are missing the `@cocotb.test()` decorator and are not run.
+- **RTL style** and lint rules are design-side: see
+  [docs/design-notes.md](docs/design-notes.md).
+- **No proprietary tools**: stick to the FOSS toolchain listed above.
+- **Verification agents**: add self-checking tests under `verif/` against
+  `docs/spec.md` only; report DUT mismatches in `bugs/`.
 
 ## Roadmap (from README)
 
