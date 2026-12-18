@@ -300,6 +300,7 @@ endclass
 module tb_top;
     logic clk;
     logic rst_n;
+    logic o_msgLengthError;
 
     packet_if vif(.clk(clk), .rst_n(rst_n));
 
@@ -313,7 +314,8 @@ module tb_top;
         .o_data(vif.o_data),
         .o_ready(vif.o_ready),
         .o_valid(vif.o_valid),
-        .o_packetLost(vif.o_packetLost)
+        .o_packetLost(vif.o_packetLost),
+        .o_msgLengthError(o_msgLengthError)
     );
 
     initial begin
