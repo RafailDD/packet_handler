@@ -165,6 +165,7 @@ module tb_verilator_uvm;
     logic o_ready;
     logic o_valid;
     logic o_packetLost;
+    logic o_msgLengthError;
 
     packet_handler dut (
         .i_clk(clk),
@@ -176,7 +177,8 @@ module tb_verilator_uvm;
         .o_data(o_data),
         .o_ready(o_ready),
         .o_valid(o_valid),
-        .o_packetLost(o_packetLost)
+        .o_packetLost(o_packetLost),
+        .o_msgLengthError(o_msgLengthError)
     );
 
     initial begin
