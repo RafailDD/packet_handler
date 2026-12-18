@@ -1,0 +1,5 @@
+# known_failures.txt — tests that fail because of a known open DUT bug.
+# Format: <test name> <seed> <BUG-NNN>
+# Such entries are reported as "known-fail" in reports/summary.md and do
+# not block CI. Any other failure fails the regression.
+# (no known failures at the moment)
