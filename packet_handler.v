@@ -2,8 +2,9 @@
 // packet_handler.v
 //
 // 32-bit serial-to-parallel packet handler with a 256-deep input FIFO,
-// header parsing (msgLength / streamId / seqNumber) and per-stream
-// sequence-number continuity checking with a 1-cycle o_packetLost pulse.
+// header parsing (msgLength / streamId / seqNumber), per-stream
+// sequence-number continuity checking with a 1-cycle o_packetLost pulse,
+// and msgLength validation with a 1-cycle o_msgLengthError pulse.
 //
 // Synthesis notes:
 //   * One-hot FSM encoding for high-frequency operation. A Vivado-style
@@ -43,7 +44,8 @@ module packet_handler (
     input  wire         i_ready,
 
     /* status */
-    output wire         o_packetLost
+    output wire         o_packetLost,
+    output wire         o_msgLengthError
 );
 
     //--------------------------------------------------------------------------
@@ -180,7 +182,10 @@ module packet_handler (
     /* verilator lint_off UNUSEDSIGNAL */
     reg  [15:0]               in_streamId;
     /* verilator lint_on  UNUSEDSIGNAL */
+    reg  [15:0]               in_msgLength;
+    reg  [8:0]                in_payload_cnt;
     reg                       in_packetLost;
+    reg                       in_msgLengthError;
 
     reg  [31:0]               packetTracker [0:NUM_STREAMS-1];
     reg  [NUM_STREAMS-1:0]    tracker_valid;
@@ -190,7 +195,19 @@ module packet_handler (
     wire [31:0]               in_seqNumber_be = {i_data[7:0],   i_data[15:8],
                                                  i_data[23:16], i_data[31:24]};
 
-    assign o_packetLost = in_packetLost;
+    // SPEC-7.1 check, evaluated when the final word of a packet is accepted:
+    // msgLength must be in 9..45 and the received payload word count n must
+    // equal ceil((msgLength - 8) / 4). n counts the final word itself.
+    wire        msgLen_range_ok = (in_msgLength >= 16'd9) &&
+                                  (in_msgLength <= 16'd45);
+    wire [16:0] payload_bytes   = ({1'b0, in_msgLength} >= 17'd8) ?
+                                  ({1'b0, in_msgLength} - 17'd8) : 17'd0;
+    wire [16:0] n_expected      = (payload_bytes + 17'd3) >> 2;
+    wire [16:0] n_actual        = {8'd0, in_payload_cnt} + 17'd1;
+    wire        msgLen_bad      = !msgLen_range_ok || (n_actual != n_expected);
+
+    assign o_packetLost     = in_packetLost;
+    assign o_msgLengthError = in_msgLengthError;
 
     // Tracker memory write - no reset, RAM inference friendly.
     always @(posedge i_clk) begin
@@ -199,20 +216,25 @@ module packet_handler (
         end
     end
 
-    // Tracker control / packetLost pulse.
+    // Tracker control / packetLost + msgLengthError pulses.
     always @(posedge i_clk or negedge i_rst_n) begin
         if (!i_rst_n) begin
-            in_state      <= IN_W1;
-            in_streamId   <= 16'd0;
-            in_packetLost <= 1'b0;
-            tracker_valid <= {NUM_STREAMS{1'b0}};
+            in_state          <= IN_W1;
+            in_streamId       <= 16'd0;
+            in_msgLength      <= 16'd0;
+            in_payload_cnt    <= 9'd0;
+            in_packetLost     <= 1'b0;
+            in_msgLengthError <= 1'b0;
+            tracker_valid     <= {NUM_STREAMS{1'b0}};
         end else begin
-            in_packetLost <= 1'b0;          // default: deassert (1-cycle pulse)
+            in_packetLost     <= 1'b0;      // default: deassert (1-cycle pulse)
+            in_msgLengthError <= 1'b0;      // default: deassert (1-cycle pulse)
             if (fifo_wr_en) begin
                 case (in_state)
                     IN_W1: begin
-                        in_streamId <= {i_data[7:0], i_data[15:8]};
-                        in_state    <= IN_W2;
+                        in_msgLength <= {i_data[23:16], i_data[31:24]};
+                        in_streamId  <= {i_data[7:0], i_data[15:8]};
+                        in_state     <= IN_W2;
                     end
                     IN_W2: begin
                         tracker_valid[in_stream_idx] <= 1'b1;
@@ -220,10 +242,20 @@ module packet_handler (
                             (packetTracker[in_stream_idx] + 32'd1) != in_seqNumber_be) begin
                             in_packetLost <= 1'b1;
                         end
-                        in_state <= i_last ? IN_W1 : IN_DATA;
+                        if (i_last) begin
+                            in_state <= IN_W1;
+                        end else begin
+                            in_payload_cnt <= 9'd0;
+                            in_state       <= IN_DATA;
+                        end
                     end
                     IN_DATA: begin
-                        if (i_last) in_state <= IN_W1;
+                        if (i_last) begin
+                            in_state <= IN_W1;
+                            if (msgLen_bad) in_msgLengthError <= 1'b1;
+                        end else if (in_payload_cnt != {9{1'b1}}) begin
+                            in_payload_cnt <= in_payload_cnt + 1'b1;
+                        end
                     end
                     default: in_state <= IN_W1;
                 endcase
