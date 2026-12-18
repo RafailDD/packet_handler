@@ -55,3 +55,25 @@ Decisions taken while writing `docs/spec.md` from the RTL (read-only):
 
 Out of scope per the task: no testbench, no verification plan, no RTL
 changes.
+
+## Owner decisions on the open questions (applied to docs/spec.md)
+
+The owner answered the four open questions; the spec was updated in this same
+`[spec]` PR and SPEC-8 now records them as resolved:
+
+1. **OQ-1 → Alternative B**: `msgLength` is cross-checked at packet completion
+   (range 9–45 and `ceil((msgLength-8)/4)` == received payload word count);
+   a mismatch pulses the new one-cycle output `o_msgLengthError` (cycle after
+   the final word is accepted; packet still framed by `i_last` and emitted
+   normally). Mechanism choice (dedicated pulse port rather than reusing
+   `o_packetLost`) made by the spec writer under B; owner may override.
+2. **OQ-2 → Alternative A**: payload > 37 bytes declared illegal input,
+   out of contract (SPEC-7.2).
+3. **OQ-3 → Alternative A**: `streamId` outside 1–32 declared illegal input,
+   out of contract (SPEC-7.3).
+4. **OQ-4 → Alternative A**: `i_last` on a header word declared illegal input;
+   reset is the documented recovery (SPEC-7.4).
+
+RTL impact: only OQ-1B needs a design change (`o_msgLengthError` port + check) —
+left for a design agent in a separate `[design]` PR, per the roles in
+AGENTS.md. This session made no RTL changes.

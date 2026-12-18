@@ -9,9 +9,9 @@ reading the RTL.
 Status tags:
 
 - **[CONFIRMED]** — intended, well-defined behaviour.
-- **[OPEN]** — the RTL does something surprising, lossy, or intent-ambiguous
-  here. The item is **not** guaranteed; see SPEC-9 "Open questions for the
-  owner" for the current behaviour, alternatives, and a recommendation.
+- **[OPEN]** — the item was surprising, lossy, or intent-ambiguous in the
+  RTL and awaited an owner decision. See SPEC-8 "Open questions for the
+  owner"; **all items are currently resolved** (none open).
 
 Cycle convention: all sequential behaviour is sampled on the rising edge of
 `i_clk`. "Cycle N" is the interval ending at the N-th rising edge; a signal
@@ -36,6 +36,7 @@ Cycle convention: all sequential behaviour is sampled on the rising edge of
 | `o_valid` | output | 1 | DUT handshake: `o_data` holds a complete payload when `o_valid` = 1. |
 | `i_ready` | input | 1 | Receiver handshake: the output word is consumed iff `i_ready` = 1. |
 | `o_packetLost` | output | 1 | One-cycle pulse signalling a sequence-number gap (see SPEC-5). |
+| `o_msgLengthError` | output | 1 | One-cycle pulse flagging an out-of-range or inconsistent `msgLength` (see SPEC-7.1). |
 
 ### SPEC-1.2 Clock and reset [CONFIRMED]
 
@@ -49,7 +50,8 @@ Cycle convention: all sequential behaviour is sampled on the rising edge of
   - `o_ready` = 1 (the input buffer is empty),
   - `o_valid` = 0,
   - `o_data` = 0,
-  - `o_packetLost` = 0.
+  - `o_packetLost` = 0,
+  - `o_msgLengthError` = 0.
 - Reset discards **all** buffered words, including a partially received
   packet, and clears all per-stream sequence history (see SPEC-5.5 and
   SPEC-6.5). No error or indication is raised for the discarded data.
@@ -110,8 +112,10 @@ whole 32-bit words. The last word of the packet is marked with `i_last` = 1.
 ### SPEC-3.3 Field ranges [CONFIRMED]
 
 - `msgLength`: total packet size in bytes (header + payload), legal range
-  **9–45**, i.e. payload length **1–37 bytes**.
-- `streamId`: identifies the stream, legal range **1–32**.
+  **9–45**, i.e. payload length **1–37 bytes**. Out-of-range or inconsistent
+  values are illegal input and are flagged per SPEC-7.1.
+- `streamId`: identifies the stream, legal range **1–32**. Values outside
+  this range are illegal input (SPEC-7.3).
 - `seqNumber`: 32-bit, starts at 1, expected to increment by exactly 1 per
   packet of the same stream (modulo 2³², see SPEC-5.3).
 
@@ -284,36 +288,40 @@ error, data loss, or spurious output.
 
 ## SPEC-7 Illegal and unusual input
 
-### SPEC-7.1 `msgLength` out of range or inconsistent [OPEN]
+### SPEC-7.1 `msgLength` out of range or inconsistent [CONFIRMED]
 
-The DUT frames packets **solely by `i_last`**; `msgLength` is parsed but never
-used to delimit or validate the packet. Out-of-range values (e.g. < 9 or
-> 45) and values inconsistent with the actual number of words before
-`i_last` are silently accepted, and the output follows `i_last`. See OQ-1.
+Packet framing is **solely by `i_last`** — `msgLength` never delimits the
+packet, and a flagged packet is still emitted normally on the output side.
+However, `msgLength` is validated when a packet completes:
 
-### SPEC-7.2 Payload longer than 37 bytes [OPEN]
+- When the final word of a packet (`i_last` = 1) is accepted, the DUT checks
+  that **9 ≤ `msgLength` ≤ 45** and that the number of payload words
+  actually received, `n`, equals `ceil((msgLength − 8) / 4)`.
+- If either check fails, `o_msgLengthError` pulses 1 for exactly one clock
+  cycle, high during the cycle immediately **after** the cycle in which the
+  final word was accepted (same input-side timing as `o_packetLost`,
+  SPEC-5.4). The pulse is only an indication; it does not alter `o_data`,
+  `o_valid`, or `o_packetLost`.
+- If both checks pass, `o_msgLengthError` stays 0.
 
-Only reachable when `i_last` arrives later than `msgLength` implies. The
-output bus is 296 bits wide, so the earliest payload bytes are silently
-dropped and `o_data` holds only the last 37 bytes' worth of bits (see the L=37
-row of SPEC-4.2). See OQ-2.
+### SPEC-7.2 Payload longer than 37 bytes — illegal input [CONFIRMED]
 
-### SPEC-7.3 `streamId` outside 1–32 [OPEN]
+A payload longer than 37 bytes (more than 10 payload words before `i_last`)
+violates the packet format of SPEC-3 and is **illegal input**. The DUT's
+behaviour for it is out of contract and not specified by this spec.
 
-No error is raised. The stream is selected by the low 5 bits of `streamId`
-minus 1, so values alias modulo 32: `streamId` = 0 behaves exactly like
-`streamId` = 32, `streamId` = 33 like `streamId` = 1, and in general
-`streamId` = s and s + 32k share one sequence tracker. See OQ-3.
+### SPEC-7.3 `streamId` outside 1–32 — illegal input [CONFIRMED]
 
-### SPEC-7.4 `i_last` during the header [OPEN]
+`streamId` values outside 1–32 are **illegal input**; the DUT's behaviour for
+them is out of contract and not specified by this spec.
 
-- `i_last` = 1 on the first header word is ignored by the loss detector; the
-  next word is still treated as the `seqNumber` word.
-- `i_last` = 1 on the `seqNumber` word ends the loss-detection packet, but the
-  output side still waits for at least one payload word; the next packet's
-  words are consumed as that payload.
-- In both cases packet framing on the two sides desynchronizes and only a
-  reset restores alignment. See OQ-4.
+### SPEC-7.4 `i_last` during the header — illegal input [CONFIRMED]
+
+Asserting `i_last` on either header word violates the packet format (a legal
+packet has at least one payload word, since `msgLength` ≥ 9) and is **illegal
+input**; the DUT's behaviour is out of contract and not specified. The
+documented recovery mechanism from any resulting misalignment is a reset
+(SPEC-7.5).
 
 ### SPEC-7.5 Reset mid-packet [CONFIRMED]
 
@@ -333,60 +341,18 @@ consumed.
 
 ## SPEC-8 Open questions for the owner
 
-Each item lists the RTL's current (port-observable) behaviour, at least one
-alternative, and a recommendation. Until the owner decides, these behaviours
-are **not** guaranteed by this spec.
+**None remain open.** The owner resolved all four questions raised during
+specification; the decisions are recorded here and are now normative parts of
+this spec.
 
-### OQ-1 — `msgLength` is parsed but unused for framing
+| Item | Topic | Owner decision | Where it landed |
+|---|---|---|---|
+| OQ-1 | `msgLength` unused for framing | **Alternative B**: cross-check `msgLength` (range 9–45 and consistency with the received payload word count) at packet completion and flag mismatches | New one-cycle pulse output `o_msgLengthError`, specified in SPEC-1.1 and SPEC-7.1 |
+| OQ-2 | payload > 37 bytes | **Alternative A**: declared illegal input; truncation is out of contract | SPEC-7.2 |
+| OQ-3 | `streamId` outside 1–32 | **Alternative A**: declared illegal input; aliasing is out of contract | SPEC-7.3 |
+| OQ-4 | `i_last` during the header | **Alternative A**: declared illegal input; reset is the documented recovery | SPEC-7.4 |
 
-- **Current behaviour:** packet boundaries are determined only by `i_last`;
-  `msgLength` is accepted without any range or consistency check and has no
-  effect on `o_data`, `o_valid` or `o_packetLost` (SPEC-7.1).
-- **Alternative A:** keep `i_last` framing and treat `msgLength` as
-  informational only (document that it is not checked).
-- **Alternative B:** cross-check `msgLength` against the word count up to
-  `i_last` and flag mismatches (would need a new error output or an
-  `o_packetLost`-style pulse).
-- **Recommendation:** Alternative A. `i_last` framing matches the
-  handshake protocol and every existing test; declare out-of-range or
-  inconsistent `msgLength` illegal input.
-
-### OQ-2 — payload longer than 37 bytes is silently truncated
-
-- **Current behaviour:** if more than 10 payload words arrive before
-  `i_last`, `o_data` keeps only the low 296 bits of the concatenation; the
-  earliest payload bytes are lost with no indication (SPEC-7.2).
-- **Alternative A:** declare payloads > 37 bytes illegal (guaranteed by
-  `msgLength` ≤ 45) and leave the truncation as out-of-contract behaviour.
-- **Alternative B:** add an error indication (e.g. reuse `o_packetLost` or a
-  new port) when the payload exceeds 296 bits.
-- **Recommendation:** Alternative A, since legal packets can never exceed 37
-  payload bytes; add the error flag only if the owner wants hardening against
-  buggy transmitters.
-
-### OQ-3 — out-of-range `streamId` aliases modulo 32
-
-- **Current behaviour:** the tracker index is `(streamId mod 32) − 1` style
-  aliasing: `streamId` = 0 shares the tracker of stream 32, 33 of stream 1,
-  and generally s and s + 32k collide; no error is raised (SPEC-7.3).
-- **Alternative A:** treat `streamId` outside 1–32 as illegal input and
-  document the aliasing as out-of-contract.
-- **Alternative B:** ignore sequence checking for out-of-range `streamId`s,
-  or pulse an error.
-- **Recommendation:** Alternative A; if hardening is wanted, B's "ignore"
-  avoids false `o_packetLost` pulses from aliased streams.
-
-### OQ-4 — `i_last` during the header desynchronizes framing
-
-- **Current behaviour:** `i_last` on header word 0 is ignored by the loss
-  detector; `i_last` on header word 1 ends the loss-detection packet but the
-  output side consumes the *next* packet's words as payload. Both sides stay
-  misaligned until reset (SPEC-7.4).
-- **Alternative A:** declare `i_last` on a header word illegal (impossible
-  for legal packets, since `msgLength` ≥ 9 implies ≥ 1 payload word) and
-  document that reset is the recovery mechanism.
-- **Alternative B:** make the two sides ignore `i_last` until at least one
-  payload word has been seen, so a malformed packet cannot desynchronize a
-  legal successor.
-- **Recommendation:** Alternative A (document as illegal); B is a
-  robustness improvement if the owner wants it.
+Note: only OQ-1 requires a DUT interface/logic change (the
+`o_msgLengthError` port and check); it is to be implemented by a design agent
+in a separate `[design]` change. OQ-2/3/4 need no RTL change — they only
+declare inputs illegal.
