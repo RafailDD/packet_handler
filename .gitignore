@@ -38,3 +38,6 @@ edacrux/waves/
 edacrux/local.mk
 edacrux/.simcrux/
 edacrux/results.summary.json
+verif/uvm/reports/
+verif/uvm/build/
+verif/uvm/obj_dir*/

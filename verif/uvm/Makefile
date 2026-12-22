@@ -1,0 +1,93 @@
+# verif/uvm/Makefile — open-source UVM verification environment for
+# packet_handler (IEEE 1800.2 UVM on Verilator, xezim when supported).
+#
+# Main targets:
+#   make deps            : fetch the pinned Accellera UVM 1800.2 library
+#   make verilator       : build + run one test on Verilator
+#                          (TEST=smoke_test SEED=1 NUM_PACKETS=300)
+#   make regress SEEDS=N : full regression (base/smoke/random x N seeds),
+#                          summary + merged functional/code coverage in reports/
+#   make xezim           : run one test on xezim (XEZIM=/path/to/xezim)
+#   make cov-probe       : probe whether the pinned Verilator supports covergroups
+#   make clean
+
+# ---- tool setup (mirrors the root Makefile / CI: Verilator v5.052+ container,
+# ---- Accellera UVM 1800.2, xezim 0.11.6) ----
+VERILATOR   ?= verilator
+XEZIM       ?= xezim
+VERILATOR_FLAGS := --binary -j 0 --timing -Wall -Wno-fatal --top-module tb_top
+COV_FLAG    :=
+ifeq ($(COV),1)
+  COV_FLAG := --coverage
+endif
+
+# ---- pinned Accellera UVM 1800.2-2020 library (uvm-core, tag + commit) ----
+UVM_TAG    ?= 2020.3.1
+UVM_COMMIT ?= 78c06547a2a0a29b3dc9dcafae62b75b2ff61544
+BUILD_DIR  := build
+UVM_CORE   := $(BUILD_DIR)/uvm-core
+UVM_INC    := -I$(UVM_CORE)/src -I$(UVM_CORE)/src/macros
+UVM_SRC    := $(UVM_CORE)/src/uvm_pkg.sv
+
+# ---- testbench sources (DUT compiled as a black box, ports only) ----
+TB_SRC := packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv \
+          sva/port_sva.sv \
+          env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
+          env/refmodel.sv env/scoreboard.sv env/cov_collector.sv env/ph_env.sv \
+          seq/ph_seqs.sv tests/ph_tests.sv tb_top.sv
+DUT_SRC := ../../packet_handler.v
+
+TEST        ?= base_test
+SEED        ?= 1
+SEEDS       ?= 5
+NUM_PACKETS ?= 300
+REPORTS     := reports
+RUN_DIR     := $(REPORTS)/runs
+COV_DIR     := $(REPORTS)/cov
+
+SIM         := obj_dir/Vtb_top
+
+.PHONY: deps verilator run regress xezim cov-probe clean
+
+deps: $(UVM_CORE)/src/uvm_pkg.sv
+
+$(UVM_CORE)/src/uvm_pkg.sv:
+	@mkdir -p $(BUILD_DIR)
+	git clone --depth 1 --branch $(UVM_TAG) https://github.com/accellera-official/uvm-core.git $(UVM_CORE)
+	@test "$$(git -C $(UVM_CORE) rev-parse HEAD)" = "$(UVM_COMMIT)" || \
+	  { echo "ERROR: uvm-core commit mismatch (expected $(UVM_COMMIT))"; exit 1; }
+
+verilator: deps
+	@mkdir -p $(RUN_DIR)
+	$(VERILATOR) $(VERILATOR_FLAGS) $(COV_FLAG) +define+UVM_NO_DPI +define+PH_COVERGROUPS $(UVM_INC) \
+	  $(UVM_SRC) $(TB_SRC) $(DUT_SRC) -o Vtb_top 2>&1 | tee $(RUN_DIR)/build_$(TEST).log
+	./$(SIM) +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) \
+	  +COV_FILE=$(COV_DIR)/$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
+
+run: deps
+	@mkdir -p $(RUN_DIR) $(COV_DIR)
+	./$(SIM) +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) \
+	  +COV_FILE=$(COV_DIR)/$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
+
+regress: deps
+	@bash scripts/regress.sh $(SEEDS) $(NUM_PACKETS)
+
+xezim: deps
+	@mkdir -p $(RUN_DIR)
+	$(XEZIM) -s tb_top +define+UVM_NO_DPI $(UVM_INC) \
+	  $(UVM_SRC) $(TB_SRC) $(DUT_SRC) \
+	  +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) 2>&1 \
+	  | tee $(RUN_DIR)/xezim_$(TEST)_seed$(SEED).log || \
+	  { echo "xezim run failed — see log (xezim support is best-effort)"; exit 1; }
+
+cov-probe:
+	@mkdir -p $(REPORTS)
+	@echo "=== covergroup probe on $$( $(VERILATOR) --version ) ===" | tee $(REPORTS)/cov_probe.txt
+	@if $(VERILATOR) --lint-only --timing scripts/cov_probe.sv >> $(REPORTS)/cov_probe.txt 2>&1; then \
+	  echo "RESULT: covergroups SUPPORTED by this Verilator" | tee -a $(REPORTS)/cov_probe.txt; \
+	else \
+	  echo "RESULT: covergroups NOT SUPPORTED by this Verilator -> using coverage subscriber (coverage.json)" | tee -a $(REPORTS)/cov_probe.txt; \
+	fi
+
+clean:
+	rm -rf obj_dir $(REPORTS) $(BUILD_DIR)

@@ -77,3 +77,38 @@ The owner answered the four open questions; the spec was updated in this same
 RTL impact: only OQ-1B needs a design change (`o_msgLengthError` port + check) —
 left for a design agent in a separate `[design]` PR, per the roles in
 AGENTS.md. This session made no RTL changes.
+
+## UVM verification environment session (packet_handler V2)
+
+Built the open-source UVM environment under `verif/uvm/` from scratch,
+derived only from `docs/spec.md` / `docs/vplan.md` (black-box; no RTL read):
+
+- IEEE 1800.2 UVM (Accellera uvm-core 2020.3.1, pinned tag+commit in
+  `verif/uvm/Makefile`) running on Verilator (v5.052 container in CI, same as
+  the existing UVM flow) plus a best-effort `make xezim` target for xezim
+  0.11.6. Covergroup probe (`make cov-probe`): the pinned Verilator v5.052
+  DOES support covergroups, so the Verilator flow uses tool-native
+  covergroups (`+define+PH_COVERGROUPS`); a portable coverage subscriber
+  with explicit bins writing `coverage.json` per run covers xezim/older
+  simulators and feeds the merged regression summary. Code coverage via
+  Verilator `--coverage` merged across seeds into an HTML report.
+- Agents: active transmitter (configurable i_valid gaps and packet mix),
+  active receiver (i_ready patterns hold1/hold0/toggle/random + passive
+  output monitor), passive status monitor for o_packetLost/o_msgLengthError.
+- Reference model written from docs/spec.md only; scoreboard checks every
+  o_data/o_valid transaction and every o_packetLost/o_msgLengthError pulse
+  against it, cycle-exact (incl. SPEC-4.2 placement, SPEC-5/7.1 pulse timing,
+  SPEC-6.2 min latency N+4).
+- Port-level SVA in `sva/port_sva.sv` bound to the top-level ports only
+  (reset values incl. async deassert, one-cycle pulses, output stability
+  under stall, bubble between packets, o_ready fill-only changes).
+- Tests: base_test, smoke_test, random_test; `make -C verif/uvm regress
+  SEEDS=N` produces reports/summary.md (pass/fail/known-fail per test+seed),
+  merged functional coverage and code-coverage HTML. CI job `verif-uvm`
+  runs the regression on every PR with fixed seeds and uploads the reports.
+- DUT connected only through top-level ports in tb_top; spec-guards check (b)
+  refined to flag dotted paths through the DUT instance (`dut.<non-port>`)
+  instead of banning all member access (which made any UVM code under
+  verif/ impossible); the internal-name blacklist is unchanged.
+- No RTL changes. No known failures so far (known_failures.txt empty).
+  (packet_handler V2)

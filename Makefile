@@ -20,6 +20,7 @@ help:
 	@echo "  make verilator_uvm   : Run full UVM testbench via Verilator (v5.052+)"
 	@echo "                         with the Accellera UVM library + code coverage."
 	@echo "  make verilator_uvm_all : Same, running every test in ALL_TESTNAMES."
+	@echo "  make verif [SEEDS=n]  : Run the spec-driven UVM regression in verif/uvm"
 	@echo "  make synth           : Run Yosys synthesis (Sky130 HD) followed by OpenSTA."
 	@echo "  make sta             : Run OpenSTA on the existing synth/synth_netlist.v."
 	@echo "  make synth_parse     : Parse and summarize Yosys synthesis log."
@@ -199,6 +200,14 @@ verilator_uvm:
 verilator_uvm_all:
 	@echo "Running all UVM tests via Verilator..."
 	$(MAKE) -C tests/uvm verilator_all
+
+# ==========================================
+# UVM verification environment (verif/uvm) — black-box, spec-driven.
+# SEEDS=<n> sweeps seeds 1..n for the regression.
+# ==========================================
+.PHONY: verif
+verif:
+	$(MAKE) -C verif/uvm regress SEEDS=$(or $(SEEDS),5)
 
 # ==========================================
 # Synthesis Flow (Yosys + OpenSTA)
