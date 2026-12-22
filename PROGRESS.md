@@ -112,3 +112,22 @@ derived only from `docs/spec.md` / `docs/vplan.md` (black-box; no RTL read):
   verif/ impossible); the internal-name blacklist is unchanged.
 - No RTL changes. No known failures so far (known_failures.txt empty).
   (packet_handler V2)
+
+## 2026-12-22 — reset and illegal-input verification
+
+- Added the 16 directed VP-01/VP-02/VP-05/VP-18 tests, with direct port
+  stimulus for reset, gap and back-pressure phases and normal sequencer
+  stimulus for `msgLength` cases. SPEC-7.2/7.3/7.4 remain blocked on spec.
+- Added test-local `ri_` functional coverage and registered all sources and
+  tests in the UVM Makefile and regression script; local builds use at most
+  two jobs. Fixed the reset SVA active-region sampling race with a 1 ps delay
+  without changing any expected output value.
+- Verilator 5.055 functional regression over seeds 1–5: 90 runs passed and
+  five deterministic back-pressure runs were recorded as known-fail. All new
+  coverage bins are hit except the three `ri_valid_while_not_ready` bins.
+- Filed BUG-300: after 256 accepted words with `i_ready=0`, cycle 262 has
+  `o_ready=1` although SPEC-2.2 requires 0. The affected test is listed in
+  `known_failures.txt`; no check was weakened and no RTL was changed.
+- The local run used an `-O0` binary and skipped the code-coverage rebuild;
+  the default regression and code coverage remain for CI job `verif-uvm`.
+  (packet_handler V5)
