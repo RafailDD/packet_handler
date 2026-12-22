@@ -64,20 +64,32 @@ Cycle convention: all sequential behaviour is sampled on the rising edge of
 
 A word is accepted at the rising edge of a cycle in which **both** `i_valid` = 1
 and `o_ready` = 1. `o_ready` never depends on `i_valid`, `i_data` or `i_last`;
-it depends only on the internal buffer fill level. When a word is accepted, the
+it depends only on how many accepted words are still unconsumed and on whether
+a packet is presented at the output (SPEC-2.2). When a word is accepted, the
 transmitter may present the next word in the next cycle.
 
 ### SPEC-2.2 Back-pressure and buffering capacity [CONFIRMED]
 
-- The DUT buffers up to **256 accepted words** that have not yet been emitted
-  on the output side.
-- `o_ready` = 1 whenever fewer than 256 words are buffered; `o_ready` = 0
-  exactly when 256 words are buffered. After the 256th word is accepted,
-  `o_ready` reads 0 from the following cycle.
+- An accepted word is **unconsumed** until the packet it belongs to is consumed
+  on the output side (SPEC-4.4). Unconsumed words include the words of a
+  partially received packet and those of a packet that is presented at the
+  output but not yet consumed.
+- `o_ready` = 1 whenever fewer than **256** accepted words are still
+  unconsumed.
+- While a packet is presented at the output (`o_valid` = 1), that packet's own
+  words do not count: `o_ready` = 0 exactly when **256 further** accepted words
+  are waiting behind the presented packet, starting in the cycle after the
+  256th of them is accepted; with fewer than 256 words behind it, `o_ready` = 1.
+- While no packet is presented (`o_valid` = 0) and 256 or more words are
+  unconsumed, `o_ready` may be 0 or 1; both are legal.
+- For legal packets (SPEC-3) there are never more than **268** unconsumed words
+  in total: 256 waiting plus one maximum-size packet of 12 words (2 header +
+  10 payload).
+- If `o_ready` = 0 because the buffer is full, it returns to 1 in the cycle
+  after a packet is consumed on the output side.
 - While `o_ready` = 0, words offered with `i_valid` = 1 are **not** accepted;
   the transmitter must hold `i_valid`, `i_data` and `i_last` stable until
-  `o_ready` returns to 1. When a buffered word is consumed on the output side,
-  `o_ready` returns to 1 in the following cycle (if the buffer was full).
+  `o_ready` returns to 1.
 
 ### SPEC-2.3 Gaps [CONFIRMED]
 
@@ -122,8 +134,10 @@ whole 32-bit words. The last word of the packet is marked with `i_last` = 1.
 ### SPEC-3.4 Payload word count and padding [CONFIRMED]
 
 The payload occupies `n = ceil((msgLength − 8) / 4)` words. When the payload
-length is not a multiple of 4, the unused high bytes of the final word are
-padding; the DUT does not inspect or constrain their values (see SPEC-4.3).
+length is not a multiple of 4, the unused **low** bytes of the final word are
+padding (bytes are sent MSB-first, SPEC-3.1, so the payload bytes occupy the
+high bytes of that word); the DUT does not inspect or constrain their values
+(see SPEC-4.3).
 
 ---
 
@@ -143,62 +157,90 @@ with `i_last` = 1), and let
 
 Then, for every legal payload length L = msgLength − 8 (1 ≤ L ≤ 37):
 
-    o_data = P mod 2^296
+- **1 ≤ L ≤ 36** (n ≤ 9, so 32n ≤ 288):
 
-Equivalently, at word level: payload word `wj` appears bit-identical at
-`o_data[32(n−1−j)+31 : 32(n−1−j)]` (the first payload word in the highest used
-slot, the last word at `o_data[31:0]`); all bits above `32n` are 0. Within
-each word, byte placement on `o_data` is identical to that on `i_data`
-(first byte of the word at the slot's `[31:24]`).
+      o_data = P mod 2^296 = P
 
-Per-length table (`hi` = highest `o_data` bit that can be non-zero):
+  and all bits above `32n` are 0.
+- **L = 37** (n = 10, so P is 320 bits):
+
+      o_data = floor(P / 2^24)
+
+  Dividing by 2^24 drops exactly the 3 padding bytes of the final word; the
+  result is exactly 296 bits and holds **all 37 payload bytes**, the first
+  byte at `o_data[295:288]` and the last at `o_data[7:0]`.
+
+Equivalently, at word level:
+
+- **1 ≤ L ≤ 36**: payload word `wj` appears bit-identical at
+  `o_data[32(n−1−j)+31 : 32(n−1−j)]` (the first payload word in the highest
+  used slot, the last word at `o_data[31:0]`); all bits above `32n` are 0.
+  Within each word, byte placement on `o_data` is identical to that on
+  `i_data` (first byte of the word at the slot's `[31:24]`).
+- **L = 37**: the 37 payload bytes are packed contiguously MSB-first across
+  `o_data[295:0]` — payload byte `k` (counting from 0) at
+  `o_data[295−8k : 288−8k]`. Equivalently, words `w0 … w8` appear bit-identical
+  at `o_data[295−32j : 264−32j]` (each 24 bits lower than the rule above), and
+  of the final word `w9` only its first payload byte appears, at
+  `o_data[7:0]`; its 3 padding bytes do not appear. No payload byte is lost
+  and no padding appears on `o_data`.
+
+Per-length table (`hi` = highest `o_data` bit that can be non-zero). Padding
+positions in the remarks refer to the last-word slot `o_data[31:0]`: bytes are
+MSB-first (SPEC-3.1), so padding occupies the **low** bits of the final word:
 
 | L (bytes) | n (words) | hi | first payload word `w0` at | last word `w(n−1)` at | remarks |
 |---|---|---|---|---|---|
-| 1 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0; padding bytes of the last word at [8:31] pass through |
-| 2 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0; padding at [16:31] passes through |
-| 3 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0; padding at [24:31] passes through |
+| 1 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0; padding at [23:0] passes through |
+| 2 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0; padding at [15:0] passes through |
+| 3 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0; padding at [7:0] passes through |
 | 4 | 1 | 31 | [31:0] | [31:0] | bits [32:295] = 0 |
-| 5 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0; padding at [40:63] passes through |
-| 6 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0; padding at [48:63] passes through |
-| 7 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0; padding at [56:63] passes through |
+| 5 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0; padding at [23:0] passes through |
+| 6 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0; padding at [15:0] passes through |
+| 7 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0; padding at [7:0] passes through |
 | 8 | 2 | 63 | [63:32] | [31:0] | bits [64:295] = 0 |
-| 9 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0; padding at [72:95] passes through |
-| 10 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0; padding at [80:95] passes through |
-| 11 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0; padding at [88:95] passes through |
+| 9 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0; padding at [23:0] passes through |
+| 10 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0; padding at [15:0] passes through |
+| 11 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0; padding at [7:0] passes through |
 | 12 | 3 | 95 | [95:64] | [31:0] | bits [96:295] = 0 |
-| 13 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0; padding at [104:127] passes through |
-| 14 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0; padding at [112:127] passes through |
-| 15 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0; padding at [120:127] passes through |
+| 13 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0; padding at [23:0] passes through |
+| 14 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0; padding at [15:0] passes through |
+| 15 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0; padding at [7:0] passes through |
 | 16 | 4 | 127 | [127:96] | [31:0] | bits [128:295] = 0 |
-| 17 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0; padding at [136:159] passes through |
-| 18 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0; padding at [144:159] passes through |
-| 19 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0; padding at [152:159] passes through |
+| 17 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0; padding at [23:0] passes through |
+| 18 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0; padding at [15:0] passes through |
+| 19 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0; padding at [7:0] passes through |
 | 20 | 5 | 159 | [159:128] | [31:0] | bits [160:295] = 0 |
-| 21 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0; padding at [168:191] passes through |
-| 22 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0; padding at [176:191] passes through |
-| 23 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0; padding at [184:191] passes through |
+| 21 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0; padding at [23:0] passes through |
+| 22 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0; padding at [15:0] passes through |
+| 23 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0; padding at [7:0] passes through |
 | 24 | 6 | 191 | [191:160] | [31:0] | bits [192:295] = 0 |
-| 25 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0; padding at [200:223] passes through |
-| 26 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0; padding at [208:223] passes through |
-| 27 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0; padding at [216:223] passes through |
+| 25 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0; padding at [23:0] passes through |
+| 26 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0; padding at [15:0] passes through |
+| 27 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0; padding at [7:0] passes through |
 | 28 | 7 | 223 | [223:192] | [31:0] | bits [224:295] = 0 |
-| 29 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0; padding at [232:255] passes through |
-| 30 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0; padding at [240:255] passes through |
-| 31 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0; padding at [248:255] passes through |
+| 29 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0; padding at [23:0] passes through |
+| 30 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0; padding at [15:0] passes through |
+| 31 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0; padding at [7:0] passes through |
 | 32 | 8 | 255 | [255:224] | [31:0] | bits [256:295] = 0 |
-| 33 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0; padding at [264:287] passes through |
-| 34 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0; padding at [272:287] passes through |
-| 35 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0; padding at [280:287] passes through |
+| 33 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0; padding at [23:0] passes through |
+| 34 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0; padding at [15:0] passes through |
+| 35 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0; padding at [7:0] passes through |
 | 36 | 9 | 287 | [287:256] | [31:0] | bits [288:295] = 0 |
-| 37 | 10 | 295 | only `w0[7:0]` survives, at [295:288] (`w0[31:8]` is lost) | [31:0] | `o_data` = low 296 bits of the 10-word concatenation: the first 3 payload bytes do not appear; padding bytes of the last word pass through at [23:0] |
+| 37 | 10 | 295 | [295:264] | only the first payload byte of `w9`, at [7:0] | all 37 payload bytes appear: first at [295:288], last at [7:0]; every word sits 24 bits lower than the generic rule; the 3 padding bytes of the final word do not appear |
 
 ### SPEC-4.3 Padding [CONFIRMED]
 
-For payload lengths that are not a multiple of 4, the DUT outputs the final
-word whole: the padding bytes (the high bytes of the last word that carry no
-payload) are passed through to `o_data` unchanged. The DUT never masks or
-zeroes them.
+For payload lengths that are not a multiple of 4, the final payload word
+carries fewer than four payload bytes. Bytes are sent MSB-first (SPEC-3.1),
+so the payload bytes occupy the high bytes of that word and the unused **low**
+bytes are padding.
+
+- **1 ≤ L ≤ 36**: the DUT outputs the final word whole: the padding bytes are
+  passed through to `o_data` unchanged, at the low-bit positions listed in
+  SPEC-4.2. The DUT never masks or zeroes them.
+- **L = 37**: the 3 padding bytes of the final word do **not** appear on
+  `o_data`; the 37 payload bytes are packed contiguously (SPEC-4.2).
 
 ### SPEC-4.4 Output handshake [CONFIRMED]
 
@@ -265,7 +307,7 @@ pre-reset stream). `o_packetLost` = 0 while reset is asserted.
 ### SPEC-6.1 Throughput [CONFIRMED]
 
 - Input: one word per clock is accepted as long as `o_ready` = 1 (sustained
-  1 word/clock; 0 while the 256-word buffer is full, SPEC-2.2).
+  1 word/clock; 0 in the buffer-full cycles defined in SPEC-2.2).
 - Output: one word per clock is consumed in steady state; the design sustains
   one packet per `2 + n` clocks on the output side for back-to-back packets
   with `i_ready` held at 1, i.e. the same 1 word/clock rate as the input.
@@ -335,13 +377,15 @@ reset release, normal operation resumes from the next accepted words.
 
 Gaps are tolerated indefinitely (SPEC-2.3). Words offered while `o_ready` = 0
 are not accepted and must be held (SPEC-2.2); they are never partially
-consumed.
+consumed. `o_ready` = 0 occurs only in the buffer-full situations defined in
+SPEC-2.2, which also bound the unconsumed-word count (at most 268 for legal
+packets).
 
 ---
 
 ## SPEC-8 Open questions for the owner
 
-**None remain open.** The owner resolved all four questions raised during
+**None remain open.** The owner resolved all questions raised during
 specification; the decisions are recorded here and are now normative parts of
 this spec.
 
@@ -351,8 +395,15 @@ this spec.
 | OQ-2 | payload > 37 bytes | **Alternative A**: declared illegal input; truncation is out of contract | SPEC-7.2 |
 | OQ-3 | `streamId` outside 1–32 | **Alternative A**: declared illegal input; aliasing is out of contract | SPEC-7.3 |
 | OQ-4 | `i_last` during the header | **Alternative A**: declared illegal input; reset is the documented recovery | SPEC-7.4 |
+| A | Input buffer capacity and back-pressure | `o_ready` = 1 whenever fewer than 256 accepted words are unconsumed; while a packet is presented (`o_valid` = 1) its own words do not count and `o_ready` = 0 exactly when 256 further accepted words wait behind it; while `o_valid` = 0 with 256 or more unconsumed words `o_ready` may be 0 or 1; never more than 268 unconsumed words for legal packets; a full buffer returns `o_ready` to 1 in the cycle after a packet is consumed | SPEC-2.2; agreeing cross-references in SPEC-2.1, SPEC-6.1 and SPEC-7.6 |
+| B | Output throughput | Unchanged: one packet per `2 + n` clocks on the output side for back-to-back packets with `i_ready` = 1 | SPEC-6.1 |
+| C | Payload placement for L = 37; padding bit positions | For L = 37 all 37 payload bytes appear on `o_data[295:0]` (first byte at [295:288], last at [7:0]) and the final word's 3 padding bytes do not appear; lengths 1–36 are unchanged. Padding lies in the **low** bits of the final word (MSB-first byte order), not the high bytes | SPEC-3.4, SPEC-4.2 (formula, word-level rule, L = 37 table row, all padding positions), SPEC-4.3 |
 
 Note: only OQ-1 requires a DUT interface/logic change (the
 `o_msgLengthError` port and check); it is to be implemented by a design agent
 in a separate `[design]` change. OQ-2/3/4 need no RTL change — they only
 declare inputs illegal.
+
+Decisions A and C change normative behaviour and may require DUT changes; any
+such work belongs to design agents in separate `[design]` changes. Decision B
+records that the throughput number is unchanged.
