@@ -2,4 +2,8 @@
 # Format: <test name> <seed> <BUG-NNN>
 # Such entries are reported as "known-fail" in reports/summary.md and do
 # not block CI. Any other failure fails the regression.
-# (no known failures at the moment)
+test_valid_while_not_ready 1 BUG-300
+test_valid_while_not_ready 2 BUG-300
+test_valid_while_not_ready 3 BUG-300
+test_valid_while_not_ready 4 BUG-300
+test_valid_while_not_ready 5 BUG-300

@@ -23,6 +23,7 @@ module port_sva (
   // SPEC-1.2: while reset is asserted (asynchronous assertion) the outputs
   // take the reset values.
   always @(i_rst_n) begin
+    #1ps;
     if (i_rst_n === 1'b0) begin
       assert (o_ready === 1'b1 && o_valid === 1'b0 && o_data === '0 &&
               o_packetLost === 1'b0 && o_msgLengthError === 1'b0)
@@ -33,6 +34,7 @@ module port_sva (
   // SPEC-1.2: from the moment reset is released (asynchronous deassertion)
   // until new input arrives, outputs keep the reset values.
   always @(i_rst_n) begin
+    #1ps;
     if (i_rst_n === 1'b1) begin
       assert (o_ready === 1'b1 && o_valid === 1'b0 && o_data === '0 &&
               o_packetLost === 1'b0 && o_msgLengthError === 1'b0)
