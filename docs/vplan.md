@@ -129,6 +129,52 @@ rebuild exceeded the local command timeout and remains for CI job `verif-uvm`.
 
 SPEC-8 confirms no `[OPEN]` items remain, so nothing else is blocked.
 
+### Implementation status — packet_handler V6
+
+| Item | Status | Evidence |
+|---|---|---|
+| VP-11 | Implemented; passing | `test_ordering_random` passes seeds 1–5 with 48 uniquely tagged packets per seed, exactly one ordered output per input, and all four `sys_ordering_x_stall` bins hit. |
+| VP-16 | Implemented; passing | `test_latency_min_n4`, `test_latency_queued`, and `test_latency_stalled` pass seeds 1–5. Free-output latency is exactly N+4; queued and stalled consumption latency is >4. `sys_latency` is 4/5; only diagnostic `lt4` is zero because no short-latency violation occurred. |
+| VP-17 | Implemented; passing | `test_no_timeout_input` and `test_no_timeout_output` pass seeds 1–5 with 10-, 100-, and 1200-cycle stalls on each side. `sys_stall_duration` is 3/3 and `sys_stall_cross` is 6/6. |
+| VP-21 | Implemented; 20-seed sweep has known BUG-300 failures | `test_random_stress` ran seeds 1–20 with randomized lengths, streams, sequence deltas, payloads/padding, input gaps, ready patterns, and a 256-word fill phase. All 37 length, 32 stream, five sequence-delta, and four ready bins are hit. `sys_stress_cross` is 1279/18944. Every seed is listed under BUG-300 in `known_failures.txt`; no independent data, ordering, or pulse mismatch was reported. |
+| Diagnostic zero bins | Expected zero | `sys_ordering_count.mismatch` and `sys_latency.lt4` remain zero because no ordering mismatch or shorter-than-four-cycle latency was observed. These are violation diagnostics, not stimulus goals. |
+
+The complete seeds 1–5 functional regression ran 240 runs: 190 passed and 50
+were allowed known-failures (45 pre-existing and five V6), with no unexpected
+failure. The 30 new directed runs passed and the five V6 stress runs were
+known-fail. Stress seeds 6–20 also showed only BUG-300 symptoms. Seed 8 aborted
+on the same late `o_ready` release assertion after over-full acceptance, so 19
+stress coverage reports were available for the 20-seed merge.
+
+Unhit coverage is limited to the following groups:
+
+- `sys_stress_cross`: 17,665 of 18,944 L×streamId×seq-delta×ready combinations
+  were not observed. The short 80-packet random phase plus fill phase cannot
+  enumerate the full Cartesian product, and seed 8 contributed no report.
+  Every individual L, streamId, seq-delta, and ready bin is covered.
+- BUG-300 blocks stress-only `fc_full_offered.cycles`,
+  `fc_ready_after_full.full0`, `fc_iv_x_or.{00,10}`, and
+  `fc_x_ready_fill.{toggle_full,random_full}` because the DUT does not apply
+  the specified back-pressure at 256 words. BUG-200 blocks stress-only
+  `fc_interval_eq_2pn.n1` through `n10`; diagnostic `fc_interval_lt_2pn.*`
+  remains zero because no shorter interval occurred.
+- The stress gap limits are at most seven cycles, so stress-only
+  `fc_gap_len.gt256` and
+  `fc_gap_cross.{header_g16_255,header_gt256,payload_g16_255,payload_gt256,between_gt256}`
+  are unhit; directed VP-05 covers the long-gap bins. Stress-only
+  `sys_stall_duration.very_long` and
+  `sys_stall_cross.{input_long,input_very_long,output_very_long}` are likewise
+  covered by directed VP-17 rather than random stress.
+- Stress-only `fc_bubble.{eq1,eq2}` and
+  `fc_x_inter_bubble.{g0_b1,g0_b2,g1_b1,g1_b2,gt1_b1,gt1_b2}` remain unhit
+  because only greater-than-two-cycle bubbles were observed. These are the
+  same local gaps already recorded for V4; no check was weakened.
+
+Local verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), lint first,
+then a background two-job `-O0` build. The functional regression used
+`SKIP_BUILD=1 SKIP_COV_BUILD=1 STRESS_PACKETS=80 bash scripts/regress.sh 5 300`.
+The code-coverage rebuild remains for CI job `verif-uvm`.
+
 ### Implementation status — packet_handler V5
 
 | Item | Status | Evidence |

@@ -217,3 +217,39 @@ no V3 bug files or known-failure entries were added. The rebased V5 base already
 contained the reset SVA active-region fix; the duplicate local SVA edit was
 dropped, leaving no environment-core change in this PR. No RTL changes were
 made. (packet_handler V3)
+
+## System ordering, latency, timeout, and stress verification
+
+Implemented VP-11, VP-16, VP-17, and VP-21 in new system-local sequence, test,
+and monitor files, registered in the UVM Makefile and regression script. The
+existing agents, scripted driver, reference model, scoreboard, SVA, and flow
+control monitor are reused; no environment-core or RTL file was changed.
+
+- VP-11 checks 48 unique packet tags per seed for exactly one output per input
+  in input order, including input and output stalls.
+- VP-16 checks exact N+4 first-valid/consume latency with a free output and
+  strictly greater consume latency for queued and stalled packets.
+- VP-17 checks 10-, 100-, and 1200-cycle input and output stalls with no
+  timeout, spurious output, status pulse, data change, loss, or duplication.
+- VP-21 randomizes payload lengths and bytes, padding, all streams, sequence
+  deltas, message-length consistency, input gaps, and ready patterns together,
+  then exercises a bounded 256-word fill and release phase. The random phase
+  defaults to 80 packets to bound CI runtime.
+
+Verification used OSS CAD Suite 2026-12-22 (Verilator 5.055) without Docker.
+Full-testbench lint completed with warnings only, and the background two-job
+`-O0` build succeeded. The complete seeds 1–5 functional regression completed
+240 runs: 190 PASS and 50 allowed known-failures, with no unexpected failure.
+All 30 new directed runs passed. Stress seeds 1–20 were run locally; every seed
+showed the known BUG-300 back-pressure symptom and is listed in
+`known_failures.txt`. Seed 8 also hit the same late-release SVA after over-full
+acceptance and aborted before writing coverage. No independent data, ordering,
+or pulse mismatch was observed, so no new bug file was opened.
+
+All individual V6 length, stream, sequence-delta, ready, ordering-stall, and
+stall-duration bins are covered. Diagnostic ordering-mismatch and short-latency
+bins remain zero as expected. The full stress cross hit 1279/18944 bins; the
+17,665 unobserved combinations and the BUG-200/BUG-300-blocked and short-sweep
+flow-control gaps are itemized in the V6 table in `docs/vplan.md`. The local
+run skipped the code-coverage rebuild; CI job `verif-uvm` remains responsible
+for it. (packet_handler V6)
