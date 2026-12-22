@@ -148,6 +148,44 @@ package ph_format_seqs_pkg;
     endtask
   endclass
 
+  // ---------------------------------------------------------------
+  // fmt_len37_seq — directed L=37 packet (VP-08, SPEC-4.2/4.3 decision C):
+  // every payload byte is different (byte k = k+1, so 0x01..0x25) and the
+  // 3 padding bytes of the final word carry the recognisable value 0xA5.
+  // Per SPEC-4.2 all 37 payload bytes must appear on o_data packed
+  // MSB-first (byte k at o_data[295-8k -: 8]) and the padding must NOT
+  // appear.
+  // ---------------------------------------------------------------
+  localparam bit [7:0] FMT_LEN37_PAD = 8'hA5;
+
+  function automatic bit [7:0] fmt_len37_payload(input int unsigned k);
+    return 8'(k + 1);   // 0x01..0x25: all distinct, none equals the pad
+  endfunction
+
+  class fmt_len37_seq extends uvm_sequence#(ph_pkt);
+    `uvm_object_utils(fmt_len37_seq)
+    function new(string name = "fmt_len37_seq");
+      super.new(name);
+    endfunction
+    task body();
+      ph_pkt p;
+      p = ph_pkt::type_id::create("len37_pkt");
+      p.msgLength = 45;             // L = 37 (SPEC-3.3 max)
+      p.streamId = 1;
+      p.seq = 32'd1;
+      p.payload_len = 37;
+      p.force_len_error = 1'b0;
+      p.use_fixed_pad = 1'b1;
+      p.fixed_pad = FMT_LEN37_PAD;
+      p.gap_prob = 0;
+      p.gap_max = 1;
+      for (int unsigned k = 0; k < 37; k++)
+        p.payload[k] = fmt_len37_payload(k);
+      start_item(p);
+      finish_item(p);
+    endtask
+  endclass
+
   class fmt_random_seq extends fmt_seq_base;
     int unsigned num_packets;
     int unsigned seed;

@@ -20,7 +20,7 @@ package ph_cov_pkg;
   int          sh_delta;    // seq delta class: 0=+1, 1=gap, 2=dup, 3=back
   int          sh_ml;        // msgLength check class: 0=pass,1=low,2=high,3=mismatch
   int          sh_gap;       // i_valid gap class 0..6
-  int unsigned sh_fill;     // buffer fill class 0..5
+  int unsigned sh_fill;     // buffer fill class 0..8 (8 = 2..253, no dedicated bin)
   int          sh_lat;      // output latency class 0=eq4, 1=gt4
   int          sh_ready;    // i_ready pattern
   bit          sh_sample;    // pulse: sample the covergroup this cycle
@@ -32,7 +32,7 @@ package ph_cov_pkg;
     cp_delta:  coverpoint sh_delta  { bins b[] = {[0:3]}; }
     cp_ml:     coverpoint sh_ml     { bins b[] = {[0:3]}; }
     cp_gap:    coverpoint sh_gap    { bins b[] = {[0:6]}; }
-    cp_fill:   coverpoint sh_fill   { bins b[] = {[0:5]}; }
+    cp_fill:   coverpoint sh_fill   { bins b[] = {[0:8]}; }
     cp_lat:    coverpoint sh_lat    { bins b[] = {[0:1]}; }
     cp_ready:  coverpoint sh_ready  { bins b[] = {[0:3]}; }
   endgroup
@@ -61,7 +61,7 @@ package ph_cov_pkg;
     int unsigned bins_pulse[3];      // 0=o_packetLost pulses, 1=o_msgLengthError pulses, 2=total
     int unsigned bins_gap[7];        // i_valid gap: 0,1,2,3,4-15,16-255,>256
     int unsigned bins_ready[4];     // i_ready pattern used: 0=hold1,1=hold0,2=toggle,3=random
-    int unsigned bins_fill[6];      // buffer fill (accepts - consumed words): 0,1,254,255,256,>256
+    int unsigned bins_fill[8];      // unconsumed words (SPEC-2.2): 0,1,254,255,256,257-267,268,>268
     int unsigned bins_lat[2];       // output latency: 0 = exactly 4, 1 = >4 (SPEC-6.2)
     int unsigned bins_rst[4];       // reset phase exercised by the test: 0=start,1=after_traffic,2=mid_packet,3=all
 
@@ -94,7 +94,7 @@ package ph_cov_pkg;
       for (int i = 0; i < 3; i++)  bins_pulse[i] = 0;
       for (int i = 0; i < 7; i++)  bins_gap[i] = 0;
       for (int i = 0; i < 4; i++)  bins_ready[i] = 0;
-      for (int i = 0; i < 6; i++)  bins_fill[i] = 0;
+      for (int i = 0; i < 8; i++)  bins_fill[i] = 0;
       for (int i = 0; i < 2; i++)  bins_lat[i] = 0;
       fill = 0; word_cnt = 0; msgLength = 0; streamId = 0;
       prev_accept_cycle = 0; have_prev_accept = 1'b0;
@@ -137,12 +137,15 @@ package ph_cov_pkg;
     endtask
 
     function void bin_fill(int unsigned f);
-      if      (f == 0)   bins_fill[0]++;
-      else if (f == 1)   bins_fill[1]++;
-      else if (f == 254) bins_fill[2]++;
-      else if (f == 255) bins_fill[3]++;
-      else if (f == 256) bins_fill[4]++;
-      else               bins_fill[5]++;
+      if      (f == 0)               bins_fill[0]++;
+      else if (f == 1)               bins_fill[1]++;
+      else if (f == 254)             bins_fill[2]++;
+      else if (f == 255)             bins_fill[3]++;
+      else if (f == 256)             bins_fill[4]++;
+      else if (f >= 257 && f <= 267) bins_fill[5]++;
+      else if (f == 268)             bins_fill[6]++;
+      else if (f > 268)              bins_fill[7]++;
+      // fills 2..253 have no dedicated bin
     endfunction
 
     // accepted input word
@@ -241,12 +244,16 @@ package ph_cov_pkg;
     function void write_ev(ph_cov_event e);
       if (e.latency == 4) bins_lat[0]++;
       else                 bins_lat[1]++;
+      // a consumption frees the whole packet (2 header + n payload words,
+      // SPEC-2.2); e.n_words carries that total
       if (fill >= e.n_words) fill -= e.n_words; else fill = 0;
       bin_fill(fill);
 `ifdef PH_COVERGROUPS
       sh_lat = (e.latency == 4) ? 0 : 1;
       sh_fill = (fill == 0) ? 0 : (fill == 1) ? 1 : (fill == 254) ? 2
-                : (fill == 255) ? 3 : (fill == 256) ? 4 : 5;
+                : (fill == 255) ? 3 : (fill == 256) ? 4
+                : (fill >= 257 && fill <= 267) ? 5
+                : (fill == 268) ? 6 : (fill > 268) ? 7 : 8; // 8 = 2..253 (no dedicated bin)
       sh_sample = 1'b1;
 `endif
 `ifdef PH_COVERGROUPS
@@ -288,8 +295,8 @@ package ph_cov_pkg;
               bins_gap[0], bins_gap[1], bins_gap[2], bins_gap[3], bins_gap[4], bins_gap[5], bins_gap[6]);
       $fwrite(fh, "    \"i_ready_pattern\": {\"hold1\": %0d, \"hold0\": %0d, \"toggle\": %0d, \"random\": %0d},\n",
               bins_ready[0], bins_ready[1], bins_ready[2], bins_ready[3]);
-      $fwrite(fh, "    \"buffer_fill\": {\"f0\": %0d, \"f1\": %0d, \"f254\": %0d, \"f255\": %0d, \"f256\": %0d, \"gt256\": %0d},\n",
-              bins_fill[0], bins_fill[1], bins_fill[2], bins_fill[3], bins_fill[4], bins_fill[5]);
+      $fwrite(fh, "    \"buffer_fill\": {\"f0\": %0d, \"f1\": %0d, \"f254\": %0d, \"f255\": %0d, \"f256\": %0d, \"f257_267\": %0d, \"f268\": %0d, \"fgt268\": %0d},\n",
+              bins_fill[0], bins_fill[1], bins_fill[2], bins_fill[3], bins_fill[4], bins_fill[5], bins_fill[6], bins_fill[7]);
       $fwrite(fh, "    \"output_latency\": {\"eq4\": %0d, \"gt4\": %0d},\n", bins_lat[0], bins_lat[1]);
       $fwrite(fh, "    \"reset_phase\": {\"at_start\": %0d, \"after_traffic\": %0d, \"mid_packet\": %0d, \"all\": %0d}\n",
               bins_rst[0], bins_rst[1], bins_rst[2], bins_rst[3]);

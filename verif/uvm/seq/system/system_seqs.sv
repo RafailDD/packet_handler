@@ -110,7 +110,11 @@ package ph_system_seqs_pkg;
       for (int unsigned i = 0; i < num_packets; i++) begin
         base = words.size();
         add_random_packet(10, n);
-        words[base+n+1] = 32'h5A00_0000 ^ (i + 1);
+        // unique tag in the FIRST payload word: per SPEC-4.2 it appears
+        // bit-identical on o_data for every legal length (at
+        // o_data[32(n-1) +: 32] for n<=9 and at o_data[295:264] for L=37),
+        // unlike the last word whose padding bytes do not appear for L=37
+        words[base+2] = 32'h5A00_0000 ^ (i + 1);
       end
       add_ready(FC_RT_NOW, 0, READY_HOLD1);
       add_ready(FC_RT_ACCEPTS, rng.range(3, words.size()-3), READY_HOLD0);
@@ -166,6 +170,16 @@ package ph_system_seqs_pkg;
       reset_script();
       generated_packets = 0;
       allow_len_errors = 1'b0;
+      // First packet: exactly 9 payload words (11 words total, legal
+      // msgLength 41..44). With i_ready held 0 it is the packet presented
+      // at the output while the buffer fills, so per SPEC-2.2 (decision A)
+      // the full point is 256 words waiting behind it = 267 unconsumed
+      // words in total.
+      exact_n = 1'b1;
+      add_random_packet(9, n);
+      if (n != 9)
+        `uvm_error("STRESS", $sformatf("fill first packet n=%0d, expected 9", n))
+      exact_n = 1'b0;
       remaining = 256;
       iterations = 0;
       while (remaining > 0 && iterations < 256) begin
@@ -196,9 +210,9 @@ package ph_system_seqs_pkg;
       exact_n = 1'b0;
       extra = rng.range(1, 3);
       for (int unsigned i = 0; i < extra; i++)
-        add_random_packet(10, n);
+        add_random_packet(9, n);
       add_ready(FC_RT_NOW, 0, READY_HOLD0);
-      add_ready(FC_RT_ACCEPTS, 256, READY_HOLD0);
+      add_ready(FC_RT_ACCEPTS, 267, READY_HOLD0);
       add_ready(FC_RT_WAIT, 1, 0);
       add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       add_ready(FC_RT_WAIT, rng.range(5, 15), 0);

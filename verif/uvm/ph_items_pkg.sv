@@ -16,6 +16,8 @@ package ph_items_pkg;
     bit [7:0]     payload[37];    // payload bytes, L = payload_len
     int unsigned  payload_len;    // L = number of payload bytes actually sent (1..37)
     bit           force_len_error; // if set, msgLength is made inconsistent on purpose (SPEC-7.1)
+    bit           use_fixed_pad;   // if set, final-word padding bytes use fixed_pad (directed tests)
+    bit [7:0]     fixed_pad;       // recognisable padding value (SPEC-3.4/4.3: low bytes of final word)
     int unsigned  gap_prob;       // % chance of an i_valid gap after each word (SPEC-2.3)
     int unsigned  gap_max;        // max gap length in cycles when a gap is taken
 
@@ -25,12 +27,16 @@ package ph_items_pkg;
       `uvm_field_int(seq, UVM_ALL_ON)
       `uvm_field_int(payload_len, UVM_ALL_ON)
       `uvm_field_int(force_len_error, UVM_ALL_ON)
+      `uvm_field_int(use_fixed_pad, UVM_ALL_ON)
+      `uvm_field_int(fixed_pad, UVM_ALL_ON)
       `uvm_field_int(gap_prob, UVM_ALL_ON)
       `uvm_field_int(gap_max, UVM_ALL_ON)
     `uvm_object_utils_end
 
     function new(string name = "ph_pkt");
       super.new(name);
+      use_fixed_pad = 1'b0;
+      fixed_pad = 8'h0;
     endfunction
 
     function void do_copy(uvm_object rhs);
@@ -43,6 +49,8 @@ package ph_items_pkg;
       payload = other.payload;
       payload_len = other.payload_len;
       force_len_error = other.force_len_error;
+      use_fixed_pad = other.use_fixed_pad;
+      fixed_pad = other.fixed_pad;
       gap_prob = other.gap_prob;
       gap_max = other.gap_max;
     endfunction
@@ -108,7 +116,8 @@ package ph_items_pkg;
   // a packet's final word is accepted (SPEC-4.2, SPEC-4.5).
   // ---------------------------------------------------------------
   class ph_exp extends uvm_sequence_item;
-    bit [295:0]  data;             // expected o_data = P mod 2^296 (SPEC-4.2)
+    bit [295:0]  data;             // expected o_data per SPEC-4.2 (P mod 2^296 for n<=9;
+                                   // floor(P/2^24) for a legal L=37 packet)
     int unsigned n_words;          // n = ceil(L/4) payload words
     int unsigned last_accept_cycle;// cycle N in which the final word was accepted (SPEC-6.2)
     int unsigned streamId;
@@ -132,7 +141,8 @@ package ph_items_pkg;
   // ---------------------------------------------------------------
   class ph_cov_event extends uvm_sequence_item;
     int unsigned latency;   // cycles from final-word acceptance to o_valid
-    int unsigned n_words;   // payload words of the consumed packet
+    int unsigned n_words;   // total words freed by the consumption: 2 header
+                            // + n payload (SPEC-2.2 unconsumed-word model)
     `uvm_object_utils_begin(ph_cov_event)
       `uvm_field_int(latency, UVM_ALL_ON)
       `uvm_field_int(n_words, UVM_ALL_ON)

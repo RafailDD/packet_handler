@@ -70,11 +70,23 @@ package ph_system_tests_pkg;
       if (sys_mon.consume_count != num_packets || m_mon.consume_count != num_packets)
         `uvm_error("ORDERING", $sformatf("consumed system=%0d flowctl=%0d packets, expected %0d",
                    sys_mon.consume_count, m_mon.consume_count, num_packets))
-      if (sys_mon.consume_data_log.size() == num_packets) begin
+      if (sys_mon.consume_data_log.size() == num_packets &&
+          sys_mon.consume_l_log.size() == num_packets) begin
         for (int unsigned i = 0; i < num_packets; i++) begin
-          if (sys_mon.consume_data_log[i][31:0] !== (32'h5A00_0000 ^ (i + 1)))
-            `uvm_error("ORDERING", $sformatf("output %0d tag=%h expected=%h",
-                       i, sys_mon.consume_data_log[i][31:0], 32'h5A00_0000 ^ (i + 1)))
+          int unsigned L;
+          int unsigned n;
+          int unsigned slot;
+          L = sys_mon.consume_l_log[i];
+          if (L >= 1 && L <= 37) begin
+            n = (L + 3) / 4;
+            // SPEC-4.2: the first payload word w0 appears bit-identical at
+            // o_data[32(n-1) +: 32] for n<=9 and at o_data[295:264] for
+            // L=37 (n=10)
+            slot = (n >= 10) ? 264 : 32 * (n - 1);
+            if (sys_mon.consume_data_log[i][slot +: 32] !== (32'h5A00_0000 ^ (i + 1)))
+              `uvm_error("ORDERING", $sformatf("output %0d tag=%h expected=%h (L=%0d n=%0d slot=%0d)",
+                         i, sys_mon.consume_data_log[i][slot +: 32], 32'h5A00_0000 ^ (i + 1), L, n, slot))
+          end
         end
       end
       if (sys_mon.bin_ordering_cross[1] + sys_mon.bin_ordering_cross[3] == 0)
@@ -321,10 +333,10 @@ package ph_system_tests_pkg;
       if (sys_mon.consume_count != expected_packets)
         `uvm_error("STRESS", $sformatf("consumed %0d packets, expected %0d",
                    sys_mon.consume_count, expected_packets))
-      if (m_mon.bin_fill[4] == 0)
-        `uvm_error("STRESS", "the randomized fill phase never reached 256 buffered words")
-      `uvm_info("STRESS", $sformatf("seed=%0d packets=%0d fill256=%0d full_offered=%0d cross_hits=%0d",
-                seed, expected_packets, m_mon.bin_fill[4], m_mon.bin_full_offered,
+      if (m_mon.bin_limit_at == 0)
+        `uvm_error("STRESS", "the randomized fill phase never reached the SPEC-2.2 full point (256 words behind the presented packet)")
+      `uvm_info("STRESS", $sformatf("seed=%0d packets=%0d limit_at=%0d limit_below=%0d full_offered=%0d cross_hits=%0d",
+                seed, expected_packets, m_mon.bin_limit_at, m_mon.bin_limit_below, m_mon.bin_full_offered,
                 sys_mon.stress_cross_hits), UVM_LOW)
       phase.drop_objection(this);
     endtask

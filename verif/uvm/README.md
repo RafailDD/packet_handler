@@ -76,19 +76,30 @@ seeds `1..N` and writes:
 A run that fails because of a known open DUT bug must be listed in
 `known_failures.txt` as `<test> <seed> <BUG-NNN>` (bug report in
 `bugs/BUG-NNN.md`); it is reported as "known-fail" and does not fail the
-regression. Any other failure fails the regression.
+regression. A listed test that passes is reported as "XPASS (fixed?)" and
+also does not fail the regression. Any other failure fails the regression.
 
 ## Checks implemented (spec sections)
 
 - Scoreboard vs reference model: every `o_data`/`o_valid` transaction
-  (content per SPEC-4.2 incl. L=37 truncation, order per SPEC-4.5, minimum
-  latency N+4 per SPEC-6.2) and every `o_packetLost` (SPEC-5) /
-  `o_msgLengthError` (SPEC-7.1) pulse, cycle-exact.
+  (content per SPEC-4.2 — `P mod 2^296` for lengths 1–36 and `floor(P/2^24)`
+  for legal L=37 packets — order per SPEC-4.5, minimum latency N+4 per
+  SPEC-6.2) and every `o_packetLost` (SPEC-5) / `o_msgLengthError` (SPEC-7.1)
+  pulse, cycle-exact.
 - SVA at the ports: reset output values incl. async deassert (SPEC-1.2),
   one-cycle pulses (SPEC-5.1/7.1), output stability under `i_ready=0` and the
   mandatory bubble cycle (SPEC-4.4), `o_data` changes only with `o_valid`
-  (SPEC-4.4), `o_ready` changes only on fill-level changes (SPEC-2.1).
+  (SPEC-4.4), `o_ready` changes only on unconsumed-count or presentation
+  changes (SPEC-2.1/2.2).
+- Flow-control monitor fill model per SPEC-2.2 (decision A): unconsumed words
+  with the presented packet's own words excluded; `o_ready` checked against
+  the words behind the presented packet, the 268-word maximum checked every
+  cycle, and the release rule (`o_ready`=1 in the cycle after a consume while
+  full) checked every cycle; where the spec allows `o_ready` to be 0 or 1
+  (no packet presented, ≥256 unconsumed) its value is not checked.
 - Functional coverage bins: payload length 1..37, n=1..10, L mod 4, streamId
   1..32, seq delta (+1/gap/duplicate/backward), msgLength check
   (pass/range/count), pulse counts, i_valid gap lengths, i_ready pattern,
-  buffer fill 0/1/254/255/256, output latency ==4/>4, reset phase.
+  unconsumed fill 0/1/254/255/256/257–267/268/>268, SPEC-2.2 limit sides
+  (255 vs ≥256 words behind a presented packet), output latency ==4/>4, reset
+  phase.

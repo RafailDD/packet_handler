@@ -1,9 +1,16 @@
 // refmodel.sv — reference model written ONLY from docs/spec.md. Subscribes
 // to accepted input words (ph_word), reassembles packets framed solely by
 // i_last (SPEC-7.1), and produces:
-//   - ph_exp: expected o_data for each completed packet, with
-//     o_data = P mod 2^296, word wj at o_data[32(n-1-j)+31 : 32(n-1-j)]
-//     (SPEC-4.2);
+//   - ph_exp: expected o_data for each completed packet per SPEC-4.2:
+//     1 <= L <= 36 (n <= 9): o_data = P mod 2^296 = P, word wj at
+//       o_data[32(n-1-j)+31 : 32(n-1-j)];
+//     L = 37 (n = 10, legal packet: msgLength = 45): o_data = floor(P / 2^24)
+//       = P[319:24], all 37 payload bytes packed MSB-first with the first
+//       byte at o_data[295:288] and the last at o_data[7:0]; the final
+//       word's 3 padding bytes do not appear (SPEC-4.2/4.3).
+//     Packets with an out-of-range or inconsistent msgLength are illegal
+//     input (SPEC-3.3/7.1) for which SPEC-4.2 defines no placement; the
+//     model keeps the historical P mod 2^296 expectation for them.
 //   - ph_pulse: expected o_packetLost / o_msgLengthError pulses, one cycle
 //     after the cycle in which the triggering word was accepted
 //     (SPEC-5.4, SPEC-7.1).
@@ -107,7 +114,8 @@ package ph_refmodel_pkg;
             wj = payload_words[j];
             P = P | (wj << (32*(n-1-j)));           // wj at bits 32(n-1-j)+31:32(n-1-j)
           end
-          e.data = P[295:0];                        // o_data = P mod 2^296 (SPEC-4.2)
+          e.data = (msgLength == 45 && n == 10) ? P[319:24]   // L=37: floor(P/2^24) (SPEC-4.2)
+                                                : P[295:0];   // 1<=L<=36: P mod 2^296 (SPEC-4.2)
           e.n_words = n;
           e.last_accept_cycle = w.cycle;
           e.streamId = streamId;

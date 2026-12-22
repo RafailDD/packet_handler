@@ -370,14 +370,21 @@ package ph_ri_tests_pkg;
       env.m_rx.ready_drv.pattern = READY_HOLD0;
       ph_vif_pkg::vif.i_ready = 1'b0;
       accepted_words = 0;
-      for (int unsigned i = 0; i < 21; i++)
-        send_packet(45, 1, i + 1, 37);
-      send_packet(16, 1, 32'd22, 8);
-      if (accepted_words != 256)
-        `uvm_error("RI_READY", $sformatf("accepted %0d words before full, expected 256", accepted_words))
+      // Fill to the SPEC-2.2 (decision A) full point with the output
+      // stalled: the first packet (11 words: 2 header + 9 payload,
+      // msgLength=41) is presented at the output (o_valid=1) and does not
+      // count its own words; 256 further words wait behind it, so full is
+      // 267 unconsumed words in total. 24 packets of 11 words + one
+      // 3-word packet (msgLength=9) = 267 words. All packets are legal
+      // (consistent msgLength, payload <= 36 bytes).
+      for (int unsigned i = 0; i < 24; i++)
+        send_packet(41, 1, i + 1, 33);
+      send_packet(9, 1, 32'd25, 1);
+      if (accepted_words != 267)
+        `uvm_error("RI_READY", $sformatf("accepted %0d words before full, expected 267 (11 presented + 256 behind)", accepted_words))
       #1;
       if (ph_vif_pkg::vif.o_ready !== 1'b0) begin
-        `uvm_error("RI_READY", $sformatf("cycle 262 after 256 unconsumed words: ready=%b valid=%b data=%h i_ready=%b lost=%b length_error=%b",
+        `uvm_error("RI_READY", $sformatf("after 267 unconsumed words (256 behind the presented packet): ready=%b valid=%b data=%h i_ready=%b lost=%b length_error=%b",
                    ph_vif_pkg::vif.o_ready, ph_vif_pkg::vif.o_valid,
                    ph_vif_pkg::vif.o_data, ph_vif_pkg::vif.i_ready,
                    ph_vif_pkg::vif.o_packetLost, ph_vif_pkg::vif.o_msgLengthError))
@@ -404,21 +411,45 @@ package ph_ri_tests_pkg;
       end
       env.m_rx.ready_drv.pattern = READY_HOLD1;
       ph_vif_pkg::vif.i_ready = 1'b1;
+      // wait for the consume edge (o_valid && i_ready during a cycle)
       waited = 0;
-      accepted = 0;
-      while (waited < 20 && !accepted) begin
+      do begin
         @(posedge ph_vif_pkg::vif.i_clk);
         waited++;
-        accepted = (ph_vif_pkg::vif.o_ready === 1'b1);
+        if (waited > 100) begin
+          `uvm_error("RI_READY", "no output consumption after releasing i_ready")
+          drive_idle();
+          drain_output(5000);
+          phase.drop_objection(this);
+          return;
+        end
+      end while (!(ph_vif_pkg::vif.o_valid === 1'b1 && ph_vif_pkg::vif.i_ready === 1'b1));
+      // the cycle after the consume: SPEC-2.2 requires o_ready = 1
+      @(posedge ph_vif_pkg::vif.i_clk);
+      if (ph_vif_pkg::vif.o_ready !== 1'b1)
+        `uvm_error("RI_READY", $sformatf("o_ready=%b in the cycle after a consume while full; SPEC-2.2 requires 1",
+                   ph_vif_pkg::vif.o_ready))
+      // the held word is accepted at the first edge sampling i_valid&&o_ready;
+      // advance the offered word at the following negedge so it is accepted
+      // exactly once
+      accepted = 0;
+      waited = 0;
+      while (!accepted && waited < 20) begin
+        if (ph_vif_pkg::vif.i_valid === 1'b1 && ph_vif_pkg::vif.o_ready === 1'b1) begin
+          accepted = 1'b1;
+          accepted_words++;
+        end else begin
+          @(posedge ph_vif_pkg::vif.i_clk);
+          waited++;
+        end
       end
       @(negedge ph_vif_pkg::vif.i_clk);
       if (!accepted) begin
         `uvm_error("RI_READY", "offered word was not accepted after output consumption")
         drive_idle();
       end else begin
-        accepted_words++;
-        drive_word(make_header1(32'd23), 1'b0);
-        drive_word(make_payload(32'd23, 0), 1'b1);
+        drive_word(make_header1(32'd26), 1'b0);
+        drive_word(make_payload(32'd26, 0), 1'b1);
         drive_idle();
       end
       drain_output(5000);

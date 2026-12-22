@@ -109,6 +109,72 @@ package ph_format_tests_pkg;
     endtask
   endclass
 
+  // ---------------------------------------------------------------
+  // VP-08/VP-09 directed L=37 test (SPEC-4.2/4.3 decision C): one legal
+  // 37-byte payload packet in which every payload byte is different
+  // (byte k = k+1) and the final word's 3 padding bytes carry the
+  // recognisable value 0xA5. Checks on the consumed o_data:
+  //   - all 37 payload bytes appear, packed MSB-first: byte k at
+  //     o_data[295-8k -: 8] (first byte at [295:288], last at [7:0]);
+  //   - no padding byte (0xA5) appears anywhere on o_data.
+  // The scoreboard independently checks the same transaction cycle-exact
+  // against the reference model.
+  // ---------------------------------------------------------------
+  class test_payload_len_37 extends fmt_base_test;
+    `uvm_component_utils(test_payload_len_37)
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = 0;   // i_ready held 1
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      fmt_len37_seq seq;
+      bit [295:0] expected;
+      bit [295:0] got;
+      bit captured;
+      int unsigned waited;
+      int unsigned pad_hits;
+      phase.raise_objection(this);
+      expected = '0;
+      for (int unsigned k = 0; k < 37; k++)
+        expected[295 - 8*k -: 8] = fmt_len37_payload(k);
+      seq = fmt_len37_seq::type_id::create("seq");
+      seq.start(env.m_tx.sequencer);
+      captured = 0;
+      got = '0;
+      waited = 0;
+      while (waited < 200 && !captured) begin
+        @(posedge env.m_tx.mon.vif.i_clk);
+        waited++;
+        if (env.m_tx.mon.vif.o_valid === 1'b1 && env.m_tx.mon.vif.i_ready === 1'b1) begin
+          captured = 1'b1;
+          got = env.m_tx.mon.vif.o_data;
+        end
+      end
+      if (!captured) begin
+        `uvm_error("LEN37", "no o_valid&&i_ready output observed for the L=37 packet within 200 cycles")
+      end else begin
+        if (got !== expected)
+          `uvm_error("LEN37", $sformatf("SPEC-4.2 L=37 placement mismatch: got %h expected %h", got, expected))
+        if (got[295:288] !== fmt_len37_payload(0))
+          `uvm_error("LEN37", $sformatf("SPEC-4.2: first payload byte at o_data[295:288] is %h, expected %h",
+                     got[295:288], fmt_len37_payload(0)))
+        if (got[7:0] !== fmt_len37_payload(36))
+          `uvm_error("LEN37", $sformatf("SPEC-4.2: last payload byte at o_data[7:0] is %h, expected %h",
+                     got[7:0], fmt_len37_payload(36)))
+        pad_hits = 0;
+        for (int unsigned k = 0; k < 37; k++)
+          if (got[295 - 8*k -: 8] === FMT_LEN37_PAD)
+            pad_hits++;
+        if (pad_hits != 0)
+          `uvm_error("LEN37", $sformatf("SPEC-4.3: %0d padding byte(s) 0x%h appeared on o_data for L=37; padding must not appear",
+                     pad_hits, FMT_LEN37_PAD))
+      end
+      wait_cycles(50);
+      phase.drop_objection(this);
+    endtask
+  endclass
+
   class fmt_random_test extends fmt_base_test;
     int unsigned num_packets;
 
