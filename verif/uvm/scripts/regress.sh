@@ -1,11 +1,14 @@
 #!/usr/bin/env bash
 # regress.sh — UVM regression driver for verif/uvm.
 # Usage: scripts/regress.sh <SEEDS> <NUM_PACKETS>
-# Runs base_test, smoke_test and random_test for seeds 1..SEEDS on Verilator,
-# honours known_failures.txt, and writes:
-#   reports/summary.md              — pass/fail/known-fail per test and seed
+# Runs the full test list for seeds 1..SEEDS on Verilator, honours
+# known_failures.txt, and writes:
+#   reports/summary.md              — pass/fail/known-fail/XPASS per test and seed
 #   reports/cov/coverage_merged.json — functional coverage merged across seeds
 #   reports/cov_html/index.html      — code coverage (Verilator --coverage), merged across seeds
+# Result codes: PASS; FAIL (fails the regression); known-fail (listed in
+# known_failures.txt, allowed); XPASS (fixed?) (listed but passes — reported
+# for information, does not fail the regression).
 set -u
 cd "$(dirname "$0")/.."
 
@@ -26,7 +29,7 @@ TESTS="base_test smoke_test random_test \
   test_msglength_count_mismatch test_msglength_error_timing \
   test_msglength_error_packet_still_emitted \
   fmt_lengths_test fmt_streams_test fmt_packetlost_test \
-  fmt_packetlost_stall_test fmt_random_test \
+  fmt_packetlost_stall_test fmt_random_test test_payload_len_37 \
   test_accept_rule test_ready_independence \
   test_buffer_fill_255 test_buffer_full_256 test_buffer_full_hold \
   test_buffer_release_after_consume test_backpressure_random \
@@ -96,7 +99,13 @@ for t in $TESTS; do
       +SYS_COV_FILE=$COV_DIR/sys_${t}_seed${s}.json \
       +STRESS_PACKETS=$STRESS_PACKETS > "$log" 2>&1
     if grep -q "TEST PASS" "$log" && ! grep -q "%Error" "$log"; then
-      if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="PASS"; fi
+      if is_known_fail "$t" "$s"; then
+        # listed in known_failures.txt but passes: the bug may be fixed.
+        # Reported as XPASS (fixed?) and does NOT fail the regression.
+        res="XPASS (fixed?)"
+      else
+        res="PASS"
+      fi
     else
       if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="FAIL"; overall=1; fi
     fi

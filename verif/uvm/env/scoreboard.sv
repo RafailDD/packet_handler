@@ -102,7 +102,7 @@ package ph_scoreboard_pkg;
             begin
               ph_cov_event ev = ph_cov_event::type_id::create("ev");
               ev.latency = lat;
-              ev.n_words = e.n_words;
+              ev.n_words = e.n_words + 2;   // consumption frees 2 header + n payload words (SPEC-2.2)
               ap_cov.write(ev);
             end
             exp_q.delete(0);

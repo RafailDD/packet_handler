@@ -47,6 +47,7 @@ package ph_system_mon_pkg;
     bit input_stall_log[$];
     bit output_stall_flag_log[$];
     bit [295:0] consume_data_log[$];
+    int unsigned consume_l_log[$];   // payload length L of each consumed packet
     int unsigned accept_packet_count;
     int unsigned consume_count;
 
@@ -364,6 +365,7 @@ package ph_system_mon_pkg;
             input_stall_log.push_back(input_stall_q[0]);
             output_stall_flag_log.push_back(output_stall_q[0]);
             consume_data_log.push_back(vif.o_data);
+            consume_l_log.push_back(cov_l_q[0]);
             consume_count++;
             accept_cycle_q.delete(0);
             first_valid_cycle_q.delete(0);

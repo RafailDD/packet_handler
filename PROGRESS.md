@@ -1,5 +1,58 @@
 # PROGRESS.md — spec-writer log
 
+## Spec-alignment verification session (packet_handler V7)
+
+Verification agent session aligning the UVM test bench with the updated
+`docs/spec.md` (SPEC-2.2 buffer rules / decision A, SPEC-3.4 + SPEC-4.2/4.3
+37-byte payload placement and low-bit padding positions / decision C).
+Derived only from `docs/spec.md` and `docs/vplan.md`; no RTL, old `tests/`,
+or design documents were read, and no design files were changed.
+
+- **Reference model**: legal L=37 packets (msgLength=45, n=10) now expect
+  `o_data = floor(P/2^24)` per SPEC-4.2; lengths 1–36 keep `P mod 2^296`.
+  Out-of-range/inconsistent msgLength packets are illegal input with no
+  spec-defined placement, so the model keeps the historical `P mod 2^296`
+  expectation for them (no spec-defined check weakened).
+- **SVA**: `a_ready_fill_only` now implements SPEC-2.1 as rewritten —
+  `o_ready` may also change across an edge where `o_valid` changed.
+- **Fill model** (flowctl monitor + coverage collector): rewritten per
+  decision A — the presented packet's own words do not count, `o_ready` is
+  checked against the words waiting behind it, the value is NOT checked where
+  the spec allows 0 or 1 (no packet presented, ≥256 unconsumed), the 268-word
+  maximum and the release rule (`o_ready`=1 in the cycle after a consume while
+  full) are checked every cycle. Coverage bins updated (`fc_fill`/
+  `buffer_fill` 0/1/254/255/256/257–267/268/>268, new `fc_limit_sides`);
+  the coverage collector now frees 2 header + n payload words per consumption.
+- **Buffer-full tests reworked** to reach "full" as SPEC-2.2 defines it
+  (`plan_fill_first`, presented-packet sizes 12 and 4 words), checking both
+  sides of the limit (255 behind → `o_ready`=1; 256 behind → `o_ready`=0);
+  `test_valid_while_not_ready`, `test_accept_rule`, `test_ready_independence`,
+  `test_output_backpressure`, `test_full_buffer_plus_stall`,
+  `test_buffer_release_after_consume` and the stress fill phase updated to the
+  same definition. The ordering test's unique tag moved to the first payload
+  word so it survives the new L=37 placement.
+- **New directed test** `test_payload_len_37`: all 37 payload bytes distinct
+  (byte k = k+1), recognisable 0xA5 padding; checks every byte position and
+  that no padding appears on `o_data`.
+- **regress.sh**: a listed-but-passing test is reported as "XPASS (fixed?)"
+  and does not fail CI (verified empirically).
+- **Seeds 1–5** (OSS CAD Suite 2026-12-22, Verilator 5.055, `-j 2`, `-O0`, no
+  Docker; `SKIP_BUILD=1 SKIP_COV_BUILD=1`; code coverage remains for CI job
+  `verif-uvm`): 245 runs (49 tests × 5 seeds), 135 PASS and 110 known-fail
+  with no unexpected failure. Two new bug files: **BUG-400** (L=37 payload emitted as
+  `P mod 2^296` instead of `floor(P/2^24)` — first 3 payload bytes dropped,
+  padding leaked; directed-test evidence with distinct bytes and 0xA5 padding)
+  and **BUG-401** (`o_ready` returns to 1 one cycle late after a consume while
+  full — SPEC-2.2 release rule + SPEC-2.1; cycle-exact trace evidence).
+  **BUG-300 set to "resolved: spec clarified"**: its symptom is legal under
+  decision A; reruns show zero `o_ready` value mismatches (the DUT reads 0
+  exactly when 256 words wait behind the presented packet — verified with
+  12-word and 4-word presented packets, full at 268 and 260 unconsumed — and
+  never exceeds 268). **BUG-200 stays open.** Stress seeds 6–20 rerun: same
+  BUG-400/BUG-401 signatures only. All affected tests listed in
+  `known_failures.txt` under the causing bug; BUG-300 lines removed.
+  (packet_handler V7)
+
 Work log for the black-box specification task on branch `claude-main`
 (work branch `vibe/spec-blackbox-915fd1`, PR "[spec] Black-box specification,
 AGENTS.md roles, CI guards").

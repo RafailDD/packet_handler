@@ -42,7 +42,8 @@ package ph_tx_agent_pkg;
                        p.streamId[7:0],  p.streamId[15:8]});
       // word 1: seqNumber LE, byte 0 (LSB) at [31:24] ... byte 3 at [7:0]
       words.push_back({p.seq[7:0], p.seq[15:8], p.seq[23:16], p.seq[31:24]});
-      // payload words, MSB-first bytes inside each word (SPEC-3.1)
+      // payload words, MSB-first bytes inside each word (SPEC-3.1); the
+      // unused LOW bytes of the final word are padding (SPEC-3.4)
       for (int unsigned j = 0; j < n; j++) begin
         w = 32'h0;
         for (int b = 0; b < 4; b++) begin
@@ -50,6 +51,8 @@ package ph_tx_agent_pkg;
           bit [7:0] byteval;
           if (k < p.payload_len)
             byteval = p.payload[k];
+          else if (p.use_fixed_pad)
+            byteval = p.fixed_pad;               // directed recognisable padding
           else
             byteval = rng.next()[7:0];             // padding: unconstrained (SPEC-4.3)
           w = (w << 8) | byteval;                    // first byte ends up at [31:24]

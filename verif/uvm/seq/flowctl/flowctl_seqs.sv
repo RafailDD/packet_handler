@@ -161,6 +161,30 @@ package ph_flowctl_seqs_pkg;
       end
     endtask
 
+    // Append a first packet of `first_n` payload words (first_n+2 words
+    // total) and then complete legal packets up to `target` words in total.
+    // With i_ready held 0 the first packet is the one presented at the
+    // output while the buffer fills, so the SPEC-2.2 full point is reached
+    // at target = 256 + (first_n+2) unconsumed words (256 words waiting
+    // behind the presented packet). Used by the buffer-full tests to reach
+    // "full" exactly as SPEC-2.2 (decision A) defines it.
+    task plan_fill_first(int unsigned target, int unsigned first_n, int unsigned stream);
+      int unsigned rem;
+      if (first_n < 1 || first_n > 10) begin
+        `uvm_error("FCSEQ", $sformatf("plan_fill_first: first_n=%0d out of range 1..10", first_n))
+        return;
+      end
+      add_packet_n(first_n, stream, 0, 0);
+      rem = target - (first_n + 2);
+      if (rem == 0) return;
+      if (rem < 3) begin
+        `uvm_error("FCSEQ", $sformatf("plan_fill_first(%0d, %0d): remainder %0d below minimum packet",
+                   target, first_n, rem))
+        return;
+      end
+      plan_fill(rem, stream);
+    endtask
+
     task body();
       flowctl_item it;
       it = flowctl_item::type_id::create("it");

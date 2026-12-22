@@ -74,14 +74,17 @@ module port_sva (
     (o_data !== $past(o_data)) |-> o_valid
   ) else $error("SVA SPEC-4.4: o_data changed while o_valid=0");
 
-  // SPEC-2.1: o_ready never depends on i_valid/i_data/i_last. o_ready is a
-  // function of the buffer fill level only, and the fill level changes only
-  // when a word is accepted (i_valid & o_ready) or an output word is
-  // consumed (o_valid & i_ready). Hence o_ready must be stable across an
-  // edge at which neither event happened.
+  // SPEC-2.1: o_ready never depends on i_valid/i_data/i_last. Per SPEC-2.1/
+  // SPEC-2.2 it is a function of only (a) how many accepted words are still
+  // unconsumed and (b) whether a packet is presented at the output (o_valid).
+  // (a) changes only when a word is accepted (i_valid & o_ready) or an output
+  // word is consumed (o_valid & i_ready); (b) changes only when o_valid
+  // changes. Hence o_ready must be stable across an edge at which neither
+  // event happened and o_valid held its value.
   a_ready_fill_only: assert property (
     @(posedge i_clk) disable iff (!i_rst_n)
-    (!(i_valid && o_ready) && !(o_valid && i_ready)) |=> (o_ready === $past(o_ready))
-  ) else $error("SVA SPEC-2.1: o_ready changed without a fill-level change");
+    (!(i_valid && o_ready) && !(o_valid && i_ready))
+    |=> ((o_valid === $past(o_valid)) |-> (o_ready === $past(o_ready)))
+  ) else $error("SVA SPEC-2.1: o_ready changed without an unconsumed-count or presentation change");
 
 endmodule

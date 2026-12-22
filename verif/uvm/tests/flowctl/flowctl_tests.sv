@@ -98,7 +98,9 @@ package ph_flowctl_tests_pkg;
   // VP-03: acceptance rule — a word is accepted iff i_valid & o_ready at
   // a rising edge (SPEC-2.1); all four i_valid x o_ready combinations are
   // exercised and the scoreboard verifies the DUT processed exactly the
-  // accepted words.
+  // accepted words. "Full" is reached as SPEC-2.2 (decision A) defines it:
+  // a 12-word packet is presented (o_valid=1, i_ready=0) and 256 further
+  // words wait behind it (268 unconsumed in total).
   // ---------------------------------------------------------------
   class test_accept_rule extends flowctl_base_test;
     `uvm_component_utils(test_accept_rule)
@@ -109,12 +111,14 @@ package ph_flowctl_tests_pkg;
     task run_phase(uvm_phase phase);
       fc_script_seq seq;
       phase.raise_objection(this);
-      // fill the buffer completely while stalled: bins 11 (offer+ready)
-      // during the fill, then 00 (idle+not-ready) once the script ends
+      // fill to the SPEC-2.2 full point (presented 12-word packet + 256
+      // words behind = 268 unconsumed) while stalled: bin 11 during the
+      // fill, then bin 00 (idle+not-ready) once the script ends and the
+      // buffer is full
       new_seq(seq);
-      seq.plan_fill(256, 1);
+      seq.plan_fill_first(268, 10, 1);
       seq.start(m_seqr);
-      wait_cycles(10);
+      wait_cycles(5);
       // offer a packet while full (bin 10), then release (bin 11 again)
       new_seq(seq);
       seq.add_packet_n(2, 3, 0, 0);
@@ -138,9 +142,12 @@ package ph_flowctl_tests_pkg;
   endclass
 
   // ---------------------------------------------------------------
-  // VP-04: fill to exactly 255 buffered words with the output stalled;
-  // o_ready must stay 1 (SPEC-2.2: o_ready=1 whenever <256 words buffered)
-  // and no input stall may occur before the buffer is full.
+  // VP-04: below the limit — with a 12-word packet presented at the output
+  // (o_valid=1, i_ready=0) and 255 further words waiting behind it (267
+  // unconsumed in total), o_ready must stay 1 (SPEC-2.2: fewer than 256
+  // words behind the presented packet) and no input stall may occur.
+  // This is the below side of the SPEC-2.2 limit; test_buffer_full_256
+  // checks the at side (256 behind).
   // ---------------------------------------------------------------
   class test_buffer_fill_255 extends flowctl_base_test;
     `uvm_component_utils(test_buffer_fill_255)
@@ -152,27 +159,31 @@ package ph_flowctl_tests_pkg;
       fc_script_seq seq;
       phase.raise_objection(this);
       new_seq(seq);
-      seq.plan_fill(255, 1);
+      seq.plan_fill_first(267, 10, 1);   // presented 12 words + 255 behind
       seq.start(m_seqr);
       @(posedge ph_vif_pkg::vif.i_clk);
-      if (m_mon.fill != 255)
-        `uvm_error("TEST", $sformatf("fill model is %0d, expected 255 after 255 accepted words", m_mon.fill))
+      if (m_mon.fill != 267)
+        `uvm_error("TEST", $sformatf("fill model is %0d, expected 267 unconsumed words (12 presented + 255 behind)", m_mon.fill))
       if (ph_vif_pkg::vif.o_ready !== 1'b1)
-        `uvm_error("TEST", "SPEC-2.2: o_ready must be 1 with 255 words buffered")
+        `uvm_error("TEST", "SPEC-2.2: o_ready must be 1 with 255 words behind the presented packet")
       if (m_mon.stall_cycles != 0)
-        `uvm_error("TEST", $sformatf("input stalled %0d cycles before the buffer was full", m_mon.stall_cycles))
+        `uvm_error("TEST", $sformatf("input stalled %0d cycles below the SPEC-2.2 limit", m_mon.stall_cycles))
+      if (m_mon.bin_limit_below == 0)
+        `uvm_error("TEST", "VP-04: o_ready=1 with 255 words behind the presented packet never observed")
       drain();
       phase.drop_objection(this);
     endtask
   endclass
 
   // ---------------------------------------------------------------
-  // VP-04: fill to exactly 256 buffered words with the output stalled;
-  // o_ready must read 0 from the cycle after the 256th acceptance
-  // (SPEC-2.2), a word offered while full must not be accepted, and
-  // o_ready must return to 1 in the cycle after a consumption frees a
-  // slot. The monitor checks o_ready against the SPEC-2.2 fill model on
-  // every cycle; the test checks the scenario counters.
+  // VP-04: at the limit — with a 12-word packet presented at the output
+  // (o_valid=1, i_ready=0) and 256 further words waiting behind it (268
+  // unconsumed in total, the SPEC-2.2 maximum), o_ready must read 0 from
+  // the cycle after the 256th behind-word is accepted; a word offered
+  // while full must not be accepted; o_ready must return to 1 in the cycle
+  // after a consumption. The monitor checks o_ready against the SPEC-2.2
+  // model on every cycle (both sides of the limit); the test checks the
+  // scenario counters.
   // ---------------------------------------------------------------
   class test_buffer_full_256 extends flowctl_base_test;
     `uvm_component_utils(test_buffer_full_256)
@@ -184,21 +195,23 @@ package ph_flowctl_tests_pkg;
       fc_script_seq seq;
       phase.raise_objection(this);
       new_seq(seq);
-      seq.plan_fill(256, 1);                 // exactly 256 buffered words
+      seq.plan_fill_first(268, 10, 1);       // presented 12 + 256 behind = full
       seq.add_packet_n(1, 2, 0, 0);           // offered while full, held (SPEC-2.2)
       seq.add_ready(FC_RT_FULL, 0, READY_HOLD0);
       seq.add_ready(FC_RT_WAIT, 10, 0);       // hold the offer while full
       seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1); // release the output side
       seq.start(m_seqr);
       drain();
-      if (m_mon.bin_ready_full0 == 0)
-        `uvm_error("TEST", "VP-04: o_ready never read 0 with 256 words buffered")
+      if (m_mon.bin_limit_at == 0)
+        `uvm_error("TEST", "VP-04: o_ready never read 0 with 256 words behind the presented packet")
+      if (m_mon.bin_limit_below == 0)
+        `uvm_error("TEST", "VP-04: o_ready=1 below the limit (255 behind) never observed")
       if (m_mon.bin_full_offered == 0)
         `uvm_error("TEST", "VP-04: no word was offered while the buffer was full")
       if (m_mon.bin_ready_release1 == 0)
-        `uvm_error("TEST", "VP-04: o_ready did not return to 1 after a consume while full")
-      if (m_mon.accept_count != 259)
-        `uvm_error("TEST", $sformatf("accepted %0d words, expected 259 (256 fill + 3 packet)",
+        `uvm_error("TEST", "VP-04: o_ready did not return to 1 in the cycle after a consume while full")
+      if (m_mon.accept_count != 271)
+        `uvm_error("TEST", $sformatf("accepted %0d words, expected 271 (268 fill + 3 packet)",
                                      m_mon.accept_count))
       phase.drop_objection(this);
     endtask
@@ -252,17 +265,19 @@ package ph_flowctl_tests_pkg;
         `uvm_error("TEST", "SPEC-2.1: o_ready moved while only i_data/i_last toggled (buffer not full)");
       if (m_mon.fill != 60)
         `uvm_error("TEST", $sformatf("fill model is %0d, expected 60", m_mon.fill));
-      // phase B: buffer full, i_valid/i_data/i_last all toggle randomly —
-      // o_ready must stay 0 and nothing may be accepted
+      // phase B: buffer full per SPEC-2.2 (the phase-A first packet, 12
+      // words, is presented at the output and 256 further words wait behind
+      // it: 268 unconsumed in total), i_valid/i_data/i_last all toggle
+      // randomly — o_ready must stay 0 and nothing may be accepted
       new_seq(seq);
-      seq.plan_fill(196, 1);
+      seq.plan_fill(208, 1);                 // 60 + 208 = 268 unconsumed
       seq.start(m_seqr);
       noise(60, 1'b1);
       @(posedge ph_vif_pkg::vif.i_clk);
       if (ph_vif_pkg::vif.o_ready !== 1'b0)
         `uvm_error("TEST", "SPEC-2.1/2.2: o_ready moved while full and inputs toggled");
-      if (m_mon.fill != 256)
-        `uvm_error("TEST", $sformatf("fill model is %0d, expected 256", m_mon.fill));
+      if (m_mon.fill != 268)
+        `uvm_error("TEST", $sformatf("fill model is %0d, expected 268 (12 presented + 256 behind)", m_mon.fill));
       drain();
       phase.drop_objection(this);
     endtask
@@ -272,7 +287,9 @@ package ph_flowctl_tests_pkg;
   // VP-04: buffer full hold — a word offered while o_ready=0 must not be
   // accepted; the transmitter holds it stable (SPEC-2.2) and it is
   // accepted exactly once, with intact data, after the output side frees
-  // a slot.
+  // a slot. Full is reached as SPEC-2.2 defines it with a SMALL presented
+  // packet: the first packet has 2 payload words (4 words total), so the
+  // full point is 256 words behind it = 260 unconsumed in total (not 268).
   // ---------------------------------------------------------------
   class test_buffer_full_hold extends flowctl_base_test;
     `uvm_component_utils(test_buffer_full_hold)
@@ -284,7 +301,7 @@ package ph_flowctl_tests_pkg;
       fc_script_seq seq;
       phase.raise_objection(this);
       new_seq(seq);
-      seq.plan_fill(256, 1);
+      seq.plan_fill_first(260, 2, 1);         // presented 4 words + 256 behind
       seq.add_packet_n(2, 2, 0, 0);            // offered while full, held
       seq.add_ready(FC_RT_FULL, 0, READY_HOLD0);
       seq.add_ready(FC_RT_WAIT, 25, 0);         // hold the offer while full
@@ -293,11 +310,13 @@ package ph_flowctl_tests_pkg;
       drain();
       if (m_mon.stall_cycles < 25)
         `uvm_error("TEST", $sformatf("VP-04: offer was not held while full (stall_cycles=%0d)", m_mon.stall_cycles));
-      if (m_mon.accept_count != 260)
-        `uvm_error("TEST", $sformatf("VP-04: accepted %0d words, expected 260 (held word accepted exactly once)",
+      if (m_mon.accept_count != 264)
+        `uvm_error("TEST", $sformatf("VP-04: accepted %0d words, expected 264 (held word accepted exactly once)",
           m_mon.accept_count));
       if (m_mon.bin_full_offered == 0)
         `uvm_error("TEST", "VP-04: no word offered while full was observed");
+      if (m_mon.bin_limit_at == 0)
+        `uvm_error("TEST", "VP-04: o_ready never read 0 at the SPEC-2.2 full point (256 behind a 4-word presented packet)");
       if (m_mon.bin_ready_release1 == 0)
         `uvm_error("TEST", "VP-04: o_ready did not return to 1 after a consume while full");
       phase.drop_objection(this);
@@ -305,9 +324,11 @@ package ph_flowctl_tests_pkg;
   endclass
 
   // ---------------------------------------------------------------
-  // VP-04: buffer release after consume — when the buffer is full and a
-  // buffered word is consumed on the output side, o_ready returns to 1
-  // in the following cycle (SPEC-2.2); the held offer is then accepted.
+  // VP-04: buffer release after consume — when the buffer is full per
+  // SPEC-2.2 (presented 12-word packet + 256 words behind = 268
+  // unconsumed) and a packet is consumed on the output side, o_ready
+  // returns to 1 in the following cycle (SPEC-2.2); the held offer is
+  // then accepted.
   // ---------------------------------------------------------------
   class test_buffer_release_after_consume extends flowctl_base_test;
     `uvm_component_utils(test_buffer_release_after_consume)
@@ -319,19 +340,19 @@ package ph_flowctl_tests_pkg;
       fc_script_seq seq;
       phase.raise_objection(this);
       new_seq(seq);
-      seq.plan_fill(256, 1);
+      seq.plan_fill_first(268, 10, 1);       // full: presented 12 + 256 behind
       seq.add_packet_n(1, 2, 0, 0);
       seq.add_ready(FC_RT_FULL, 0, READY_HOLD1);  // release as soon as full is seen
       seq.start(m_seqr);
       drain();
       if (m_mon.bin_ready_release1 == 0)
         `uvm_error("TEST", "VP-04: o_ready did not read 1 in the cycle after a consume while full");
-      if (m_mon.bin_ready_full0 == 0)
-        `uvm_error("TEST", "VP-04: o_ready never read 0 with 256 words buffered");
-      if (m_mon.accept_count != 259)
-        `uvm_error("TEST", $sformatf("VP-04: accepted %0d words, expected 259", m_mon.accept_count));
-      if (m_mon.consume_count != 23)
-        `uvm_error("TEST", $sformatf("VP-04: consumed %0d packets, expected 23", m_mon.consume_count));
+      if (m_mon.bin_limit_at == 0)
+        `uvm_error("TEST", "VP-04: o_ready never read 0 at the SPEC-2.2 full point");
+      if (m_mon.accept_count != 271)
+        `uvm_error("TEST", $sformatf("VP-04: accepted %0d words, expected 271", m_mon.accept_count));
+      if (m_mon.consume_count != 24)
+        `uvm_error("TEST", $sformatf("VP-04: consumed %0d packets, expected 24", m_mon.consume_count));
       phase.drop_objection(this);
     endtask
   endclass
@@ -600,21 +621,28 @@ package ph_flowctl_tests_pkg;
     task run_phase(uvm_phase phase);
       fc_script_seq seq;
       phase.raise_objection(this);
+      // phase 1: stall with a partially filled buffer (not full)
       new_seq(seq);
       seq.add_packet_n(2, 1, 0, 0);
       seq.add_packet_n(2, 2, 0, 0);                        // 8 words
       seq.add_ready(FC_RT_ACCEPTS, 8, READY_HOLD0);         // stall, not full
       seq.add_ready(FC_RT_WAIT, 25, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
-      seq.add_ready(FC_RT_ACCEPTS, 40, READY_HOLD0);        // stall again
-      seq.plan_fill(300, 3);                                // over-fill -> full
+      seq.start(m_seqr);
+      drain();
+      // phase 2: from an empty buffer, fill to the SPEC-2.2 full point
+      // (presented 12-word packet + 256 words behind = 268 unconsumed)
+      // and cross the i_ready patterns with full
+      set_ready(READY_HOLD0);
+      new_seq(seq);
+      seq.plan_fill_first(268, 10, 3);                      // over-fill -> full
+      seq.add_packet_n(3, 4, 0, 0);
+      seq.add_packet_n(3, 5, 0, 0);                         // offered while full
       seq.add_ready(FC_RT_FULL, 0, READY_HOLD0);
       seq.add_ready(FC_RT_WAIT, 20, 0);                     // (hold0, full)
       seq.add_ready(FC_RT_CYCLES, 0, READY_TOGGLE);         // (toggle, full)
       seq.add_ready(FC_RT_WAIT, 30, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_RANDOM);         // (random, any)
-      seq.add_packet_n(3, 4, 0, 0);
-      seq.add_packet_n(3, 5, 0, 0);
       seq.add_ready(FC_RT_WAIT, 40, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       seq.start(m_seqr);
@@ -627,10 +655,10 @@ package ph_flowctl_tests_pkg;
         `uvm_error("TEST", "VP-19: (i_ready random, any fill) bin not hit");
       if (m_mon.bin_x_ready_fill[2][1] == 0)
         `uvm_warning("TEST", "VP-19: (i_ready toggling, buffer full) bin not hit");
-      if (m_mon.accept_count != 318)
-        `uvm_error("TEST", $sformatf("VP-19: accepted %0d words, expected 318", m_mon.accept_count));
-      if (m_mon.consume_count != 29)
-        `uvm_error("TEST", $sformatf("VP-19: consumed %0d packets, expected 29", m_mon.consume_count));
+      if (m_mon.accept_count != 286)
+        `uvm_error("TEST", $sformatf("VP-19: accepted %0d words, expected 286", m_mon.accept_count));
+      if (m_mon.consume_count != 27)
+        `uvm_error("TEST", $sformatf("VP-19: consumed %0d packets, expected 27", m_mon.consume_count));
       phase.drop_objection(this);
     endtask
   endclass
@@ -650,9 +678,9 @@ package ph_flowctl_tests_pkg;
       fc_script_seq seq;
       phase.raise_objection(this);
       new_seq(seq);
-      seq.plan_fill(256, 1);
+      seq.plan_fill_first(268, 10, 1);       // full: presented 12 + 256 behind
       seq.add_packet_n(2, 2, 0, 0);
-      seq.add_packet_n(1, 3, 0, 0);
+      seq.add_packet_n(1, 3, 0, 0);           // offered while full
       seq.add_ready(FC_RT_FULL, 0, READY_HOLD0);
       seq.add_ready(FC_RT_WAIT, 40, 0);            // full + output stalled
       seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
@@ -665,10 +693,10 @@ package ph_flowctl_tests_pkg;
         `uvm_error("TEST", "VP-19: (i_ready held 0, buffer full) bin not hit");
       if (m_mon.bin_full_offered == 0)
         `uvm_error("TEST", "VP-19: no word offered while full+stalled was observed");
-      if (m_mon.accept_count != 263)
-        `uvm_error("TEST", $sformatf("VP-19: accepted %0d words, expected 263", m_mon.accept_count));
-      if (m_mon.consume_count != 24)
-        `uvm_error("TEST", $sformatf("VP-19: consumed %0d packets, expected 24", m_mon.consume_count));
+      if (m_mon.accept_count != 275)
+        `uvm_error("TEST", $sformatf("VP-19: accepted %0d words, expected 275", m_mon.accept_count));
+      if (m_mon.consume_count != 25)
+        `uvm_error("TEST", $sformatf("VP-19: consumed %0d packets, expected 25", m_mon.consume_count));
       phase.drop_objection(this);
     endtask
   endclass

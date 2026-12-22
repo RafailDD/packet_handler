@@ -1,12 +1,21 @@
 // flowctl_mon.sv — flow-control monitor for the feature group
 // (vplan VP-03/04/05/10/15/19/20). Samples ONLY the DUT top-level ports at
 // every rising edge and implements:
-//   - a buffer fill model written from docs/spec.md SPEC-2.2: buffered words
-//     = accepted words whose packet has not yet been consumed on the output
-//     side (o_valid && i_ready at a rising edge, SPEC-4.4); a consumption
-//     frees the whole packet (2 header + n payload words); o_ready must read
-//     1 exactly when fewer than 256 words are buffered and 0 exactly when
-//     256 are buffered, reflected from the following cycle (SPEC-2.2);
+//   - a buffer fill model written from docs/spec.md SPEC-2.2: unconsumed
+//     words = accepted words whose packet has not yet been consumed on the
+//     output side (o_valid && i_ready at a rising edge, SPEC-4.4); a
+//     consumption frees the whole packet (2 header + n payload words).
+//     o_ready checks per SPEC-2.2 (decision A):
+//       * while a packet is presented (o_valid=1) its own words do not
+//         count: o_ready = 1 with fewer than 256 words waiting behind it,
+//         0 exactly from the cycle after the 256th behind-word is accepted;
+//       * with no packet presented, o_ready = 1 whenever fewer than 256
+//         words are unconsumed; with 256 or more unconsumed o_ready may be
+//         0 or 1 (its value is NOT checked there);
+//       * never more than 268 unconsumed words in total (checked every
+//         cycle);
+//       * o_ready = 0 because the buffer is full returns to 1 in the cycle
+//         after a packet is consumed (checked every cycle);
 //   - functional coverage bins for the group's vplan rows;
 //   - a consume log for test-body throughput checks.
 // Any mismatch is reported with `uvm_error` (never weakened): a DUT
@@ -40,7 +49,7 @@ package ph_flowctl_mon_pkg;
     bit          have_prev_consume;
     int unsigned last_ovalid_cycle;
     bit          have_last_ovalid;
-    bit          consume_while_full_prev;
+    bit          release_pending;   // consume while o_ready=0 seen last cycle
 
     // ---- observables for test-body checks ----
     int unsigned accept_count;
@@ -54,10 +63,12 @@ package ph_flowctl_mon_pkg;
 
     // ---- coverage bins (vplan rows of the flow-control group) ----
     int unsigned bin_iv_or[4];          // VP-03: {i_valid,o_ready} = 00,01,10,11
-    int unsigned bin_fill[6];           // VP-04: fill 0,1,254,255,256,>256
+    int unsigned bin_fill[8];           // VP-04: unconsumed 0,1,254,255,256,257-267,268,>268
     int unsigned bin_full_offered;      // VP-04: cycles o_ready=0 && i_valid=1 (offered while full)
-    int unsigned bin_ready_full0;       // VP-04: cycles fill=256 && o_ready=0
+    int unsigned bin_ready_full0;       // VP-04: cycles SPEC-2.2-full && o_ready=0
     int unsigned bin_ready_release1;    // VP-04: cycle after consume-while-full with o_ready=1
+    int unsigned bin_limit_below;       // VP-04: presented, 255 behind, o_ready=1 (below limit)
+    int unsigned bin_limit_at;          // VP-04: presented, >=256 behind, o_ready=0 (at limit)
     int unsigned bin_gap_len[7];        // VP-05: gap 0,1,2,3,4-15,16-255,>256
     int unsigned bin_gap_pos[3];        // VP-05: gap position header/payload/between
     int unsigned bin_gap_cross[3][7];   // VP-05: position x length
@@ -97,7 +108,7 @@ package ph_flowctl_mon_pkg;
       have_prev_consume = 0;
       last_ovalid_cycle = 0;
       have_last_ovalid = 0;
-      consume_while_full_prev = 0;
+      release_pending = 0;
       accept_count = 0;
       consume_count = 0;
       stall_cycles = 0;
@@ -110,7 +121,7 @@ package ph_flowctl_mon_pkg;
         bin_ready_pat[i] = 0;
         for (int j = 0; j < 2; j++) bin_x_ready_fill[i][j] = 0;
       end
-      for (int i = 0; i < 6; i++) bin_fill[i] = 0;
+      for (int i = 0; i < 8; i++) bin_fill[i] = 0;
       for (int i = 0; i < 7; i++) begin
         bin_gap_len[i] = 0;
         for (int j = 0; j < 3; j++) bin_gap_cross[j][i] = 0;
@@ -129,6 +140,8 @@ package ph_flowctl_mon_pkg;
       bin_full_offered = 0;
       bin_ready_full0 = 0;
       bin_ready_release1 = 0;
+      bin_limit_below = 0;
+      bin_limit_at = 0;
     endfunction
 
     function void build_phase(uvm_phase phase);
@@ -158,14 +171,28 @@ package ph_flowctl_mon_pkg;
     endfunction
 
     // returns -1 when the fill value has no dedicated bin (2..253)
-    function int gap_fill_bin(int unsigned f);
-      if      (f == 0)   return 0;
-      else if (f == 1)   return 1;
-      else if (f == 254) return 2;
-      else if (f == 255) return 3;
-      else if (f == 256) return 4;
-      else if (f > 256)  return 5;
-      else               return -1;
+    function int fill_bin(int unsigned f);
+      if      (f == 0)               return 0;
+      else if (f == 1)               return 1;
+      else if (f == 254)             return 2;
+      else if (f == 255)             return 3;
+      else if (f == 256)             return 4;
+      else if (f >= 257 && f <= 267) return 5;
+      else if (f == 268)             return 6;
+      else if (f > 268)              return 7;
+      else                           return -1;
+    endfunction
+
+    // SPEC-2.2 buffer-full situation: a packet is presented (o_valid=1) and
+    // 256 or more accepted words wait behind it, or no packet is presented
+    // and 256 or more words are unconsumed (o_ready may be 0 or 1 there).
+    function bit model_full(bit ov, int unsigned f);
+      int unsigned pwc;
+      if (ov && completed_wc.size() > 0) begin
+        pwc = completed_wc[0];
+        return (f >= pwc) && ((f - pwc) >= 256);
+      end
+      return (f >= 256);
     endfunction
 
     function void clear_model();
@@ -178,7 +205,7 @@ package ph_flowctl_mon_pkg;
       cur_pkt_inter_gap_valid = 0;
       have_prev_consume = 0;
       have_last_ovalid = 0;
-      consume_while_full_prev = 0;
+      release_pending = 0;
     endfunction
 
     task run_phase(uvm_phase phase);
@@ -216,24 +243,66 @@ package ph_flowctl_mon_pkg;
                  accepts, consumes, fill_at_cycle, vif.i_data);
 
       if (vif.i_rst_n === 1'b1) begin
-        // ---- SPEC-2.2: o_ready = 1 iff fewer than 256 words buffered ----
-        if (vif.o_ready !== ((fill_at_cycle < 256) ? 1'b1 : 1'b0)) begin
+        // ---- SPEC-2.2 (decision A): o_ready against the unconsumed-word
+        // model. A packet presented at the output (o_valid=1) does not count
+        // its own words: o_ready = 1 with fewer than 256 words waiting
+        // behind it, 0 exactly from the cycle after the 256th behind-word is
+        // accepted. With no packet presented, o_ready = 1 whenever fewer
+        // than 256 words are unconsumed; with 256 or more unconsumed it may
+        // be 0 or 1 (value NOT checked there, per spec).
+        if (ov && completed_wc.size() > 0) begin
+          int unsigned pwc;
+          int unsigned behind;
+          pwc = completed_wc[0];
+          behind = (fill_at_cycle >= pwc) ? (fill_at_cycle - pwc) : 0;
+          if (vif.o_ready !== ((behind < 256) ? 1'b1 : 1'b0)) begin
+            errors++;
+            `uvm_error("FCMON", $sformatf(
+              "cycle %0d: o_ready=%b but SPEC-2.2 expects %b (presented packet=%0d words, behind=%0d, unconsumed=%0d)",
+              cycle, vif.o_ready, (behind < 256), pwc, behind, fill_at_cycle))
+          end
+          if (behind == 255 && or_)  bin_limit_below++;
+          if (behind >= 256 && !or_) bin_limit_at++;
+        end else if (fill_at_cycle < 256 && !or_) begin
           errors++;
           `uvm_error("FCMON", $sformatf(
-            "cycle %0d: o_ready=%b but SPEC-2.2 expects %b (buffered words=%0d)",
-            cycle, vif.o_ready, (fill_at_cycle < 256), fill_at_cycle))
+            "cycle %0d: o_ready=%b but SPEC-2.2 expects 1 (unconsumed=%0d, no packet presented)",
+            cycle, vif.o_ready, fill_at_cycle))
+        end
+        // ---- SPEC-2.2: never more than 268 unconsumed words in total ----
+        if (fill_at_cycle > 268) begin
+          errors++;
+          `uvm_error("FCMON", $sformatf(
+            "cycle %0d: unconsumed words=%0d exceeds the SPEC-2.2 maximum of 268",
+            cycle, fill_at_cycle))
+        end
+        // ---- SPEC-2.2 release rule: o_ready = 0 because the buffer is full
+        // returns to 1 in the cycle after a packet is consumed ----
+        if (release_pending) begin
+          if (or_) begin
+            bin_ready_release1++;
+          end else begin
+            errors++;
+            `uvm_error("FCMON", $sformatf(
+              "cycle %0d: o_ready=%b but SPEC-2.2 requires 1 in the cycle after a consume while full",
+              cycle, vif.o_ready))
+          end
+          release_pending = 1'b0;
         end
         // ---- per-cycle coverage ----
         bin_iv_or[(iv ? 2 : 0) + (or_ ? 1 : 0)]++;
         begin
-          int fb = gap_fill_bin(fill_at_cycle);
+          int fb = fill_bin(fill_at_cycle);
           if (fb >= 0) bin_fill[fb]++;
         end
         if (!or_ && iv) bin_full_offered++;
-        if (fill_at_cycle == 256 && !or_) bin_ready_full0++;
-        if (consume_while_full_prev && or_) bin_ready_release1++;
+        if (model_full(ov, fill_at_cycle) && !or_) bin_ready_full0++;
         bin_ready_pat[g_ready_pattern % 4]++;
-        bin_x_ready_fill[g_ready_pattern % 4][(fill_at_cycle < 256) ? 0 : 1]++;
+        begin
+          int unsigned fidx;
+          fidx = model_full(ov, fill_at_cycle) ? 1 : 0;
+          bin_x_ready_fill[g_ready_pattern % 4][fidx]++;
+        end
         if (iv && !or_) stall_cycles++;
         // o_valid bubble tracking (VP-10) and inter-gap x bubble cross (VP-20)
         if (ov) begin
@@ -256,7 +325,7 @@ package ph_flowctl_mon_pkg;
       if (vif.i_rst_n === 1'b0) begin
         clear_model();
       end else begin
-        consume_while_full_prev = consumes && (fill_at_cycle == 256);
+        release_pending = consumes && !or_;
         next_fill = fill_at_cycle;
         if (accepts) begin
           accept_count++;
@@ -345,11 +414,13 @@ package ph_flowctl_mon_pkg;
       $fwrite(fh, "{\n  \"tool\": \"flowctl_mon\",\n  \"seed\": %0d,\n  \"coverpoints\": {\n", seed);
       $fwrite(fh, "    \"fc_iv_x_or\": {\"00\": %0d, \"01\": %0d, \"10\": %0d, \"11\": %0d},\n",
               bin_iv_or[0], bin_iv_or[1], bin_iv_or[2], bin_iv_or[3]);
-      $fwrite(fh, "    \"fc_fill\": {\"f0\": %0d, \"f1\": %0d, \"f254\": %0d, \"f255\": %0d, \"f256\": %0d, \"fgt256\": %0d},\n",
-              bin_fill[0], bin_fill[1], bin_fill[2], bin_fill[3], bin_fill[4], bin_fill[5]);
+      $fwrite(fh, "    \"fc_fill\": {\"f0\": %0d, \"f1\": %0d, \"f254\": %0d, \"f255\": %0d, \"f256\": %0d, \"f257_267\": %0d, \"f268\": %0d, \"fgt268\": %0d},\n",
+              bin_fill[0], bin_fill[1], bin_fill[2], bin_fill[3], bin_fill[4], bin_fill[5], bin_fill[6], bin_fill[7]);
       $fwrite(fh, "    \"fc_full_offered\": {\"cycles\": %0d},\n", bin_full_offered);
       $fwrite(fh, "    \"fc_ready_after_full\": {\"full0\": %0d, \"release1\": %0d},\n",
               bin_ready_full0, bin_ready_release1);
+      $fwrite(fh, "    \"fc_limit_sides\": {\"behind255_or1\": %0d, \"behind256_or0\": %0d},\n",
+              bin_limit_below, bin_limit_at);
       $fwrite(fh, "    \"fc_gap_len\": {\"g0\": %0d, \"g1\": %0d, \"g2\": %0d, \"g3\": %0d, \"g4_15\": %0d, \"g16_255\": %0d, \"gt256\": %0d},\n",
               bin_gap_len[0], bin_gap_len[1], bin_gap_len[2], bin_gap_len[3],
               bin_gap_len[4], bin_gap_len[5], bin_gap_len[6]);
