@@ -98,6 +98,27 @@ assertions, **both** = SB + SVA. Stimulus: **D** = directed, **R** = random.
 | VP-20 | SPEC-2.1, 2.3, 4.4, 6.1 | Back-to-back packets: `i_last` on consecutive words, next packet starting the very next cycle; back-to-back accepted words; output-side back-to-back with the mandated ≥1 bubble cycle | D | both | cp: inter-packet input gap; bins: 0 (back-to-back), 1, >1; cross with output bubble ≥1 | test_backtoback_packets, test_backtoback_words | P1 |
 | VP-21 | SPEC-2.2, 4.4, 5.4, 6.2 | Combined stress: random payload lengths, all streams, random seq deltas, random `i_valid` gaps, random fill levels up to/past 256, random `i_ready`; checks VP-03…VP-20 properties simultaneously | R (seeded) | both | all coverpoints above hit from random traffic; cross: L × streamId × seq-delta × i_ready pattern | test_random_stress (seed sweep, default 20 seeds) | P2 |
 
+### V3 feature-group status
+
+| Item | Status | Implementation / evidence |
+|---|---|---|
+| VP-06 | Verified; 5-seed regression PASS | `fmt_lengths_seq`, `fmt_packetlost_seq`; raw header-field bins and scoreboard checks |
+| VP-07 | Verified; 5-seed regression PASS | Lengths 1–37 exercise word counts 1–10 and randomized padding |
+| VP-08 | Verified; 5-seed regression PASS | `fmt_lengths_test` checks every legal length with distinct payload patterns |
+| VP-09 | Verified; 5-seed regression PASS | Every `L mod 4` bin is exercised at input and output |
+| VP-12 | Verified; 5-seed regression PASS | `fmt_packetlost_test` and `fmt_packetlost_stall_test` check cycle-exact pulses with `i_ready` high and low |
+| VP-13 | Verified; 5-seed regression PASS | Continuous wrap, wrap gap and wrap duplicate are directed in `fmt_packetlost_seq` |
+| VP-14 | Verified; 5-seed regression PASS | `fmt_streams_test` covers all stream IDs, interleaving, first/subsequent packets and post-reset history |
+| SPEC-7.2 | Blocked on spec — no tests | Payload longer than 37 bytes is illegal and out of contract |
+| SPEC-7.3 | Blocked on spec — no tests | `streamId` outside 1–32 is illegal and out of contract |
+| SPEC-7.4 | Blocked on spec — no tests | `i_last` on a header word is illegal and out of contract |
+
+SPEC-8 contains no `[OPEN]` items. VP-18 (`o_msgLengthError`) is outside the
+V3 packet-format/sequence feature group. The combined V3+V5 functional
+regression passed 115 runs and recorded five pre-existing V5 BUG-300
+known-failures; all V3 `fmt_` bins are covered. The combined code-coverage
+rebuild exceeded the local command timeout and remains for CI job `verif-uvm`.
+
 ### Blocked on spec (no tests until the owner specifies expected behaviour)
 
 | Spec section | Item | Reason |

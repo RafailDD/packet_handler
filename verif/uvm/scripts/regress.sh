@@ -23,14 +23,17 @@ TESTS="base_test smoke_test random_test \
   test_valid_gaps test_valid_gap_mid_packet test_valid_while_not_ready \
   test_msglength_valid test_msglength_range_low test_msglength_range_high \
   test_msglength_count_mismatch test_msglength_error_timing \
-  test_msglength_error_packet_still_emitted"
+  test_msglength_error_packet_still_emitted \
+  fmt_lengths_test fmt_streams_test fmt_packetlost_test \
+  fmt_packetlost_stall_test fmt_random_test"
 
 TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.sv \
   env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
   env/refmodel.sv env/scoreboard.sv env/cov_collector.sv env/ph_env.sv \
-  seq/ph_seqs.sv seq/reset_illegal/ri_seqs.sv \
+  seq/ph_seqs.sv seq/reset_illegal/ri_seqs.sv seq/format/ph_format_seqs.sv \
   tests/ph_tests.sv tests/reset_illegal/ri_cov_collector.sv \
-  tests/reset_illegal/ri_tests.sv tb_top.sv"
+  tests/reset_illegal/ri_tests.sv tests/format/ph_format_cov.sv \
+  tests/format/ph_format_tests.sv tb_top.sv"
 UVM_INC="-Ibuild/uvm-core/src -Ibuild/uvm-core/src/macros"
 UVM_SRC="build/uvm-core/src/uvm_pkg.sv"
 DUT_SRC="../../packet_handler.v"
@@ -41,7 +44,7 @@ make deps >/dev/null
 # SKIP_BUILD=1 reuses an existing obj_dir/Vtb_top (development only).
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
   echo "== building Verilator simulation =="
-  verilator --binary -j 2 --timing -Wall -Wno-fatal --top-module tb_top \
+  verilator --binary -j 2 --timing -Wall -Wno-fatal -CFLAGS -O0 --top-module tb_top \
     +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top \
     > "$RUN_DIR/build.log" 2>&1 || { echo "BUILD FAILED"; cat "$RUN_DIR/build.log"; exit 1; }
 fi
@@ -55,7 +58,7 @@ is_known_fail() {
 
 SUMMARY=$REPORTS/summary.md
 {
-  echo "# UVM regression summary (packet_handler V2)"
+  echo "# UVM regression summary (packet_handler)"
   echo
   echo "- seeds: 1..$SEEDS, num_packets(random)=$NUM_PACKETS"
   echo "- simulator: $(verilator --version)"
@@ -71,7 +74,7 @@ for t in $TESTS; do
     covf="$COV_DIR/${t}_seed${s}.json"
     echo "== running $t seed=$s =="
     ./obj_dir/Vtb_top +UVM_TESTNAME=$t +SEED=$s +NUM_PACKETS=$NUM_PACKETS \
-      +COV_FILE=$covf > "$log" 2>&1
+      +COV_FILE=$covf +FMT_COV_FILE=$COV_DIR/fmt_${t}_seed${s}.json > "$log" 2>&1
     if grep -q "TEST PASS" "$log" && ! grep -q "%Error" "$log"; then
       if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="PASS"; fi
     else
@@ -91,7 +94,7 @@ python3 scripts/merge_cov.py "$COV_DIR" "$REPORTS/cov/coverage_merged.json" >> "
 # SKIP_COV_BUILD=1 skips the (heavy) coverage build (development only).
 if [ "${SKIP_COV_BUILD:-0}" != "1" ]; then
 echo "== collecting code coverage (Verilator --coverage) =="
-verilator --binary -j 2 --timing -Wall -Wno-fatal --coverage --top-module tb_top \
+verilator --binary -j 2 --timing -Wall -Wno-fatal -CFLAGS -O0 --coverage --top-module tb_top \
   +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
   > "$RUN_DIR/build_cov.log" 2>&1 || echo "code-coverage build failed"
 fi
@@ -100,7 +103,7 @@ if [ -x obj_dir/Vtb_top_cov ]; then
   for t in $TESTS; do
     for s in $(seq 1 "$SEEDS"); do
       (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
-        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null > /dev/null 2>&1)
+        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null +FMT_COV_FILE=/dev/null > /dev/null 2>&1)
       [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"
     done
   done

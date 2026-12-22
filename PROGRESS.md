@@ -131,3 +131,39 @@ derived only from `docs/spec.md` / `docs/vplan.md` (black-box; no RTL read):
 - The local run used an `-O0` binary and skipped the code-coverage rebuild;
   the default regression and code coverage remain for CI job `verif-uvm`.
   (packet_handler V5)
+
+## UVM packet format and sequence verification session
+
+Feature-group mapping recorded before implementation:
+
+| vplan item | V3 disposition | Spec coverage |
+|---|---|---|
+| VP-06 | In scope | Header word encoding and boundary field values (SPEC-3.1/3.2) |
+| VP-07 | In scope | Payload word counts 1–10 and unconstrained final-word padding (SPEC-3.3/3.4) |
+| VP-08 | In scope | Exact `o_data` placement for every legal payload length 1–37 (SPEC-4.1/4.2) |
+| VP-09 | In scope | Padding pass-through for every non-word-aligned length (SPEC-4.3) |
+| VP-12 | In scope | In-order, gap, duplicate, reorder, burst and cycle-exact `o_packetLost` timing (SPEC-5.1/5.2/5.4) |
+| VP-13 | In scope | Continuous wrap, wrap with gap, and duplicate at wrap (SPEC-5.3) |
+| VP-14 | In scope | Every stream ID 1–32, first/subsequent packets, interleaving and post-reset history (SPEC-3.3/5.2/5.5) |
+| VP-18 | Out of scope | `o_msgLengthError` belongs to the separate message-length-error feature group; no directed V3 tests |
+
+Blocked on spec (no tests): SPEC-7.2 payload longer than 37 bytes, SPEC-7.3
+`streamId` outside 1–32, and SPEC-7.4 `i_last` on a header word are illegal,
+out-of-contract inputs. SPEC-8 has no `[OPEN]` items.
+
+Implementation is restricted to `verif/uvm/seq/format/` and
+`verif/uvm/tests/format/`, plus test/source registration, this log and vplan
+status updates. A format-local port sampler adds `fmt_` coverage bins for the
+cases not represented in the environment-core coverage model.
+
+Verification used OSS CAD Suite 2026-12-22 (Verilator 5.055) without Docker.
+Before the rebase, `make regress SEEDS=5 NUM_PACKETS=300` passed all 40 runs,
+collected code coverage, and hit every V3 `fmt_` bin (100%). After rebasing onto
+V5, `SKIP_BUILD=1 SKIP_COV_BUILD=1 bash scripts/regress.sh 5 300` passed 115
+runs and recorded five pre-existing V5 BUG-300 known-failures; every V3 bin
+remained covered. The combined code-coverage rebuild exceeded the local command
+timeout and remains for CI job `verif-uvm`. No V3 DUT mismatches were found, so
+no V3 bug files or known-failure entries were added. The rebased V5 base already
+contained the reset SVA active-region fix; the duplicate local SVA edit was
+dropped, leaving no environment-core change in this PR. No RTL changes were
+made. (packet_handler V3)
