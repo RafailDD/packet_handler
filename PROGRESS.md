@@ -112,3 +112,68 @@ derived only from `docs/spec.md` / `docs/vplan.md` (black-box; no RTL read):
   verif/ impossible); the internal-name blacklist is unchanged.
 - No RTL changes. No known failures so far (known_failures.txt empty).
   (packet_handler V2)
+
+## Flow-control verification session — packet_handler V4 (unfinished)
+
+Verification agent session for the flow-control feature group (vplan VP-03,
+VP-04, VP-05, VP-10, VP-15, VP-19, VP-20: input/output back-pressure, buffer
+full, i_valid gaps, back-to-back packets, throughput), derived only from
+docs/spec.md / docs/vplan.md (black-box; no RTL read, no tests/ read).
+
+Written (all under verif/uvm/seq/flowctl/ and verif/uvm/tests/flowctl/,
+registered in verif/uvm/scripts/regress.sh and verif/uvm/Makefile):
+
+- seq/flowctl/flowctl_item.sv — scripted stimulus item: word stream
+  (i_data/i_last with exact per-word i_valid gaps, SPEC-2.1/2.3) plus an
+  independent i_ready script triggered by cycle counts or observed port
+  events (full / consume / o_valid / accept-count triggers).
+- seq/flowctl/flowctl_driver.sv — driver + sequencer executing the word
+  stream (hold-until-accepted per SPEC-2.1/2.2) and the i_ready script
+  (race-free pattern pokes of the environment's ready driver).
+- seq/flowctl/flowctl_seqs.sv — SPEC-3 packet encoding helpers, exact
+  buffer-fill planning (plan_fill), per-word gap scripts, random traffic.
+- tests/flowctl/flowctl_mon.sv — monitor sampling only top-level ports: a
+  SPEC-2.2 buffer fill model with a cycle-accurate o_ready check
+  (o_ready = 1 iff < 256 buffered words, reflected from the following
+  cycle; a consumption frees the whole packet), plus the group's functional
+  coverage bins (i_valid×o_ready, fill levels 0/1/254/255/256, offered
+  while full, o_ready after full, gap length/position crosses, i_ready
+  patterns, o_valid bubbles, inter-packet gaps, consume intervals vs 2+n,
+  pattern×fill crosses) writing flowctl coverage JSON per run.
+- tests/flowctl/flowctl_tests.sv — 20 tests, one per vplan test name of the
+  group: test_accept_rule, test_ready_independence (VP-03); test_buffer_fill_255,
+  test_buffer_full_256, test_buffer_full_hold, test_buffer_release_after_consume,
+  test_backpressure_random (VP-04); test_valid_gaps, test_valid_gap_mid_packet,
+  test_valid_while_not_ready (VP-05); test_output_handshake,
+  test_output_stall_hold, test_output_valid_gap (VP-10); test_throughput_input,
+  test_throughput_output_backtoback (VP-15); test_output_backpressure,
+  test_full_buffer_plus_stall, test_stall_resume (VP-19);
+  test_backtoback_packets, test_backtoback_words (VP-20).
+- docs/vplan.md — added the Status column; the group's rows are marked
+  "Tests written … not yet run".
+
+Run so far: only the pre-existing environment tests were executed before
+these changes (base_test, smoke_test, random_test — all TEST PASS, seed 1,
+Verilator 5.052 built from source to match CI). None of the 20 new tests has
+run yet: the first run hit a testbench null dereference (the env ready-driver
+handle was assigned in the test's build_phase, but UVM build_phase is
+top-down so env.m_rx did not exist yet); the fix (assign in connect_phase,
+which runs bottom-up) is in the committed source but has not been rebuilt
+and re-run.
+
+Build note (sandbox only, no repo impact): this sandbox has a ~4 GB cgroup
+memory limit, so the UVM unity TU OOMs g++ at -Os; local builds used a
+two-step generate (`verilator --cc --exe --main`) + `make OPT_FAST=-O0
+OPT_SLOW=-O0 OPT_GLOBAL=-O0 OBJCACHE=ccache` workaround. The repo Makefile
+and regress.sh only gained --output-split flags (smaller generated TUs);
+CI's verilator v5.052 container is unaffected.
+
+Left to do: rebuild with the connect_phase fix; run all 20 tests; probe and
+validate the SPEC-2.2 fill model against the DUT (o_ready behaviour at 256
+buffered words and on consume-while-full); fix testbench bugs if the model
+misreads the spec, or file bugs/BUG-2xx (range 200-299) for genuine DUT/spec
+mismatches and list them in verif/uvm/known_failures.txt; run the regression
+with many seeds until the group's coverage bins are hit (or document
+unreachable bins in docs/vplan.md); finalize the vplan Status column; open
+the PR "[verif] Tests: flow control (packet_handler V4)".
+(packet_handler V4)

@@ -16,12 +16,24 @@ RUN_DIR=$REPORTS/runs
 COV_DIR=$REPORTS/cov
 mkdir -p "$RUN_DIR" "$COV_DIR"
 
-TESTS="base_test smoke_test random_test"
+TESTS="base_test smoke_test random_test \
+  test_accept_rule test_ready_independence \
+  test_buffer_fill_255 test_buffer_full_256 test_buffer_full_hold \
+  test_buffer_release_after_consume test_backpressure_random \
+  test_valid_gaps test_valid_gap_mid_packet test_valid_while_not_ready \
+  test_output_handshake test_output_stall_hold test_output_valid_gap \
+  test_throughput_input test_throughput_output_backtoback \
+  test_output_backpressure test_full_buffer_plus_stall test_stall_resume \
+  test_backtoback_packets test_backtoback_words"
 
 TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.sv \
   env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
   env/refmodel.sv env/scoreboard.sv env/cov_collector.sv env/ph_env.sv \
-  seq/ph_seqs.sv tests/ph_tests.sv tb_top.sv"
+  seq/ph_seqs.sv tests/ph_tests.sv \
+  seq/flowctl/flowctl_item.sv seq/flowctl/flowctl_driver.sv \
+  seq/flowctl/flowctl_seqs.sv \
+  tests/flowctl/flowctl_mon.sv tests/flowctl/flowctl_tests.sv \
+  tb_top.sv"
 UVM_INC="-Ibuild/uvm-core/src -Ibuild/uvm-core/src/macros"
 UVM_SRC="build/uvm-core/src/uvm_pkg.sv"
 DUT_SRC="../../packet_handler.v"
@@ -32,7 +44,7 @@ make deps >/dev/null
 # SKIP_BUILD=1 reuses an existing obj_dir/Vtb_top (development only).
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
   echo "== building Verilator simulation =="
-  verilator --binary -j 0 --timing -Wall -Wno-fatal --top-module tb_top \
+  verilator --binary -j 0 --output-split 10000 --output-split-cfuncs 200 --timing -Wall -Wno-fatal --top-module tb_top \
     +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top \
     > "$RUN_DIR/build.log" 2>&1 || { echo "BUILD FAILED"; cat "$RUN_DIR/build.log"; exit 1; }
 fi
@@ -62,7 +74,7 @@ for t in $TESTS; do
     covf="$COV_DIR/${t}_seed${s}.json"
     echo "== running $t seed=$s =="
     ./obj_dir/Vtb_top +UVM_TESTNAME=$t +SEED=$s +NUM_PACKETS=$NUM_PACKETS \
-      +COV_FILE=$covf > "$log" 2>&1
+      +COV_FILE=$covf +FC_COV_FILE=$COV_DIR/flowctl_${t}_seed${s}.json > "$log" 2>&1
     if grep -q "TEST PASS" "$log" && ! grep -q "%Error" "$log"; then
       if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="PASS"; fi
     else
@@ -82,7 +94,7 @@ python3 scripts/merge_cov.py "$COV_DIR" "$REPORTS/cov/coverage_merged.json" >> "
 # SKIP_COV_BUILD=1 skips the (heavy) coverage build (development only).
 if [ "${SKIP_COV_BUILD:-0}" != "1" ]; then
 echo "== collecting code coverage (Verilator --coverage) =="
-verilator --binary -j 0 --timing -Wall -Wno-fatal --coverage --top-module tb_top \
+verilator --binary -j 0 --output-split 10000 --output-split-cfuncs 200 --timing -Wall -Wno-fatal --coverage --top-module tb_top \
   +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
   > "$RUN_DIR/build_cov.log" 2>&1 || echo "code-coverage build failed"
 fi
@@ -91,7 +103,7 @@ if [ -x obj_dir/Vtb_top_cov ]; then
   for t in $TESTS; do
     for s in $(seq 1 "$SEEDS"); do
       (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
-        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null > /dev/null 2>&1)
+        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null +FC_COV_FILE=/dev/null > /dev/null 2>&1)
       [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"
     done
   done

@@ -15,7 +15,7 @@
 # ---- Accellera UVM 1800.2, xezim 0.11.6) ----
 VERILATOR   ?= verilator
 XEZIM       ?= xezim
-VERILATOR_FLAGS := --binary -j 0 --timing -Wall -Wno-fatal --top-module tb_top
+VERILATOR_FLAGS := --binary -j 0 --output-split 10000 --output-split-cfuncs 200 --timing -Wall -Wno-fatal --top-module tb_top
 COV_FLAG    :=
 ifeq ($(COV),1)
   COV_FLAG := --coverage
@@ -34,7 +34,11 @@ TB_SRC := packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv \
           sva/port_sva.sv \
           env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
           env/refmodel.sv env/scoreboard.sv env/cov_collector.sv env/ph_env.sv \
-          seq/ph_seqs.sv tests/ph_tests.sv tb_top.sv
+          seq/ph_seqs.sv tests/ph_tests.sv \
+          seq/flowctl/flowctl_item.sv seq/flowctl/flowctl_driver.sv \
+          seq/flowctl/flowctl_seqs.sv \
+          tests/flowctl/flowctl_mon.sv tests/flowctl/flowctl_tests.sv \
+          tb_top.sv
 DUT_SRC := ../../packet_handler.v
 
 TEST        ?= base_test
