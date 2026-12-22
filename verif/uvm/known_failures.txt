@@ -2,6 +2,50 @@
 # Format: <test name> <seed> <BUG-NNN>
 # Such entries are reported as "known-fail" in reports/summary.md and do
 # not block CI. Any other failure fails the regression.
+
+# BUG-200
+test_throughput_output_backtoback 1 BUG-200
+test_throughput_output_backtoback 2 BUG-200
+test_throughput_output_backtoback 3 BUG-200
+test_throughput_output_backtoback 4 BUG-200
+test_throughput_output_backtoback 5 BUG-200
+
+# BUG-300
+test_accept_rule 1 BUG-300
+test_accept_rule 2 BUG-300
+test_accept_rule 3 BUG-300
+test_accept_rule 4 BUG-300
+test_accept_rule 5 BUG-300
+test_ready_independence 1 BUG-300
+test_ready_independence 2 BUG-300
+test_ready_independence 3 BUG-300
+test_ready_independence 4 BUG-300
+test_ready_independence 5 BUG-300
+test_buffer_full_256 1 BUG-300
+test_buffer_full_256 2 BUG-300
+test_buffer_full_256 3 BUG-300
+test_buffer_full_256 4 BUG-300
+test_buffer_full_256 5 BUG-300
+test_buffer_full_hold 1 BUG-300
+test_buffer_full_hold 2 BUG-300
+test_buffer_full_hold 3 BUG-300
+test_buffer_full_hold 4 BUG-300
+test_buffer_full_hold 5 BUG-300
+test_buffer_release_after_consume 1 BUG-300
+test_buffer_release_after_consume 2 BUG-300
+test_buffer_release_after_consume 3 BUG-300
+test_buffer_release_after_consume 4 BUG-300
+test_buffer_release_after_consume 5 BUG-300
+test_output_backpressure 1 BUG-300
+test_output_backpressure 2 BUG-300
+test_output_backpressure 3 BUG-300
+test_output_backpressure 4 BUG-300
+test_output_backpressure 5 BUG-300
+test_full_buffer_plus_stall 1 BUG-300
+test_full_buffer_plus_stall 2 BUG-300
+test_full_buffer_plus_stall 3 BUG-300
+test_full_buffer_plus_stall 4 BUG-300
+test_full_buffer_plus_stall 5 BUG-300
 test_valid_while_not_ready 1 BUG-300
 test_valid_while_not_ready 2 BUG-300
 test_valid_while_not_ready 3 BUG-300

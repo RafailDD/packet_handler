@@ -145,6 +145,39 @@ passed and five deterministic BUG-300 runs were reported as known-fail. The
 code-coverage rebuild and run were not performed locally; CI job `verif-uvm`
 runs the default regression on the pull request.
 
+### Implementation status — packet_handler V4
+
+| Item | Status | Evidence |
+|---|---|---|
+| VP-03 | Blocked by BUG-300 | `test_accept_rule` and `test_ready_independence` are known failures for seeds 1–5. The `fc_iv_x_or` 00 and 10 bins are unhit because the DUT does not assert back-pressure at the specified fill level. |
+| VP-04 | Partially verified; BUG-300 | `test_buffer_fill_255` and `test_backpressure_random` pass for seeds 1–5; the other three tests are known failures. `fc_fill` is 6/6, but `fc_full_offered.cycles` and both `fc_ready_after_full` bins are blocked by BUG-300. |
+| VP-05 | Gap coverage verified by V5; not-ready coverage blocked by BUG-300 | Duplicate flowctl tests were removed after the merge. V5's `ri_i_valid_gap_x_position` is 21/21. `test_valid_while_not_ready` and all three `ri_valid_while_not_ready` bins remain blocked by BUG-300. |
+| VP-10 | Implemented; passing with bubble-coverage gaps | All three tests pass for seeds 1–5 and `fc_ready_pattern` is 4/4. Only `fc_bubble.gt2` is hit; `eq1` and `eq2` remain unhit. |
+| VP-15 | Input passing; output blocked by BUG-200 | `test_throughput_input` passes for seeds 1–5. `test_throughput_output_backtoback` is a known failure for seeds 1–5: all ten `fc_interval_eq_2pn` bins are unhit and all ten `fc_interval_gt_2pn` bins are hit. |
+| VP-19 | Partially verified; BUG-300 | `test_stall_resume` passes for seeds 1–5; `test_output_backpressure` and `test_full_buffer_plus_stall` are known failures. `fc_x_ready_fill` is 6/8; `toggle_full` and `random_full` are blocked by BUG-300. |
+| VP-20 | Implemented; passing with cross-coverage gaps | Both tests pass for seeds 1–5 and `fc_inter_pkt_gap` is 3/3. Only three of nine `fc_x_inter_bubble` bins are hit; the six eq1/eq2 crosses remain unhit. |
+
+The V4 functional regression ran 85 flow-control runs: 45 passed and 40 were
+confirmed known failures (35 BUG-300 and five BUG-200). The combined V3+V4+V5
+regression ran 205 runs: 160 passed and 45 were known failures, with no
+unexpected failure. BUG-300 blocks `fc_iv_x_or.{00,10}`,
+`fc_full_offered.cycles`, `fc_ready_after_full.{full0,release1}`,
+`fc_x_ready_fill.{toggle_full,random_full}`, and V5's
+`ri_valid_while_not_ready.{offered,held_stable,accepted_after_hold}`. BUG-200
+blocks `fc_interval_eq_2pn.n1` through `n10`. The diagnostic
+`fc_interval_lt_2pn` bins remain 0/10, meaning no shorter-than-spec interval
+was observed.
+
+Other flowctl-local zero bins are `fc_bubble.{eq1,eq2}` and
+`fc_x_inter_bubble.{g0_b1,g0_b2,g1_b1,g1_b2,gt1_b1,gt1_b2}`. The duplicate
+VP-05 local bins `fc_gap_len.g16_255` and
+`fc_gap_cross.{header_g16_255,header_gt256,payload_g16_255,payload_gt256,between_g16_255}`
+also remain unhit, but their V5 counterparts are covered 21/21; no VP-05 gap
+coverage is missing overall. No additional DUT mismatch was observed in these
+runs. Local verification used Verilator 5.055 with a two-job `-O0` build and
+`SKIP_BUILD=1 SKIP_COV_BUILD=1 bash scripts/regress.sh 5 300`; the code-coverage
+rebuild remains for CI job `verif-uvm`.
+
 ---
 
 ## 3. Regression and coverage goals

@@ -37,7 +37,11 @@ TB_SRC := packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv \
           seq/ph_seqs.sv seq/reset_illegal/ri_seqs.sv seq/format/ph_format_seqs.sv \
           tests/ph_tests.sv tests/reset_illegal/ri_cov_collector.sv \
           tests/reset_illegal/ri_tests.sv tests/format/ph_format_cov.sv \
-          tests/format/ph_format_tests.sv tb_top.sv
+          tests/format/ph_format_tests.sv \
+          seq/flowctl/flowctl_item.sv seq/flowctl/flowctl_driver.sv \
+          seq/flowctl/flowctl_seqs.sv \
+          tests/flowctl/flowctl_mon.sv tests/flowctl/flowctl_tests.sv \
+          tb_top.sv
 DUT_SRC := ../../packet_handler.v
 
 TEST        ?= base_test
@@ -66,13 +70,15 @@ verilator: deps
 	  $(UVM_SRC) $(TB_SRC) $(DUT_SRC) -o Vtb_top 2>&1 | tee $(RUN_DIR)/build_$(TEST).log
 	./$(SIM) +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) \
 	  +COV_FILE=$(COV_DIR)/$(TEST)_seed$(SEED).json \
-	  +FMT_COV_FILE=$(COV_DIR)/fmt_$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
+	  +FMT_COV_FILE=$(COV_DIR)/fmt_$(TEST)_seed$(SEED).json \
+	  +FC_COV_FILE=$(COV_DIR)/flowctl_$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
 
 run: deps
 	@mkdir -p $(RUN_DIR) $(COV_DIR)
 	./$(SIM) +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) \
 	  +COV_FILE=$(COV_DIR)/$(TEST)_seed$(SEED).json \
-	  +FMT_COV_FILE=$(COV_DIR)/fmt_$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
+	  +FMT_COV_FILE=$(COV_DIR)/fmt_$(TEST)_seed$(SEED).json \
+	  +FC_COV_FILE=$(COV_DIR)/flowctl_$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
 
 regress: deps
 	@bash scripts/regress.sh $(SEEDS) $(NUM_PACKETS)

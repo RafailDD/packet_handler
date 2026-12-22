@@ -113,6 +113,56 @@ derived only from `docs/spec.md` / `docs/vplan.md` (black-box; no RTL read):
 - No RTL changes. No known failures so far (known_failures.txt empty).
   (packet_handler V2)
 
+## Flow-control verification session — packet_handler V4
+
+Verification agent session for VP-03, VP-04, VP-05, VP-10, VP-15, VP-19 and
+VP-20, derived only from docs/spec.md and docs/vplan.md. No RTL, old tests/,
+or design documents were read, and no design or environment-core files were
+changed.
+
+- Added the scripted flow-control driver, sequences, port-only fill/coverage
+  monitor and 17 tests under `verif/uvm/`; registered their sources, tests and
+  `FC_COV_FILE` arguments in the Makefile and regression script.
+- Merged `origin/claude-main` without rebasing. Kept all V3/V5 tests, `-j 2`
+  and `-CFLAGS -O0`; dropped `--output-split` and `-j 0`. Removed the three
+  duplicate VP-05 tests because V5 covers the same bins, and removed the
+  branch-added vplan Status column in favour of the separate V4 table.
+- Fixed testbench script timing by making accept triggers cumulative, added a
+  bounded error for a full-wait that never occurs, made gap-cross JSON bins
+  numeric for the merger, and based ready×fill coverage on the SPEC-2.2 fill
+  model rather than on the DUT's `o_ready`. No check was weakened or removed.
+
+Verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), without Docker,
+swap, clang or ccache. Lint completed with warnings only and the full two-job
+`-O0` build succeeded. The fill model was checked against SPEC-2.2 only and
+was not changed to match the DUT.
+
+Seeds 1–5 gave 45 passing flow-control runs and 40 confirmed known-failure
+runs. The nine tests passing every seed are `test_buffer_fill_255`,
+`test_backpressure_random`, `test_output_handshake`, `test_output_stall_hold`,
+`test_output_valid_gap`, `test_throughput_input`, `test_stall_resume`,
+`test_backtoback_packets` and `test_backtoback_words`. The seven BUG-300 known
+failures are `test_accept_rule`, `test_ready_independence`,
+`test_buffer_full_256`, `test_buffer_full_hold`,
+`test_buffer_release_after_consume`, `test_output_backpressure` and
+`test_full_buffer_plus_stall`; every seed showed the specified 256-word
+`o_ready` symptom and no independent data-path mismatch. No duplicate BUG-300
+reports were filed.
+
+Filed BUG-200 for `test_throughput_output_backtoback`: legal back-to-back
+packets have observed consume intervals of `3+n` rather than SPEC-6.1's `2+n`
+for every n=1…10, with no accompanying data or pulse mismatch. It is a known
+failure for seeds 1–5. The combined V3+V4+V5 regression completed with 160
+passes and 45 allowed known failures in 205 runs, and no unexpected failure.
+
+The separate vplan V4 table records all unhit bins. BUG-300 blocks the
+not-ready/full-offered/release bins and the toggle-full/random-full crosses;
+BUG-200 blocks all ten expected `2+n` interval bins. Remaining local bubble
+and duplicate VP-05 bin gaps are listed there; V5's corresponding VP-05 gap
+cross coverage is 21/21. The code-coverage rebuild was not run locally and
+remains for CI job `verif-uvm`.
+(packet_handler V4)
+
 ## 2026-12-22 — reset and illegal-input verification
 
 - Added the 16 directed VP-01/VP-02/VP-05/VP-18 tests, with direct port
