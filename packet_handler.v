@@ -365,10 +365,12 @@ module packet_handler (
                     if (i_ready) begin
                         o_valid <= 1'b0;
                         // Next packet's word 0 is popped this edge (fifo_rd_en);
-                        // capture its fields exactly as IDLE does.
+                        // capture its fields exactly as IDLE does, and clear
+                        // shiftReg as IDLE would for the new packet.
                         if (fifo_valid) begin
                             msgLength <= {fifo_data[23:16], fifo_data[31:24]};
                             streamId  <= {fifo_data[7:0],   fifo_data[15:8]};
+                            shiftReg  <= 296'b0;
                         end
                     end
                 end
