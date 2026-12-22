@@ -325,10 +325,11 @@ Design-agent session on `claude-main` fixing every open bug in `bugs/` so that
   `floor(P/2^24)` when the FSM's payload-word counter shows n = 10
   (`{shiftReg[287:0], fifo_data[31:24]}`), keeping all 37 payload bytes and
   dropping the 3 padding bytes; lengths 1–36 keep `P` with padding
-  pass-through. The branch is keyed on the word counter, not `msgLength`:
-  with the SRAM macro model the first FIFO word can carry X data bits, and a
-  header-keyed mux propagated X into `o_data` (caught by the SRAM=1 cocotb
-  variant in CI).
+  pass-through. The branch requires both `msgLength == 45` and the FSM word
+  counter `data_cnt == 9` (illegal/flagged packets with n = 10 keep the
+  historical `P mod 2^296`), and is written as if/else rather than a ternary so
+  an X header word under the SRAM macro model cannot propagate X into `o_data`
+  (caught by the SRAM=1 cocotb variant in CI).
 
 Verification (throwaway Icarus testbenches outside the repo, not committed):
 back-to-back consume intervals 3/4/5 clocks for n=1/2/3, 4-cycle minimum

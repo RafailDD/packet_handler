@@ -41,13 +41,13 @@ testbench limitations. None of it is observable at the top-level ports.
        `o_ready` return to 1 in the cycle after a consume while full
        (SPEC-2.2 release rule) without ever accepting a 257th word.
      - **L = 37 (SPEC-4.2, decision C)**: on the last word,
-       `o_data <= (data_cnt == 9) ? {shiftReg[287:0], fifo_data[31:24]}
-                                  : {shiftReg[263:0], fifo_data}`,
-       i.e. `floor(P/2^24)` for n = 10 (padding bytes dropped, all 37 payload
-       bytes kept) and `P` for L ≤ 36 (padding passed through). The branch is
-       keyed on `data_cnt` (the FSM's own payload-word counter), not on
-       `msgLength`: with the SRAM macro model the first FIFO word can carry X
-       data bits, and a header-keyed mux would propagate X into `o_data`.
+       `if (data_cnt == 9 && msgLength == 45) o_data <= {shiftReg[287:0],
+       fifo_data[31:24]}; else o_data <= {shiftReg[263:0], fifo_data};`
+       i.e. `floor(P/2^24)` only for a legal L = 37 packet (msgLength 45 AND
+       n = 10; padding bytes dropped, all 37 payload bytes kept) and `P`
+       otherwise — flagged/illegal packets with n = 10 keep the historical
+       `P mod 2^296`. Written as if/else (not a ternary) so an X header word
+       under the SRAM macro model cannot propagate X into `o_data`.
 - `o_data` is loaded on the DATA→DONE transition so it is valid in the same
   cycle `o_valid` rises (AXI-stream compliant).
 
