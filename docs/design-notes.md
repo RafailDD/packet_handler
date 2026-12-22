@@ -29,11 +29,22 @@ testbench limitations. None of it is observable at the top-level ports.
      write time — not aligned with the `o_valid` of the same packet.
   3. **Output FSM**: one-hot 4-state (`IDLE`/`HEADER`/`DATA`/`DONE`).
      Pops the FIFO, captures `msgLength`/`streamId` (word 0) and
-     `seqNumber` (word 1) into registers (note: `msgLength` is captured but
-     never used — framing is by `fifo_last` only), shifts payload words into
-     the 296-bit `shiftReg` (`shiftReg <= {shiftReg[263:0], fifo_data}`), and
-     on the last word loads `o_data <= {shiftReg[263:0], fifo_data}` and
-     `o_valid <= 1`, holding in `DONE` until `i_ready`.
+     `seqNumber` (word 1) into registers (framing is by `fifo_last` only),
+     shifts payload words into the 296-bit `shiftReg`
+     (`shiftReg <= {shiftReg[263:0], fifo_data}`), and on the last word loads
+     `o_data` and `o_valid <= 1`, holding in `DONE` until `i_ready`.
+     - **Throughput (SPEC-6.1)**: in `DONE` with `i_ready` = 1 the next
+       packet's word 0 is popped and its header fields captured, and the FSM
+       goes straight to `HEADER` (or `IDLE` if no word is waiting), so the
+       per-packet loop is `HEADER -> DATA -> DONE` = 2+n cycles. The pop also
+       frees one FIFO slot at the consume edge, which is what lets
+       `o_ready` return to 1 in the cycle after a consume while full
+       (SPEC-2.2 release rule) without ever accepting a 257th word.
+     - **L = 37 (SPEC-4.2, decision C)**: on the last word,
+       `o_data <= (msgLength == 45) ? {shiftReg[287:0], fifo_data[31:24]}
+                                   : {shiftReg[263:0], fifo_data}`,
+       i.e. `floor(P/2^24)` for n = 10 (padding bytes dropped, all 37 payload
+       bytes kept) and `P` for L ≤ 36 (padding passed through).
 - `o_data` is loaded on the DATA→DONE transition so it is valid in the same
   cycle `o_valid` rises (AXI-stream compliant).
 
