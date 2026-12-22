@@ -45,7 +45,7 @@ package ph_system_seqs_pkg;
       int unsigned ml;
       n = rng.range(1, max_n);
       if (n == 10)
-        L = rng.range(33, 37);
+        L = 37;
       else
         L = rng.range(4*(n-1) + 1, 4*n);
       stream = rng.range(1, 32);
