@@ -349,7 +349,12 @@ module packet_handler (
                         // Capture the full payload at completion of the data
                         // phase so o_data is valid in the same cycle that
                         // o_valid rises (AXI-stream compliant handshake).
-                        o_data  <= {shiftReg[263:0], fifo_data};
+                        // L = 37 (msgLength 45, n = 10): o_data = floor(P/2^24),
+                        // dropping the 3 padding bytes of the final word; all
+                        // other legal lengths: o_data = P (SPEC-4.2).
+                        o_data  <= (msgLength == 16'd45)
+                                       ? {shiftReg[287:0], fifo_data[31:24]}
+                                       : {shiftReg[263:0], fifo_data};
                         o_valid <= 1'b1;
                     end else begin
                         o_valid <= 1'b0;
