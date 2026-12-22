@@ -322,9 +322,13 @@ Design-agent session on `claude-main` fixing every open bug in `bugs/` so that
   is 1 in the cycle after a consume while full. An explicit release flag
   without the pop would have admitted a 257th word into the 256-deep memory.
 - **BUG-400 (SPEC-4.2 L=37)**: `o_data` on the last payload word is now
-  `floor(P/2^24)` when `msgLength == 45` (`{shiftReg[287:0],
-  fifo_data[31:24]}`), keeping all 37 payload bytes and dropping the 3 padding
-  bytes; lengths 1–36 keep `P` with padding pass-through.
+  `floor(P/2^24)` when the FSM's payload-word counter shows n = 10
+  (`{shiftReg[287:0], fifo_data[31:24]}`), keeping all 37 payload bytes and
+  dropping the 3 padding bytes; lengths 1–36 keep `P` with padding
+  pass-through. The branch is keyed on the word counter, not `msgLength`:
+  with the SRAM macro model the first FIFO word can carry X data bits, and a
+  header-keyed mux propagated X into `o_data` (caught by the SRAM=1 cocotb
+  variant in CI).
 
 Verification (throwaway Icarus testbenches outside the repo, not committed):
 back-to-back consume intervals 3/4/5 clocks for n=1/2/3, 4-cycle minimum
@@ -336,6 +340,6 @@ and one `o_packetLost` pulse for a sequence gap.
 
 Synthesis (`make synth`, CLK_PERIOD_NS=10, Sky130 HD + OpenSTA, worst max-path
 slack / top chip area): flops 0.541 ns / 447001.2 um^2 before → 0.541 ns /
-451719.5 um^2 after; SRAM=1 0.368 ns / 377616.5 um^2 before → 0.368 ns /
-382361.0 um^2 after. Timing is unchanged; area grows ~1.1% (o_data mux, DONE
-header capture and shiftReg clear). (packet_handler D1)
+449967.8 um^2 after; SRAM=1 0.368 ns / 377616.5 um^2 before → 0.368 ns /
+380578.1 um^2 after. Timing is unchanged; area grows ~0.7% (o_data mux, DONE
+header capture, shiftReg clear, data_cnt). (packet_handler D1)

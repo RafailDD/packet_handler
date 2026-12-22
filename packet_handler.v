@@ -284,6 +284,10 @@ module packet_handler (
     /* verilator lint_off UNUSEDSIGNAL */
     reg [295:0] shiftReg;
     /* verilator lint_on  UNUSEDSIGNAL */
+    // Payload word count of the packet being shifted in (0 at its first DATA
+    // word); selects the L = 37 o_data rule (n = 10) without trusting the
+    // header word.
+    reg [3:0]  data_cnt;
 
     // FIFO is consumed in every state except DONE. In DONE the next packet's
     // first header word is popped together with the output consume, so the
@@ -322,11 +326,13 @@ module packet_handler (
             streamId  <= 16'b0;
             seqNumber <= 32'b0;
             shiftReg  <= 296'b0;
+            data_cnt  <= 4'd0;
         end else begin
             case (state)
                 IDLE: begin
                     o_valid  <= 1'b0;
                     shiftReg <= 296'b0;
+                    data_cnt <= 4'd0;
                     if (fifo_valid) begin
                         msgLength <= {fifo_data[23:16], fifo_data[31:24]};
                         streamId  <= {fifo_data[7:0],   fifo_data[15:8]};
@@ -344,15 +350,17 @@ module packet_handler (
                 DATA: begin
                     if (fifo_valid) begin
                         shiftReg <= {shiftReg[263:0], fifo_data};
+                        data_cnt <= data_cnt + 1'b1;
                     end
                     if (fifo_valid && fifo_last) begin
                         // Capture the full payload at completion of the data
                         // phase so o_data is valid in the same cycle that
                         // o_valid rises (AXI-stream compliant handshake).
-                        // L = 37 (msgLength 45, n = 10): o_data = floor(P/2^24),
-                        // dropping the 3 padding bytes of the final word; all
-                        // other legal lengths: o_data = P (SPEC-4.2).
-                        o_data  <= (msgLength == 16'd45)
+                        // L = 37 (n = 10, i.e. this is the 10th payload word):
+                        // o_data = floor(P/2^24), dropping the 3 padding bytes
+                        // of the final word; all other legal lengths:
+                        // o_data = P (SPEC-4.2).
+                        o_data  <= (data_cnt == 4'd9)
                                        ? {shiftReg[287:0], fifo_data[31:24]}
                                        : {shiftReg[263:0], fifo_data};
                         o_valid <= 1'b1;
@@ -371,6 +379,7 @@ module packet_handler (
                             msgLength <= {fifo_data[23:16], fifo_data[31:24]};
                             streamId  <= {fifo_data[7:0],   fifo_data[15:8]};
                             shiftReg  <= 296'b0;
+                            data_cnt  <= 4'd0;
                         end
                     end
                 end
@@ -382,6 +391,7 @@ module packet_handler (
                     streamId  <= 16'b0;
                     seqNumber <= 32'b0;
                     shiftReg  <= 296'b0;
+                    data_cnt  <= 4'd0;
                 end
             endcase
         end
