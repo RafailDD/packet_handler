@@ -336,6 +336,6 @@ and one `o_packetLost` pulse for a sequence gap.
 
 Synthesis (`make synth`, CLK_PERIOD_NS=10, Sky130 HD + OpenSTA, worst max-path
 slack / top chip area): flops 0.541 ns / 447001.2 um^2 before → 0.541 ns /
-451341.6 um^2 after; SRAM=1 0.368 ns / 377616.5 um^2 before → 0.368 ns /
-382022.0 um^2 after. Timing is unchanged; area grows ~1% (o_data mux and DONE
-capture). (packet_handler D1)
+451719.5 um^2 after; SRAM=1 0.368 ns / 377616.5 um^2 before → 0.368 ns /
+382361.0 um^2 after. Timing is unchanged; area grows ~1.1% (o_data mux, DONE
+header capture and shiftReg clear). (packet_handler D1)
