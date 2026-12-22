@@ -285,10 +285,15 @@ module packet_handler (
     reg [295:0] shiftReg;
     /* verilator lint_on  UNUSEDSIGNAL */
 
-    // FIFO is consumed in every state except DONE.
+    // FIFO is consumed in every state except DONE. In DONE the next packet's
+    // first header word is popped together with the output consume, so the
+    // per-packet loop is HEADER -> DATA -> DONE (2+n cycles, SPEC-6.1) and
+    // the freed FIFO slot lets o_ready return to 1 in the cycle after a
+    // consume while full (SPEC-2.2 release rule).
     assign fifo_rd_en = ((state == IDLE)   |
                          (state == HEADER) |
-                         (state == DATA)) & fifo_valid;
+                         (state == DATA)   |
+                         ((state == DONE) & i_ready)) & fifo_valid;
 
     // State register
     always @(posedge i_clk or negedge i_rst_n) begin
@@ -303,7 +308,7 @@ module packet_handler (
             IDLE   : if (fifo_valid)              next_state = HEADER;
             HEADER : if (fifo_valid)              next_state = DATA;
             DATA   : if (fifo_valid && fifo_last) next_state = DONE;
-            DONE   : if (i_ready)                 next_state = IDLE;
+            DONE   : if (i_ready) next_state = fifo_valid ? HEADER : IDLE;
             default:                              next_state = IDLE;
         endcase
     end
@@ -352,7 +357,15 @@ module packet_handler (
                 end
 
                 DONE: begin
-                    if (i_ready) o_valid <= 1'b0;
+                    if (i_ready) begin
+                        o_valid <= 1'b0;
+                        // Next packet's word 0 is popped this edge (fifo_rd_en);
+                        // capture its fields exactly as IDLE does.
+                        if (fifo_valid) begin
+                            msgLength <= {fifo_data[23:16], fifo_data[31:24]};
+                            streamId  <= {fifo_data[7:0],   fifo_data[15:8]};
+                        end
+                    end
                 end
 
                 default: begin
