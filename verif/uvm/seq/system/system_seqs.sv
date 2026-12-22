@@ -11,6 +11,7 @@ package ph_system_seqs_pkg;
     int unsigned mid_gap_max;
     int unsigned last_gap_max;
     bit allow_len_errors;
+    bit exact_n;
 
     function new(string name = "system_random_seq_base");
       super.new(name);
@@ -18,6 +19,7 @@ package ph_system_seqs_pkg;
       mid_gap_max = 5;
       last_gap_max = 7;
       allow_len_errors = 1'b0;
+      exact_n = 1'b0;
     endfunction
 
     function automatic bit [31:0] choose_seq(input int unsigned stream);
@@ -43,7 +45,7 @@ package ph_system_seqs_pkg;
       int unsigned L;
       int unsigned stream;
       int unsigned ml;
-      n = rng.range(1, max_n);
+      n = exact_n ? max_n : rng.range(1, max_n);
       if (n == 10)
         L = 37;
       else
@@ -160,27 +162,45 @@ package ph_system_seqs_pkg;
       int unsigned max_n;
       int unsigned n;
       int unsigned extra;
+      int unsigned iterations;
       reset_script();
       generated_packets = 0;
       allow_len_errors = 1'b0;
       remaining = 256;
-      while (remaining > 0) begin
-        if (remaining <= 12)
-          max_n = remaining - 2;
-        else if (remaining == 13 || remaining == 14)
-          max_n = 1;
-        else
-          max_n = 10;
-        add_random_packet(max_n, n);
-        remaining -= n + 2;
+      iterations = 0;
+      while (remaining > 0 && iterations < 256) begin
+        iterations++;
+        if (remaining < 3) begin
+          `uvm_error("STRESS", $sformatf("invalid fill remainder %0d", remaining))
+          remaining = 0;
+        end else begin
+          if (remaining <= 12)
+            max_n = remaining - 2;
+          else if (remaining == 13 || remaining == 14)
+            max_n = 1;
+          else
+            max_n = 10;
+          exact_n = (remaining <= 12);
+          add_random_packet(max_n, n);
+          if (n + 2 > remaining) begin
+            `uvm_error("STRESS", $sformatf("fill packet n=%0d exceeds remainder %0d", n, remaining))
+            remaining = 0;
+          end else begin
+            remaining -= n + 2;
+          end
+        end
       end
+      if (remaining != 0)
+        `uvm_error("STRESS", $sformatf("fill generation did not converge, remainder=%0d n=%0d max_n=%0d",
+                   remaining, n, max_n))
+      exact_n = 1'b0;
       extra = rng.range(1, 3);
       for (int unsigned i = 0; i < extra; i++)
         add_random_packet(10, n);
       add_ready(FC_RT_NOW, 0, READY_HOLD0);
-      add_ready(FC_RT_FULL, 0, READY_HOLD0);
-      add_ready(FC_RT_WAIT, rng.range(5, 20), 0);
-      add_ready(FC_RT_CYCLES, 0, rng.range(0, 3));
+      add_ready(FC_RT_ACCEPTS, 256, READY_HOLD0);
+      add_ready(FC_RT_WAIT, 1, 0);
+      add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       add_ready(FC_RT_WAIT, rng.range(5, 15), 0);
       add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       super.body();
