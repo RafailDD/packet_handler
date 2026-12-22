@@ -16,12 +16,21 @@ RUN_DIR=$REPORTS/runs
 COV_DIR=$REPORTS/cov
 mkdir -p "$RUN_DIR" "$COV_DIR"
 
-TESTS="base_test smoke_test random_test"
+TESTS="base_test smoke_test random_test \
+  test_reset_outputs test_reset_async_deassert \
+  test_reset_mid_header_w0 test_reset_mid_seq test_reset_mid_payload \
+  test_reset_after_last test_reset_right_after_release \
+  test_valid_gaps test_valid_gap_mid_packet test_valid_while_not_ready \
+  test_msglength_valid test_msglength_range_low test_msglength_range_high \
+  test_msglength_count_mismatch test_msglength_error_timing \
+  test_msglength_error_packet_still_emitted"
 
 TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.sv \
   env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
   env/refmodel.sv env/scoreboard.sv env/cov_collector.sv env/ph_env.sv \
-  seq/ph_seqs.sv tests/ph_tests.sv tb_top.sv"
+  seq/ph_seqs.sv seq/reset_illegal/ri_seqs.sv \
+  tests/ph_tests.sv tests/reset_illegal/ri_cov_collector.sv \
+  tests/reset_illegal/ri_tests.sv tb_top.sv"
 UVM_INC="-Ibuild/uvm-core/src -Ibuild/uvm-core/src/macros"
 UVM_SRC="build/uvm-core/src/uvm_pkg.sv"
 DUT_SRC="../../packet_handler.v"
@@ -32,7 +41,7 @@ make deps >/dev/null
 # SKIP_BUILD=1 reuses an existing obj_dir/Vtb_top (development only).
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
   echo "== building Verilator simulation =="
-  verilator --binary -j 0 --timing -Wall -Wno-fatal --top-module tb_top \
+  verilator --binary -j 2 --timing -Wall -Wno-fatal --top-module tb_top \
     +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top \
     > "$RUN_DIR/build.log" 2>&1 || { echo "BUILD FAILED"; cat "$RUN_DIR/build.log"; exit 1; }
 fi
@@ -82,7 +91,7 @@ python3 scripts/merge_cov.py "$COV_DIR" "$REPORTS/cov/coverage_merged.json" >> "
 # SKIP_COV_BUILD=1 skips the (heavy) coverage build (development only).
 if [ "${SKIP_COV_BUILD:-0}" != "1" ]; then
 echo "== collecting code coverage (Verilator --coverage) =="
-verilator --binary -j 0 --timing -Wall -Wno-fatal --coverage --top-module tb_top \
+verilator --binary -j 2 --timing -Wall -Wno-fatal --coverage --top-module tb_top \
   +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
   > "$RUN_DIR/build_cov.log" 2>&1 || echo "code-coverage build failed"
 fi
@@ -91,7 +100,7 @@ if [ -x obj_dir/Vtb_top_cov ]; then
   for t in $TESTS; do
     for s in $(seq 1 "$SEEDS"); do
       (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
-        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null > /dev/null 2>&1)
+        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null > /dev/null 2>&1)
       [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"
     done
   done

@@ -108,6 +108,22 @@ assertions, **both** = SB + SVA. Stimulus: **D** = directed, **R** = random.
 
 SPEC-8 confirms no `[OPEN]` items remain, so nothing else is blocked.
 
+### Implementation status — packet_handler V5
+
+| Item | Status | Evidence |
+|---|---|---|
+| VP-01 | Implemented; passing | `test_reset_outputs` and `test_reset_async_deassert` pass for seeds 1–5. `ri_reset_async` is 2/2 and the reset-phase/output-value crosses are 5/5. |
+| VP-02 | Implemented; passing | All five directed reset-phase tests pass for seeds 1–5. `ri_reset_phase` and `ri_reset_phase_x_outputs_reset` are each 5/5. |
+| VP-05 | Gap tests passing; back-pressure test blocked by BUG-300 | `test_valid_gaps` and `test_valid_gap_mid_packet` pass for seeds 1–5; `ri_i_valid_gap_x_position` is 21/21. `test_valid_while_not_ready` is a known failure for seeds 1–5 because the DUT keeps `o_ready=1` after 256 unconsumed words (BUG-300). Its three coverage bins are reachable per SPEC-2.2/7.6 but remain 0/3 while that DUT bug is open. |
+| VP-18 | Implemented; passing | All six `msgLength` tests pass for seeds 1–5. `ri_msg_length_check` is 4/4, `ri_msg_error_timing` is 1/1, and `ri_msg_error_x_packet_emitted` is 2/2. |
+| SPEC-7.2, SPEC-7.3, SPEC-7.4 | **Blocked on spec** | Out-of-contract inputs; no tests added, as listed above. |
+
+Local functional regression used Verilator 5.055 with a two-job `-O0` build,
+then `SKIP_BUILD=1 SKIP_COV_BUILD=1 bash scripts/regress.sh 5 300`: 90 runs
+passed and five deterministic BUG-300 runs were reported as known-fail. The
+code-coverage rebuild and run were not performed locally; CI job `verif-uvm`
+runs the default regression on the pull request.
+
 ---
 
 ## 3. Regression and coverage goals
