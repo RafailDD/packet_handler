@@ -41,6 +41,8 @@ TB_SRC := packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv \
           seq/flowctl/flowctl_item.sv seq/flowctl/flowctl_driver.sv \
           seq/flowctl/flowctl_seqs.sv \
           tests/flowctl/flowctl_mon.sv tests/flowctl/flowctl_tests.sv \
+          seq/system/system_seqs.sv \
+          tests/system/system_mon.sv tests/system/system_tests.sv \
           tb_top.sv
 DUT_SRC := ../../packet_handler.v
 
@@ -48,6 +50,7 @@ TEST        ?= base_test
 SEED        ?= 1
 SEEDS       ?= 5
 NUM_PACKETS ?= 300
+STRESS_PACKETS ?= 80
 REPORTS     := reports
 RUN_DIR     := $(REPORTS)/runs
 COV_DIR     := $(REPORTS)/cov
@@ -71,17 +74,21 @@ verilator: deps
 	./$(SIM) +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) \
 	  +COV_FILE=$(COV_DIR)/$(TEST)_seed$(SEED).json \
 	  +FMT_COV_FILE=$(COV_DIR)/fmt_$(TEST)_seed$(SEED).json \
-	  +FC_COV_FILE=$(COV_DIR)/flowctl_$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
+	  +FC_COV_FILE=$(COV_DIR)/flowctl_$(TEST)_seed$(SEED).json \
+	  +SYS_COV_FILE=$(COV_DIR)/sys_$(TEST)_seed$(SEED).json \
+	  +STRESS_PACKETS=$(STRESS_PACKETS) 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
 
 run: deps
 	@mkdir -p $(RUN_DIR) $(COV_DIR)
 	./$(SIM) +UVM_TESTNAME=$(TEST) +SEED=$(SEED) +NUM_PACKETS=$(NUM_PACKETS) \
 	  +COV_FILE=$(COV_DIR)/$(TEST)_seed$(SEED).json \
 	  +FMT_COV_FILE=$(COV_DIR)/fmt_$(TEST)_seed$(SEED).json \
-	  +FC_COV_FILE=$(COV_DIR)/flowctl_$(TEST)_seed$(SEED).json 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
+	  +FC_COV_FILE=$(COV_DIR)/flowctl_$(TEST)_seed$(SEED).json \
+	  +SYS_COV_FILE=$(COV_DIR)/sys_$(TEST)_seed$(SEED).json \
+	  +STRESS_PACKETS=$(STRESS_PACKETS) 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
 
 regress: deps
-	@bash scripts/regress.sh $(SEEDS) $(NUM_PACKETS)
+	@STRESS_PACKETS=$(STRESS_PACKETS) bash scripts/regress.sh $(SEEDS) $(NUM_PACKETS)
 
 xezim: deps
 	@mkdir -p $(RUN_DIR)

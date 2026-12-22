@@ -1,0 +1,333 @@
+package ph_system_tests_pkg;
+  import uvm_pkg::*;
+  `include "uvm_macros.svh"
+  import ph_vif_pkg::*;
+  import ph_rx_agent_pkg::*;
+  import ph_flowctl_item_pkg::*;
+  import ph_flowctl_seqs_pkg::*;
+  import ph_flowctl_tests_pkg::*;
+  import ph_system_seqs_pkg::*;
+  import ph_system_mon_pkg::*;
+
+  class system_base_test extends flowctl_base_test;
+    system_mon sys_mon;
+    bit stress_coverage_sel;
+
+    `uvm_component_utils(system_base_test)
+
+    function new(string name = "system_base_test", uvm_component parent);
+      super.new(name, parent);
+      stress_coverage_sel = 1'b0;
+    endfunction
+
+    function void build_phase(uvm_phase phase);
+      super.build_phase(phase);
+      sys_mon = system_mon::type_id::create("sys_mon", this);
+      sys_mon.stress_coverage = stress_coverage_sel;
+    endfunction
+
+    task automatic system_drain();
+      drain();
+      if (sys_mon.pending_packets() != 0)
+        `uvm_error("SYSTEM", $sformatf("%0d system-model packets remained after drain",
+                   sys_mon.pending_packets()))
+    endtask
+
+    function void report_phase(uvm_phase phase);
+      int unsigned errs;
+      errs = uvm_root::get().get_report_server().get_severity_count(UVM_ERROR);
+      if (errs == 0 && env.m_sb.errors == 0 && env.m_sb.drain_ok &&
+          m_mon.errors == 0 && sys_mon.errors == 0)
+        $display("TEST PASS");
+      else
+        $display("TEST FAIL (uvm errors=%0d, scoreboard errors=%0d, drain_ok=%0b, flowctl errors=%0d, system errors=%0d)",
+                 errs, env.m_sb.errors, env.m_sb.drain_ok, m_mon.errors, sys_mon.errors);
+    endfunction
+  endclass
+
+  class test_ordering_random extends system_base_test;
+    int unsigned num_packets;
+
+    `uvm_component_utils(test_ordering_random)
+
+    function new(string name = "test_ordering_random", uvm_component parent);
+      super.new(name, parent);
+      num_packets = 48;
+      ready_pattern_sel = READY_HOLD1;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      system_ordering_seq seq;
+      phase.raise_objection(this);
+      seq = system_ordering_seq::type_id::create("seq");
+      seq.seed = seed;
+      seq.num_packets = num_packets;
+      seq.start(m_seqr);
+      system_drain();
+      if (sys_mon.accept_packet_count != num_packets)
+        `uvm_error("ORDERING", $sformatf("accepted %0d packets, expected %0d",
+                   sys_mon.accept_packet_count, num_packets))
+      if (sys_mon.consume_count != num_packets || m_mon.consume_count != num_packets)
+        `uvm_error("ORDERING", $sformatf("consumed system=%0d flowctl=%0d packets, expected %0d",
+                   sys_mon.consume_count, m_mon.consume_count, num_packets))
+      if (sys_mon.consume_data_log.size() == num_packets) begin
+        for (int unsigned i = 0; i < num_packets; i++) begin
+          if (sys_mon.consume_data_log[i][31:0] !== (32'h5A00_0000 ^ (i + 1)))
+            `uvm_error("ORDERING", $sformatf("output %0d tag=%h expected=%h",
+                       i, sys_mon.consume_data_log[i][31:0], 32'h5A00_0000 ^ (i + 1)))
+        end
+      end
+      if (sys_mon.bin_ordering_cross[1] + sys_mon.bin_ordering_cross[3] == 0)
+        `uvm_error("ORDERING", "no ordering case with an input stall was observed")
+      if (sys_mon.bin_ordering_cross[2] + sys_mon.bin_ordering_cross[3] == 0)
+        `uvm_error("ORDERING", "no ordering case with an output stall was observed")
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_latency_min_n4 extends system_base_test;
+    `uvm_component_utils(test_latency_min_n4)
+
+    function new(string name = "test_latency_min_n4", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD1;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      fc_script_seq seq;
+      phase.raise_objection(this);
+      new_seq(seq);
+      seq.add_packet_n(1, 1, 0, 0);
+      seq.start(m_seqr);
+      system_drain();
+      if (sys_mon.consume_latency_log.size() != 1) begin
+        `uvm_error("LATENCY", $sformatf("observed %0d outputs, expected one",
+                   sys_mon.consume_latency_log.size()))
+      end else begin
+        if (sys_mon.first_valid_latency_log[0] != 4)
+          `uvm_error("LATENCY", $sformatf("first-valid latency=%0d, expected exactly 4",
+                     sys_mon.first_valid_latency_log[0]))
+        if (sys_mon.consume_latency_log[0] != 4)
+          `uvm_error("LATENCY", $sformatf("consume latency=%0d, expected exactly 4",
+                     sys_mon.consume_latency_log[0]))
+      end
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_latency_queued extends system_base_test;
+    `uvm_component_utils(test_latency_queued)
+
+    function new(string name = "test_latency_queued", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD1;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      fc_script_seq seq;
+      int unsigned queued_seen;
+      phase.raise_objection(this);
+      new_seq(seq);
+      for (int unsigned i = 0; i < 6; i++)
+        seq.add_packet_n(1, 1, 0, 0);
+      seq.start(m_seqr);
+      system_drain();
+      if (sys_mon.consume_latency_log.size() != 6)
+        `uvm_error("LATENCY", $sformatf("observed %0d queued-test outputs, expected six",
+                   sys_mon.consume_latency_log.size()))
+      else begin
+        queued_seen = 0;
+        for (int unsigned i = 0; i < 6; i++) begin
+          if (sys_mon.queued_log[i]) begin
+            queued_seen++;
+            if (sys_mon.consume_latency_log[i] <= 4)
+              `uvm_error("LATENCY", $sformatf("queued packet %0d latency=%0d, expected >4",
+                         i, sys_mon.consume_latency_log[i]))
+          end else if (!sys_mon.output_stall_flag_log[i] &&
+                       sys_mon.consume_latency_log[i] != 4) begin
+            `uvm_error("LATENCY", $sformatf("free-output packet %0d latency=%0d, expected exactly 4",
+                       i, sys_mon.consume_latency_log[i]))
+          end
+        end
+        if (queued_seen == 0)
+          `uvm_error("LATENCY", "the directed burst never queued a packet behind an earlier output")
+      end
+      if (sys_mon.bin_latency[1] == 0)
+        `uvm_error("LATENCY", "the >4 queued latency coverage bin was not hit")
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_latency_stalled extends system_base_test;
+    `uvm_component_utils(test_latency_stalled)
+
+    function new(string name = "test_latency_stalled", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD0;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      fc_script_seq seq;
+      phase.raise_objection(this);
+      new_seq(seq);
+      seq.add_packet_n(2, 1, 0, 0);
+      seq.add_ready(FC_RT_NOW, 0, READY_HOLD0);
+      seq.add_ready(FC_RT_ACCEPTS, 4, READY_HOLD0);
+      seq.add_ready(FC_RT_WAIT, 60, 0);
+      seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
+      seq.start(m_seqr);
+      system_drain();
+      if (sys_mon.consume_latency_log.size() != 1) begin
+        `uvm_error("LATENCY", $sformatf("observed %0d stalled-test outputs, expected one",
+                   sys_mon.consume_latency_log.size()))
+      end else begin
+        if (sys_mon.consume_latency_log[0] <= 4)
+          `uvm_error("LATENCY", $sformatf("stalled latency=%0d, expected >4",
+                     sys_mon.consume_latency_log[0]))
+        if (sys_mon.output_stall_log[0] < 20)
+          `uvm_error("LATENCY", $sformatf("observed only %0d stalled output cycles",
+                     sys_mon.output_stall_log[0]))
+      end
+      if (sys_mon.bin_latency[2] == 0)
+        `uvm_error("LATENCY", "the >4 stalled latency coverage bin was not hit")
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_no_timeout_input extends system_base_test;
+    `uvm_component_utils(test_no_timeout_input)
+
+    function new(string name = "test_no_timeout_input", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD1;
+    endfunction
+
+    task automatic run_input_stall(input int unsigned duration,
+                                   input int unsigned position,
+                                   input int unsigned stream);
+      fc_script_seq seq;
+      int unsigned gaps[$];
+      new_seq(seq);
+      gaps.delete();
+      for (int unsigned i = 0; i < 3; i++)
+        gaps.push_back(0);
+      gaps[position] = duration;
+      seq.add_packet_gaps(2, stream, gaps);
+      sys_mon.quiet_check = 1'b1;
+      seq.start(m_seqr);
+      sys_mon.quiet_check = 1'b0;
+      system_drain();
+    endtask
+
+    task run_phase(uvm_phase phase);
+      phase.raise_objection(this);
+      run_input_stall(10, 0, 1);
+      run_input_stall(100, 2, 2);
+      run_input_stall(1200, 2, 3);
+      if (sys_mon.accept_packet_count != 3 || sys_mon.consume_count != 3)
+        `uvm_error("NO_TIMEOUT", $sformatf("input stall test inputs=%0d outputs=%0d, expected three each",
+                   sys_mon.accept_packet_count, sys_mon.consume_count))
+      for (int unsigned i = 0; i < 3; i++)
+        if (sys_mon.bin_stall_cross[i] == 0)
+          `uvm_error("NO_TIMEOUT", $sformatf("input stall duration bin %0d was not hit", i))
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_no_timeout_output extends system_base_test;
+    `uvm_component_utils(test_no_timeout_output)
+
+    function new(string name = "test_no_timeout_output", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD0;
+    endfunction
+
+    task automatic run_output_stall(input int unsigned duration,
+                                    input int unsigned stream);
+      fc_script_seq seq;
+      int unsigned before_count;
+      new_seq(seq);
+      seq.add_packet_n(1, stream, 0, 0);
+      seq.add_ready(FC_RT_NOW, 0, READY_HOLD0);
+      seq.add_ready(FC_RT_ACCEPTS, 3, READY_HOLD0);
+      seq.add_ready(FC_RT_WAIT, duration + 8, 0);
+      seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
+      before_count = sys_mon.consume_count;
+      seq.start(m_seqr);
+      system_drain();
+      if (sys_mon.consume_count != before_count + 1)
+        `uvm_error("NO_TIMEOUT", $sformatf("output stall of %0d cycles produced %0d consumes, expected one",
+                   duration, sys_mon.consume_count - before_count))
+      if (sys_mon.output_stall_log.size() != 0 &&
+          sys_mon.output_stall_log[sys_mon.output_stall_log.size()-1] < duration)
+        `uvm_error("NO_TIMEOUT", $sformatf("observed output stall %0d shorter than requested %0d",
+                   sys_mon.output_stall_log[sys_mon.output_stall_log.size()-1], duration))
+    endtask
+
+    task run_phase(uvm_phase phase);
+      phase.raise_objection(this);
+      run_output_stall(10, 1);
+      run_output_stall(100, 2);
+      run_output_stall(1200, 3);
+      if (sys_mon.accept_packet_count != 3 || sys_mon.consume_count != 3)
+        `uvm_error("NO_TIMEOUT", $sformatf("output stall test inputs=%0d outputs=%0d, expected three each",
+                   sys_mon.accept_packet_count, sys_mon.consume_count))
+      for (int unsigned i = 3; i < 6; i++)
+        if (sys_mon.bin_stall_cross[i] == 0)
+          `uvm_error("NO_TIMEOUT", $sformatf("output stall duration bin %0d was not hit", i-3))
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_random_stress extends system_base_test;
+    int unsigned num_packets;
+
+    `uvm_component_utils(test_random_stress)
+
+    function new(string name = "test_random_stress", uvm_component parent);
+      super.new(name, parent);
+      num_packets = 80;
+      ready_pattern_sel = READY_RANDOM;
+      stress_coverage_sel = 1'b1;
+    endfunction
+
+    function void build_phase(uvm_phase phase);
+      int unsigned s;
+      super.build_phase(phase);
+      if ($value$plusargs("STRESS_PACKETS=%d", s) && s > 0)
+        num_packets = s;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      system_stress_seq random_seq;
+      system_fill_seq fill_seq;
+      int unsigned expected_packets;
+      phase.raise_objection(this);
+      random_seq = system_stress_seq::type_id::create("random_seq");
+      random_seq.seed = seed;
+      random_seq.num_packets = num_packets;
+      random_seq.start(m_seqr);
+      system_drain();
+      expected_packets = random_seq.generated_packets;
+      set_ready(READY_HOLD0);
+      fill_seq = system_fill_seq::type_id::create("fill_seq");
+      fill_seq.seed = seed ^ 32'h51A7_0000;
+      fill_seq.start(m_seqr);
+      system_drain();
+      expected_packets += fill_seq.generated_packets;
+      if (sys_mon.accept_packet_count != expected_packets)
+        `uvm_error("STRESS", $sformatf("accepted %0d packets, expected %0d",
+                   sys_mon.accept_packet_count, expected_packets))
+      if (sys_mon.consume_count != expected_packets)
+        `uvm_error("STRESS", $sformatf("consumed %0d packets, expected %0d",
+                   sys_mon.consume_count, expected_packets))
+      if (m_mon.bin_fill[4] == 0)
+        `uvm_error("STRESS", "the randomized fill phase never reached 256 buffered words")
+      `uvm_info("STRESS", $sformatf("seed=%0d packets=%0d fill256=%0d full_offered=%0d cross_hits=%0d",
+                seed, expected_packets, m_mon.bin_fill[4], m_mon.bin_full_offered,
+                sys_mon.stress_cross_hits), UVM_LOW)
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+endpackage

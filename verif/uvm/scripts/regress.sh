@@ -11,6 +11,7 @@ cd "$(dirname "$0")/.."
 
 SEEDS=${1:-5}
 NUM_PACKETS=${2:-300}
+STRESS_PACKETS=${STRESS_PACKETS:-80}
 REPORTS=reports
 RUN_DIR=$REPORTS/runs
 COV_DIR=$REPORTS/cov
@@ -32,7 +33,10 @@ TESTS="base_test smoke_test random_test \
   test_output_handshake test_output_stall_hold test_output_valid_gap \
   test_throughput_input test_throughput_output_backtoback \
   test_output_backpressure test_full_buffer_plus_stall test_stall_resume \
-  test_backtoback_packets test_backtoback_words"
+  test_backtoback_packets test_backtoback_words \
+  test_ordering_random test_latency_min_n4 test_latency_queued \
+  test_latency_stalled test_no_timeout_input test_no_timeout_output \
+  test_random_stress"
 
 TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.sv \
   env/tx_agent.sv env/rx_agent.sv env/status_monitor.sv \
@@ -44,6 +48,8 @@ TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.s
   seq/flowctl/flowctl_item.sv seq/flowctl/flowctl_driver.sv \
   seq/flowctl/flowctl_seqs.sv \
   tests/flowctl/flowctl_mon.sv tests/flowctl/flowctl_tests.sv \
+  seq/system/system_seqs.sv \
+  tests/system/system_mon.sv tests/system/system_tests.sv \
   tb_top.sv"
 UVM_INC="-Ibuild/uvm-core/src -Ibuild/uvm-core/src/macros"
 UVM_SRC="build/uvm-core/src/uvm_pkg.sv"
@@ -71,7 +77,7 @@ SUMMARY=$REPORTS/summary.md
 {
   echo "# UVM regression summary (packet_handler)"
   echo
-  echo "- seeds: 1..$SEEDS, num_packets(random)=$NUM_PACKETS"
+  echo "- seeds: 1..$SEEDS, num_packets(random)=$NUM_PACKETS, stress_packets=$STRESS_PACKETS"
   echo "- simulator: $(verilator --version)"
   echo
   echo "| test | seed | result |"
@@ -86,7 +92,9 @@ for t in $TESTS; do
     echo "== running $t seed=$s =="
     ./obj_dir/Vtb_top +UVM_TESTNAME=$t +SEED=$s +NUM_PACKETS=$NUM_PACKETS \
       +COV_FILE=$covf +FMT_COV_FILE=$COV_DIR/fmt_${t}_seed${s}.json \
-      +FC_COV_FILE=$COV_DIR/flowctl_${t}_seed${s}.json > "$log" 2>&1
+      +FC_COV_FILE=$COV_DIR/flowctl_${t}_seed${s}.json \
+      +SYS_COV_FILE=$COV_DIR/sys_${t}_seed${s}.json \
+      +STRESS_PACKETS=$STRESS_PACKETS > "$log" 2>&1
     if grep -q "TEST PASS" "$log" && ! grep -q "%Error" "$log"; then
       if is_known_fail "$t" "$s"; then res="known-fail (known_failures.txt)"; else res="PASS"; fi
     else
@@ -115,7 +123,7 @@ if [ -x obj_dir/Vtb_top_cov ]; then
   for t in $TESTS; do
     for s in $(seq 1 "$SEEDS"); do
       (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
-        +NUM_PACKETS=$NUM_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null +FMT_COV_FILE=/dev/null +FC_COV_FILE=/dev/null > /dev/null 2>&1)
+        +NUM_PACKETS=$NUM_PACKETS +STRESS_PACKETS=$STRESS_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null +FMT_COV_FILE=/dev/null +FC_COV_FILE=/dev/null +SYS_COV_FILE=/dev/null > /dev/null 2>&1)
       [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"
     done
   done
