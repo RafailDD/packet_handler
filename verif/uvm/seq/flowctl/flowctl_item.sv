@@ -17,7 +17,7 @@ package ph_flowctl_item_pkg;
     FC_RT_FULL    = 2,  // wait for a posedge sampling o_ready==0, then poke
     FC_RT_CONSUME = 3,  // wait for a posedge sampling o_valid&&i_ready, then poke
     FC_RT_OVALID  = 4,  // wait for a posedge sampling o_valid==1, then poke
-    FC_RT_ACCEPTS = 5,  // wait for aux accepted words (i_valid&&o_ready), then poke
+    FC_RT_ACCEPTS = 5,  // wait for aux total accepted words since script start, then poke
     FC_RT_WAIT    = 6   // wait aux posedges, no poke
   } fc_rt_kind_e;
 

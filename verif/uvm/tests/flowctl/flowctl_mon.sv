@@ -233,7 +233,7 @@ package ph_flowctl_mon_pkg;
         if (fill_at_cycle == 256 && !or_) bin_ready_full0++;
         if (consume_while_full_prev && or_) bin_ready_release1++;
         bin_ready_pat[g_ready_pattern % 4]++;
-        bin_x_ready_fill[g_ready_pattern % 4][or_ ? 0 : 1]++;
+        bin_x_ready_fill[g_ready_pattern % 4][(fill_at_cycle < 256) ? 0 : 1]++;
         if (iv && !or_) stall_cycles++;
         // o_valid bubble tracking (VP-10) and inter-gap x bubble cross (VP-20)
         if (ov) begin
@@ -355,7 +355,7 @@ package ph_flowctl_mon_pkg;
               bin_gap_len[4], bin_gap_len[5], bin_gap_len[6]);
       $fwrite(fh, "    \"fc_gap_pos\": {\"header\": %0d, \"payload\": %0d, \"between\": %0d},\n",
               bin_gap_pos[0], bin_gap_pos[1], bin_gap_pos[2]);
-      $fwrite(fh, "    \"fc_gap_cross\": {\"header\": [%0d, %0d, %0d, %0d, %0d, %0d, %0d], \"payload\": [%0d, %0d, %0d, %0d, %0d, %0d, %0d], \"between\": [%0d, %0d, %0d, %0d, %0d, %0d, %0d]},\n",
+      $fwrite(fh, "    \"fc_gap_cross\": {\"header_g0\": %0d, \"header_g1\": %0d, \"header_g2\": %0d, \"header_g3\": %0d, \"header_g4_15\": %0d, \"header_g16_255\": %0d, \"header_gt256\": %0d, \"payload_g0\": %0d, \"payload_g1\": %0d, \"payload_g2\": %0d, \"payload_g3\": %0d, \"payload_g4_15\": %0d, \"payload_g16_255\": %0d, \"payload_gt256\": %0d, \"between_g0\": %0d, \"between_g1\": %0d, \"between_g2\": %0d, \"between_g3\": %0d, \"between_g4_15\": %0d, \"between_g16_255\": %0d, \"between_gt256\": %0d},\n",
               bin_gap_cross[0][0], bin_gap_cross[0][1], bin_gap_cross[0][2], bin_gap_cross[0][3],
               bin_gap_cross[0][4], bin_gap_cross[0][5], bin_gap_cross[0][6],
               bin_gap_cross[1][0], bin_gap_cross[1][1], bin_gap_cross[1][2], bin_gap_cross[1][3],

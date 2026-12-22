@@ -63,24 +63,36 @@ package ph_flowctl_driver_pkg;
     endtask
 
     // ---- ready thread --------------------------------------------------
+    task tick(inout int unsigned accept_total);
+      @(posedge vif.i_clk);
+      if (vif.i_rst_n === 1'b1 && vif.i_valid === 1'b1 && vif.o_ready === 1'b1)
+        accept_total++;
+    endtask
+
     task drive_ready(flowctl_item it);
       int unsigned c;
+      int unsigned full_wait;
+      c = 0;
       for (int unsigned s = 0; s < it.rkind.size(); s++) begin
         case (it.rkind[s])
-          FC_RT_NOW:     @(posedge vif.i_clk);
-          FC_RT_CYCLES:  repeat (it.raux[s]) @(posedge vif.i_clk);
-          FC_RT_FULL:    do @(posedge vif.i_clk); while (vif.o_ready !== 1'b0);
-          FC_RT_CONSUME: do @(posedge vif.i_clk);
-                         while (!(vif.o_valid === 1'b1 && vif.i_ready === 1'b1));
-          FC_RT_OVALID:  do @(posedge vif.i_clk); while (vif.o_valid !== 1'b1);
-          FC_RT_ACCEPTS: begin
-            c = 0;
-            while (c < it.raux[s]) begin
-              @(posedge vif.i_clk);
-              if (vif.i_rst_n === 1'b1 && vif.i_valid === 1'b1 && vif.o_ready === 1'b1) c++;
-            end
+          FC_RT_NOW:     tick(c);
+          FC_RT_CYCLES:  repeat (it.raux[s]) tick(c);
+          FC_RT_FULL: begin
+            full_wait = 0;
+            do begin
+              tick(c);
+              full_wait++;
+              if (full_wait == 1000) begin
+                `uvm_error("FCDRV", "timed out after 1000 cycles waiting for o_ready=0 (SPEC-2.2)")
+                break;
+              end
+            end while (vif.o_ready !== 1'b0);
           end
-          FC_RT_WAIT:    repeat (it.raux[s]) @(posedge vif.i_clk);
+          FC_RT_CONSUME: do tick(c);
+                         while (!(vif.o_valid === 1'b1 && vif.i_ready === 1'b1));
+          FC_RT_OVALID:  do tick(c); while (vif.o_valid !== 1'b1);
+          FC_RT_ACCEPTS: while (c < it.raux[s]) tick(c);
+          FC_RT_WAIT:    repeat (it.raux[s]) tick(c);
           default:       `uvm_error("FCDRV", $sformatf("bad ready trigger kind %0d", it.rkind[s]))
         endcase
         if (it.rkind[s] != FC_RT_WAIT) begin

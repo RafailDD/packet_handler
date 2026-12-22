@@ -400,16 +400,18 @@ package ph_flowctl_tests_pkg;
       seq.add_packet_n(2, 5, 0, 0);
       seq.add_packet_n(2, 6, 0, 0);
       seq.add_packet_n(2, 7, 0, 0);                       // 12 words
-      seq.add_ready(FC_RT_ACCEPTS, 12, READY_TOGGLE);      // alternating
+      seq.add_ready(FC_RT_ACCEPTS, 32, READY_TOGGLE);      // alternating
+      seq.add_ready(FC_RT_WAIT, 10, 0);
       seq.add_packet_n(3, 8, 0, 0);
       seq.add_packet_n(3, 9, 0, 0);
       seq.add_packet_n(3, 10, 0, 0);                      // 15 words
-      seq.add_ready(FC_RT_ACCEPTS, 15, READY_RANDOM);      // random
+      seq.add_ready(FC_RT_ACCEPTS, 47, READY_RANDOM);      // random
+      seq.add_ready(FC_RT_WAIT, 10, 0);
       seq.add_packet_n(1, 11, 0, 0);
       seq.add_packet_n(1, 12, 0, 0);
       seq.add_packet_n(1, 13, 0, 0);
       seq.add_packet_n(1, 14, 0, 0);                      // 12 words
-      seq.add_ready(FC_RT_ACCEPTS, 12, READY_HOLD1);
+      seq.add_ready(FC_RT_ACCEPTS, 59, READY_HOLD1);
       seq.start(m_seqr);
       drain();
       for (int p = 0; p < 4; p++)
@@ -690,7 +692,8 @@ package ph_flowctl_tests_pkg;
       seq.add_ready(FC_RT_ACCEPTS, 30, READY_HOLD0);   // first stall mid-traffic
       seq.add_ready(FC_RT_WAIT, 30, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
-      seq.add_ready(FC_RT_ACCEPTS, 20, READY_HOLD0);   // second stall
+      seq.add_ready(FC_RT_WAIT, 10, 0);
+      seq.add_ready(FC_RT_ACCEPTS, 50, READY_HOLD0);   // second stall
       seq.add_ready(FC_RT_WAIT, 50, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       seq.start(m_seqr);

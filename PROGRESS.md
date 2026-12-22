@@ -113,60 +113,54 @@ derived only from `docs/spec.md` / `docs/vplan.md` (black-box; no RTL read):
 - No RTL changes. No known failures so far (known_failures.txt empty).
   (packet_handler V2)
 
-## Flow-control verification session — packet_handler V4 (unfinished)
+## Flow-control verification session — packet_handler V4
 
-Verification agent session for the flow-control feature group (vplan VP-03,
-VP-04, VP-05, VP-10, VP-15, VP-19, VP-20: input/output back-pressure, buffer
-full, i_valid gaps, back-to-back packets, throughput), derived only from
-docs/spec.md / docs/vplan.md (black-box; no RTL read, no tests/ read).
+Verification agent session for VP-03, VP-04, VP-05, VP-10, VP-15, VP-19 and
+VP-20, derived only from docs/spec.md and docs/vplan.md. No RTL, old tests/,
+or design documents were read, and no design or environment-core files were
+changed.
 
-Written (all under verif/uvm/seq/flowctl/ and verif/uvm/tests/flowctl/,
-registered in verif/uvm/scripts/regress.sh and verif/uvm/Makefile):
+- Added the scripted flow-control driver, sequences, port-only fill/coverage
+  monitor and 17 tests under `verif/uvm/`; registered their sources, tests and
+  `FC_COV_FILE` arguments in the Makefile and regression script.
+- Merged `origin/claude-main` without rebasing. Kept all V3/V5 tests, `-j 2`
+  and `-CFLAGS -O0`; dropped `--output-split` and `-j 0`. Removed the three
+  duplicate VP-05 tests because V5 covers the same bins, and removed the
+  branch-added vplan Status column in favour of the separate V4 table.
+- Fixed testbench script timing by making accept triggers cumulative, added a
+  bounded error for a full-wait that never occurs, made gap-cross JSON bins
+  numeric for the merger, and based ready×fill coverage on the SPEC-2.2 fill
+  model rather than on the DUT's `o_ready`. No check was weakened or removed.
 
-- seq/flowctl/flowctl_item.sv — scripted stimulus item: word stream
-  (i_data/i_last with exact per-word i_valid gaps, SPEC-2.1/2.3) plus an
-  independent i_ready script triggered by cycle counts or observed port
-  events (full / consume / o_valid / accept-count triggers).
-- seq/flowctl/flowctl_driver.sv — driver + sequencer executing the word
-  stream (hold-until-accepted per SPEC-2.1/2.2) and the i_ready script
-  (race-free pattern pokes of the environment's ready driver).
-- seq/flowctl/flowctl_seqs.sv — SPEC-3 packet encoding helpers, exact
-  buffer-fill planning (plan_fill), per-word gap scripts, random traffic.
-- tests/flowctl/flowctl_mon.sv — monitor sampling only top-level ports: a
-  SPEC-2.2 buffer fill model with a cycle-accurate o_ready check
-  (o_ready = 1 iff < 256 buffered words, reflected from the following
-  cycle; a consumption frees the whole packet), plus the group's functional
-  coverage bins (i_valid×o_ready, fill levels 0/1/254/255/256, offered
-  while full, o_ready after full, gap length/position crosses, i_ready
-  patterns, o_valid bubbles, inter-packet gaps, consume intervals vs 2+n,
-  pattern×fill crosses) writing flowctl coverage JSON per run.
-- tests/flowctl/flowctl_tests.sv — 17 tests: test_accept_rule,
-  test_ready_independence (VP-03); test_buffer_fill_255, test_buffer_full_256,
-  test_buffer_full_hold, test_buffer_release_after_consume,
-  test_backpressure_random (VP-04); test_output_handshake,
-  test_output_stall_hold, test_output_valid_gap (VP-10); test_throughput_input,
-  test_throughput_output_backtoback (VP-15); test_output_backpressure,
-  test_full_buffer_plus_stall, test_stall_resume (VP-19);
-  test_backtoback_packets, test_backtoback_words (VP-20). The three duplicate
-  VP-05 tests were dropped after the merge because V5 already covers their bins.
-- docs/vplan.md — the branch-added Status column was removed; final results
-  will be recorded in a separate V4 status table.
+Verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), without Docker,
+swap, clang or ccache. Lint completed with warnings only and the full two-job
+`-O0` build succeeded. The fill model was checked against SPEC-2.2 only and
+was not changed to match the DUT.
 
-The branch was merged with `origin/claude-main` without rebasing. The merge
-keeps all V3/V5 tests, `-j 2` and `-CFLAGS -O0`, drops the branch's
-`--output-split` and `-j 0` flags, and adds only the flow-control sources,
-17 non-duplicate tests and `FC_COV_FILE` arguments.
+Seeds 1–5 gave 45 passing flow-control runs and 40 confirmed known-failure
+runs. The nine tests passing every seed are `test_buffer_fill_255`,
+`test_backpressure_random`, `test_output_handshake`, `test_output_stall_hold`,
+`test_output_valid_gap`, `test_throughput_input`, `test_stall_resume`,
+`test_backtoback_packets` and `test_backtoback_words`. The seven BUG-300 known
+failures are `test_accept_rule`, `test_ready_independence`,
+`test_buffer_full_256`, `test_buffer_full_hold`,
+`test_buffer_release_after_consume`, `test_output_backpressure` and
+`test_full_buffer_plus_stall`; every seed showed the specified 256-word
+`o_ready` symptom and no independent data-path mismatch. No duplicate BUG-300
+reports were filed.
 
-Verification update: OSS CAD Suite 2026-12-22 (Verilator 5.055) was installed
-from the release tarball without Docker, swap, clang or ccache. Verilator
-`--lint-only` completed with warnings only, and the full `-j 2 -O0` build then
-succeeded. No flow-control seed run has completed yet.
+Filed BUG-200 for `test_throughput_output_backtoback`: legal back-to-back
+packets have observed consume intervals of `3+n` rather than SPEC-6.1's `2+n`
+for every n=1…10, with no accompanying data or pulse mismatch. It is a known
+failure for seeds 1–5. The combined V3+V4+V5 regression completed with 160
+passes and 45 allowed known failures in 205 runs, and no unexpected failure.
 
-Left to do: run every flow-control test with seed 1, fix testbench bugs, then
-run seeds 1–5; check the fill model against SPEC-2.2 only; confirm BUG-300
-failures before listing them in `known_failures.txt`; file any different
-mismatch as BUG-200…BUG-299; record results and blocked coverage bins in the
-separate vplan status table; finalize this entry and open the pull request.
+The separate vplan V4 table records all unhit bins. BUG-300 blocks the
+not-ready/full-offered/release bins and the toggle-full/random-full crosses;
+BUG-200 blocks all ten expected `2+n` interval bins. Remaining local bubble
+and duplicate VP-05 bin gaps are listed there; V5's corresponding VP-05 gap
+cross coverage is 21/21. The code-coverage rebuild was not run locally and
+remains for CI job `verif-uvm`.
 (packet_handler V4)
 
 ## 2026-12-22 — reset and illegal-input verification
