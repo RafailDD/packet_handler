@@ -1,9 +1,12 @@
 name: Bugs to Issues
 
-# On every push to claude-main, open a GitHub issue for each newly added
+# On every push to claude-main, open a GitHub issue for each
 # bugs/BUG-*.md that has no "issue:" line yet, then write the issue number
 # back into the file (title = first line of the file, body = file contents,
-# labels: bug + verification).
+# labels: bug + verification). A file whose title already matches an existing
+# issue is linked to that issue instead of opening a duplicate. A file that
+# fails to process does not stop the remaining files, but fails the job at
+# the end.
 on:
   push:
     branches: [ "claude-main" ]
@@ -18,8 +21,6 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
-      with:
-        fetch-depth: 0
 
     - name: Make sure the labels exist
       env:
@@ -28,33 +29,45 @@ jobs:
         gh label create bug --description "Verification bug report" --color d73a4a || true
         gh label create verification --description "Verification" --color 0075ca || true
 
-    - name: Open an issue for each new bug file without an "issue:" line
+    - name: Open an issue for each bug file without an "issue:" line
       env:
         GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        BEFORE: ${{ github.event.before }}
-        AFTER: ${{ github.sha }}
       run: |
         set -euo pipefail
 
-        if [ "$BEFORE" != "0000000000000000000000000000000000000000" ] && git cat-file -e "$BEFORE" 2>/dev/null; then
-          newfiles=$(git diff --name-only --diff-filter=A "$BEFORE" "$AFTER" -- 'bugs/BUG-*.md' || true)
-        else
-          newfiles=$(git ls-files 'bugs/BUG-*.md' || true)
-        fi
-
         touched=0
-        for f in $newfiles; do
+        failed=0
+
+        for f in $(git ls-files 'bugs/BUG-*.md'); do
           [ -f "$f" ] || continue
           if grep -qE '^issue:' "$f"; then
             echo "$f already has an issue link, skipping"
             continue
           fi
           title=$(head -n 1 "$f" | sed 's/^#[[:space:]]*//')
-          num=$(gh issue create --title "$title" --body-file "$f" \
-                --label bug --label verification --json number --jq '.number')
+
+          if ! num=$(gh issue list --state all --limit 1000 --json number,title \
+                      | jq -r --arg t "$title" '[.[] | select(.title == $t) | .number][0] // empty'); then
+            echo "Could not list existing issues while processing $f" >&2
+            failed=1
+            continue
+          fi
+
+          if [ -n "$num" ]; then
+            echo "$f matches existing issue #$num, linking it instead of opening a new one"
+          else
+            if ! url=$(gh issue create --title "$title" --body-file "$f" \
+                        --label bug --label verification); then
+              echo "Could not open an issue for $f, continuing with the remaining files" >&2
+              failed=1
+              continue
+            fi
+            num=${url##*/}
+            echo "Opened issue #$num for $f"
+          fi
+
           sed -i "1a issue: #$num" "$f"
           touched=1
-          echo "Opened issue #$num for $f"
         done
 
         if [ "$touched" -eq 1 ]; then
@@ -64,5 +77,10 @@ jobs:
           git commit -m "bugs: link new BUG files to their GitHub issues [skip ci]"
           git push
         else
-          echo "No new bug files needed an issue."
+          echo "No bug files needed an issue link."
+        fi
+
+        if [ "$failed" -eq 1 ]; then
+          echo "One or more bug files could not be processed" >&2
+          exit 1
         fi
