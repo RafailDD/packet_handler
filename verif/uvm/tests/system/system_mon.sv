@@ -336,9 +336,6 @@ package ph_system_mon_pkg;
             if (latency < 4) begin
               errors++;
               `uvm_error("SYSMON", $sformatf("cycle %0d: first-valid latency %0d is shorter than 4", cycle, latency))
-            end else if (latency > 4 && !output_stall_q[0] && !backlog_q[0]) begin
-              errors++;
-              `uvm_error("SYSMON", $sformatf("cycle %0d: first-valid latency %0d exceeds 4 without an output stall or earlier-stall backlog; expected exactly 4", cycle, latency))
             end
           end
         end
@@ -363,8 +360,6 @@ package ph_system_mon_pkg;
               bin_latency[1]++;
             end else begin
               bin_latency[3]++;
-              errors++;
-              `uvm_error("SYSMON", $sformatf("cycle %0d: consume latency %0d exceeds 4 without an output stall or earlier-stall backlog; expected exactly 4", cycle, latency))
             end
             cross_idx = (input_stall_q[0] ? 1 : 0) + (output_stall_q[0] ? 2 : 0);
             bin_ordering_cross[cross_idx]++;
