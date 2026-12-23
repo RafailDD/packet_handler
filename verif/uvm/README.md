@@ -63,8 +63,8 @@ make -C verif/uvm cov-probe                     # covergroup support probe
 make -C verif/uvm xezim XEZIM=/path/to/xezim TEST=base_test   # xezim, if supported
 ```
 
-`make regress SEEDS=N` runs `base_test`, `smoke_test` and `random_test` for
-seeds `1..N` and writes:
+`make regress SEEDS=N` runs every directed and random test registered in
+`scripts/regress.sh` for seeds `1..N` and writes:
 
 - `reports/summary.md` — pass/fail/known-fail per test and seed, functional
   coverage summary, code-coverage pointer;
@@ -77,7 +77,8 @@ A run that fails because of a known open DUT bug must be listed in
 `known_failures.txt` as `<test> <seed> <BUG-NNN>` (bug report in
 `bugs/BUG-NNN.md`); it is reported as "known-fail" and does not fail the
 regression. A listed test that passes is reported as "XPASS (fixed?)" and
-also does not fail the regression. Any other failure fails the regression.
+fails the regression so the stale entry is removed. Any other failure also
+fails the regression.
 
 ## Checks implemented (spec sections)
 

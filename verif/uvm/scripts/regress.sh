@@ -7,8 +7,8 @@
 #   reports/cov/coverage_merged.json — functional coverage merged across seeds
 #   reports/cov_html/index.html      — code coverage (Verilator --coverage), merged across seeds
 # Result codes: PASS; FAIL (fails the regression); known-fail (listed in
-# known_failures.txt, allowed); XPASS (fixed?) (listed but passes — reported
-# for information, does not fail the regression).
+# known_failures.txt, allowed); XPASS (fixed?) (listed but passes — fails
+# the regression so the stale entry must be removed).
 set -u
 cd "$(dirname "$0")/.."
 
@@ -100,9 +100,10 @@ for t in $TESTS; do
       +STRESS_PACKETS=$STRESS_PACKETS > "$log" 2>&1
     if grep -q "TEST PASS" "$log" && ! grep -q "%Error" "$log"; then
       if is_known_fail "$t" "$s"; then
-        # listed in known_failures.txt but passes: the bug may be fixed.
-        # Reported as XPASS (fixed?) and does NOT fail the regression.
+        # A listed test that passes is an XPASS and fails the regression so
+        # the stale known-failure entry is removed rather than ignored.
         res="XPASS (fixed?)"
+        overall=1
       else
         res="PASS"
       fi
