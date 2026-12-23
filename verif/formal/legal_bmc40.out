@@ -1,0 +1,43 @@
+SBY 17:43:46 [legal_bmc40] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/../../packet_handler.v' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_bmc40/src/packet_handler.v'.
+SBY 17:43:46 [legal_bmc40] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/ph_wrapper.sv' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_bmc40/src/ph_wrapper.sv'.
+SBY 17:43:46 [legal_bmc40] engine_0: smtbmc boolector
+SBY 17:43:46 [legal_bmc40] base: starting process "cd legal_bmc40/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 17:43:46 [legal_bmc40] base: finished (returncode=0)
+SBY 17:43:46 [legal_bmc40] prep: starting process "cd legal_bmc40/model; yosys -ql design_prep.log design_prep.ys"
+SBY 17:43:46 [legal_bmc40] prep: finished (returncode=0)
+SBY 17:43:46 [legal_bmc40] smt2: starting process "cd legal_bmc40/model; yosys -ql design_smt2.log design_smt2.ys"
+SBY 17:43:46 [legal_bmc40] smt2: finished (returncode=0)
+SBY 17:43:46 [legal_bmc40] engine_0: starting process "cd legal_bmc40; yosys-smtbmc -s boolector --presat --unroll --noprogress -t 40  --append 0 --dump-vcd engine_0/trace.vcd --dump-yw engine_0/trace.yw --dump-vlogtb engine_0/trace_tb.v --dump-smtc engine_0/trace.smtc model/design_smt2.smt2"
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Solver: boolector
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assumptions in step 0..
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assertions in step 0..
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assumptions in step 1..
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assertions in step 1..
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assumptions in step 2..
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assertions in step 2..
+SBY 17:43:46 [legal_bmc40] engine_0: ##   0:00:00  Checking assumptions in step 3..
+SBY 17:43:47 [legal_bmc40] engine_0: ##   0:00:00  Checking assertions in step 3..
+SBY 17:43:47 [legal_bmc40] engine_0: ##   0:00:00  Checking assumptions in step 4..
+SBY 17:43:48 [legal_bmc40] engine_0: ##   0:00:01  Checking assertions in step 4..
+SBY 17:43:48 [legal_bmc40] engine_0: ##   0:00:01  Checking assumptions in step 5..
+SBY 17:43:50 [legal_bmc40] engine_0: ##   0:00:03  Checking assertions in step 5..
+SBY 17:43:50 [legal_bmc40] engine_0: ##   0:00:04  Checking assumptions in step 6..
+SBY 17:43:55 [legal_bmc40] engine_0: ##   0:00:08  Checking assertions in step 6..
+SBY 17:43:55 [legal_bmc40] engine_0: ##   0:00:08  Checking assumptions in step 7..
+SBY 17:44:03 [legal_bmc40] engine_0: ##   0:00:16  Checking assertions in step 7..
+SBY 17:44:03 [legal_bmc40] engine_0: ##   0:00:16  Checking assumptions in step 8..
+SBY 17:44:14 [legal_bmc40] engine_0: ##   0:00:27  Checking assertions in step 8..
+SBY 17:44:14 [legal_bmc40] engine_0: ##   0:00:27  Checking assumptions in step 9..
+SBY 17:44:43 [legal_bmc40] engine_0: ##   0:00:56  Checking assertions in step 9..
+SBY 17:44:44 [legal_bmc40] engine_0: ##   0:00:57  Checking assumptions in step 10..
+SBY 17:44:55 [legal_bmc40] engine_0: ##   0:01:09  Checking assertions in step 10..
+SBY 17:44:56 [legal_bmc40] engine_0: ##   0:01:10  Checking assumptions in step 11..
+SBY 17:45:21 [legal_bmc40] engine_0: ##   0:01:34  Checking assertions in step 11..
+SBY 17:45:23 [legal_bmc40] engine_0: ##   0:01:36  Checking assumptions in step 12..
+SBY 17:45:34 [legal_bmc40] engine_0: ##   0:01:47  Checking assertions in step 12..
+SBY 17:45:37 [legal_bmc40] engine_0: ##   0:01:50  Checking assumptions in step 13..
+SBY 17:45:49 [legal_bmc40] engine_0: ##   0:02:02  Checking assertions in step 13..
+SBY 17:45:56 [legal_bmc40] engine_0: ##   0:02:09  Checking assumptions in step 14..
+SBY 17:46:14 [legal_bmc40] engine_0: ##   0:02:28  Checking assertions in step 14..
+SBY 17:46:25 [legal_bmc40] engine_0: ##   0:02:38  Checking assumptions in step 15..
+SBY 17:46:56 [legal_bmc40] engine_0: ##   0:03:09  Checking assertions in step 15..

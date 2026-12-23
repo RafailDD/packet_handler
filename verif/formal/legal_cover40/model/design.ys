@@ -1,0 +1,9 @@
+# running in legal_cover40/src/
+read_verilog -sv -DPH_LEGAL packet_handler.v
+read_verilog -sv -DPH_LEGAL ph_wrapper.sv
+prep -top ph_wrapper
+
+hierarchy -smtcheck
+rename -witness
+write_jny -no-connections ../model/design.json
+write_rtlil ../model/design.il

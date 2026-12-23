@@ -1,0 +1,184 @@
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
+
+-- Executing script file `design_smt2.ys' --
+
+1. Executing RTLIL frontend.
+Input filename: design_prep.il
+
+2. Executing HIERARCHY pass (managing design hierarchy).
+Attribute `top' found on module `ph_wrapper'. Setting top module to ph_wrapper.
+
+2.1. Analyzing design hierarchy..
+Top module:  \ph_wrapper
+Used module:     \packet_handler
+Used module:         $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem
+
+2.2. Analyzing design hierarchy..
+Top module:  \ph_wrapper
+Used module:     \packet_handler
+Used module:         $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem
+Removed 0 unused modules.
+Module ph_wrapper directly or indirectly contains formal properties -> setting "keep" attribute.
+
+3. Executing FORMALFF pass.
+
+4. Executing DFFUNMAP pass (unmap clock enable and synchronous reset from FFs).
+
+5. Printing statistics.
+
+=== $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem ===
+
+        +----------Local Count, excluding submodules.
+        | 
+       16 wires
+      300 wire bits
+       10 public wires
+      159 public wire bits
+        7 ports
+       85 port bits
+       10 cells
+        1   $anyinit
+        2   $anyseq
+        1   $assume
+        1   $mem_v2
+        4   $mux
+        1   $not
+
+=== packet_handler ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      203 wires
+     5583 wire bits
+       69 public wires
+     1819 public wire bits
+       11 ports
+      337 port bits
+      190 cells
+       11   $add
+        5   $and
+       20   $anyinit
+        2   $anyseq
+        1   $assume
+       14   $eq
+        2   $ge
+        2   $le
+        6   $logic_and
+        3   $logic_not
+        1   $logic_or
+        1   $mem_v2
+       87   $mux
+        3   $ne
+        1   $neg
+        3   $not
+        4   $or
+       12   $pmux
+        2   $reduce_bool
+        2   $reduce_or
+        1   $shift
+        1   $shiftx
+        6   $sub
+        1 submodules
+        1   $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem
+
+=== ph_wrapper ===
+
+        +----------Local Count, excluding submodules.
+        | 
+      287 wires
+     2029 wire bits
+       62 public wires
+     1011 public wire bits
+       13 ports
+      348 port bits
+      294 cells
+       11   $add
+       13   $anyseq
+       15   $assume
+       10   $cover
+        9   $eq
+        7   $eqx
+       40   $ff
+        3   $ge
+        2   $gt
+        3   $le
+       35   $logic_and
+       10   $logic_not
+        2   $lt
+        1   $mem_v2
+      126   $mux
+        1   $ne
+        1   $not
+        5   $sub
+        1 submodules
+        1   packet_handler
+
+=== design hierarchy ===
+
+        +----------Count including submodules.
+        | 
+      494 ph_wrapper
+      190 packet_handler
+       10   $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem
+
+        +----------Count including submodules.
+        | 
+      506 wires
+     7912 wire bits
+      141 public wires
+     2989 public wire bits
+       31 ports
+      770 port bits
+        - memories
+        - memory bits
+        - processes
+      494 cells
+       22   $add
+        5   $and
+       21   $anyinit
+       17   $anyseq
+       17   $assume
+       10   $cover
+       23   $eq
+        7   $eqx
+       40   $ff
+        5   $ge
+        2   $gt
+        5   $le
+       41   $logic_and
+       13   $logic_not
+        1   $logic_or
+        2   $lt
+        3   $mem_v2
+      217   $mux
+        4   $ne
+        1   $neg
+        5   $not
+        4   $or
+       12   $pmux
+        2   $reduce_bool
+        2   $reduce_or
+        1   $shift
+        1   $shiftx
+       11   $sub
+        1 submodules
+        1   packet_handler
+
+6. Executing SMT2 backend.
+
+6.1. Executing BMUXMAP pass.
+
+6.2. Executing DEMUXMAP pass.
+Creating SMT-LIBv2 representation of module $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.
+Creating SMT-LIBv2 representation of module packet_handler.
+Creating SMT-LIBv2 representation of module ph_wrapper.
+
+End of script. Logfile hash: ddbd127e2e, time: 0.03s, user: 0.01s, system: 0.03s, MEM: 15.91 MB peak
+Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
+Time spent: 66% 2x write_smt2 (0 sec), 21% 2x read_rtlil (0 sec), ...

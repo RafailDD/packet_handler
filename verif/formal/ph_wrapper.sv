@@ -151,7 +151,7 @@ module ph_wrapper (
     always @(posedge i_clk) begin
         m_cyc <= m_cyc + 16'd1;   // counts every cycle, reset or not
         if (!i_rst_n) begin
-            m_fp <= 1'b0; m_cyc <= 16'd0; m_clean <= 1'b1; m_never_stalled <= 1'b1;
+            m_fp <= 1'b0; m_clean <= 1'b1; m_never_stalled <= 1'b1;
             m_d_ivalid <= 1'b0; m_d_ilast <= 1'b0; m_d_iready <= 1'b0;
             m_d_ovalid <= 1'b0; m_d_oready <= 1'b0; m_d_accept_last <= 1'b0;
             m_d_idata <= 32'd0; m_d_odata <= 296'd0;
@@ -191,7 +191,7 @@ module ph_wrapper (
 `ifdef PH_LEGAL
             // ASM-WATCH: one freely chosen stream and payload length,
             // held constant (legal subset of SPEC-3.3).
-            assume(i_watch_stream >= 5'd1 && i_watch_stream <= 5'd32);
+            assume(i_watch_stream >= 5'd1 && i_watch_stream <= 6'd32);
             assume(i_watch_len >= 6'd1 && i_watch_len <= 6'd37);
             if (m_fp) begin
                 assume(i_watch_stream === m_d_wstream);
@@ -320,8 +320,10 @@ module ph_wrapper (
             // i_watch_len) appears bit-exact on o_data when presented,
             // including L = 37.
             if (o_valid && !m_d_ovalid && m_following && !m_checked
-                && (m_pres_cnt == m_watch_idx) && m_fp)
+                && (m_pres_cnt == m_watch_idx) && m_fp) begin
                 assert(o_data === m_exp_data);                           // SPEC-4.2
+                m_checked <= 1'b1;
+            end
 `endif
 
             // ==========================================================

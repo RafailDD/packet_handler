@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+<testsuite timestamp="2026-12-23T17:43:51" hostname="c728c5f5-9213-4994-802d-e65f44a67e47" package="legal_cover40" id="0" name="default" tests="38" errors="0" failures="4" time="5" skipped="28">
+<properties>
+<property name="os" value="Linux"/>
+<property name="expect" value="PASS"/>
+<property name="status" value="FAIL"/>
+</properties>
+<testcase classname="default" name="build execution" time="0">
+<failure type="FAIL" message="Task returned status FAIL." />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:122.13-122.38" time="0" type="ASSERT" location="ph_wrapper.sv:122.13-122.38" id="_witness_.check_ph_wrapper_sv_122_assert_245">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:123.13-123.38" time="0" type="ASSERT" location="ph_wrapper.sv:123.13-123.38" id="_witness_.check_ph_wrapper_sv_123_assert_247">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:124.13-124.39" time="0" type="ASSERT" location="ph_wrapper.sv:124.13-124.39" id="_witness_.check_ph_wrapper_sv_124_assert_249">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:125.13-125.43" time="0" type="ASSERT" location="ph_wrapper.sv:125.13-125.43" id="_witness_.check_ph_wrapper_sv_125_assert_251">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:126.13-126.47" time="0" type="ASSERT" location="ph_wrapper.sv:126.13-126.47" id="_witness_.check_ph_wrapper_sv_126_assert_253">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:232.17-232.41" time="0" type="ASSERT" location="ph_wrapper.sv:232.17-232.41" id="_witness_.check_ph_wrapper_sv_232_assert_568">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:233.17-233.41" time="0" type="ASSERT" location="ph_wrapper.sv:233.17-233.41" id="_witness_.check_ph_wrapper_sv_233_assert_570">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:234.17-234.42" time="0" type="ASSERT" location="ph_wrapper.sv:234.17-234.42" id="_witness_.check_ph_wrapper_sv_234_assert_572">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:235.17-235.46" time="0" type="ASSERT" location="ph_wrapper.sv:235.17-235.46" id="_witness_.check_ph_wrapper_sv_235_assert_574">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:236.17-236.50" time="0" type="ASSERT" location="ph_wrapper.sv:236.17-236.50" id="_witness_.check_ph_wrapper_sv_236_assert_576">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:242.17-242.41" time="0" type="ASSERT" location="ph_wrapper.sv:242.17-242.41" id="_witness_.check_ph_wrapper_sv_242_assert_581">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:243.17-243.45" time="0" type="ASSERT" location="ph_wrapper.sv:243.17-243.45" id="_witness_.check_ph_wrapper_sv_243_assert_583">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:248.17-248.45" time="0" type="ASSERT" location="ph_wrapper.sv:248.17-248.45" id="_witness_.check_ph_wrapper_sv_248_assert_587">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:252.17-252.41" time="0" type="ASSERT" location="ph_wrapper.sv:252.17-252.41" id="_witness_.check_ph_wrapper_sv_252_assert_591">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:256.17-256.59" time="0" type="ASSERT" location="ph_wrapper.sv:256.17-256.59" id="_witness_.check_ph_wrapper_sv_256_assert_593">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:257.17-257.67" time="0" type="ASSERT" location="ph_wrapper.sv:257.17-257.67" id="_witness_.check_ph_wrapper_sv_257_assert_596">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:264.17-264.70" time="0" type="ASSERT" location="ph_wrapper.sv:264.17-264.70" id="_witness_.check_ph_wrapper_sv_264_assert_599">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:271.17-271.66" time="0" type="ASSERT" location="ph_wrapper.sv:271.17-271.66" id="_witness_.check_ph_wrapper_sv_271_assert_602">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:278.17-278.46" time="0" type="ASSERT" location="ph_wrapper.sv:278.17-278.46" id="_witness_.check_ph_wrapper_sv_278_assert_605">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:279.30-279.58" time="0" type="ASSERT" location="ph_wrapper.sv:279.30-279.58" id="_witness_.check_ph_wrapper_sv_279_assert_607">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:290.41-290.65" time="0" type="ASSERT" location="ph_wrapper.sv:290.41-290.65" id="_witness_.check_ph_wrapper_sv_290_assert_611">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:292.44-292.68" time="0" type="ASSERT" location="ph_wrapper.sv:292.44-292.68" id="_witness_.check_ph_wrapper_sv_292_assert_614">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:293.44-293.68" time="0" type="ASSERT" location="ph_wrapper.sv:293.44-293.68" id="_witness_.check_ph_wrapper_sv_293_assert_616">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:301.17-301.41" time="0" type="ASSERT" location="ph_wrapper.sv:301.17-301.41" id="_witness_.check_ph_wrapper_sv_301_assert_624">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:306.23-306.46" time="0" type="ASSERT" location="ph_wrapper.sv:306.23-306.46" id="_witness_.check_ph_wrapper_sv_306_assert_626">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:312.17-312.59" time="0" type="ASSERT" location="ph_wrapper.sv:312.17-312.59" id="_witness_.check_ph_wrapper_sv_312_assert_635">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:314.21-314.63" time="0" type="ASSERT" location="ph_wrapper.sv:314.21-314.63" id="_witness_.check_ph_wrapper_sv_314_assert_639">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property ASSERT in ph_wrapper at ph_wrapper.sv:324.17-324.46" time="0" type="ASSERT" location="ph_wrapper.sv:324.17-324.46" id="_witness_.check_ph_wrapper_sv_324_assert_651">
+<skipped />
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:331.13-331.50" time="0" type="COVER" location="ph_wrapper.sv:331.13-331.50" id="_witness_.check_ph_wrapper_sv_331_cover_653" tracefile="engine_0/trace3.vcd">
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:333.13-333.53" time="0" type="COVER" location="ph_wrapper.sv:333.13-333.53" id="_witness_.check_ph_wrapper_sv_333_cover_657" tracefile="engine_0/trace4.vcd">
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:334.13-334.65" time="0" type="COVER" location="ph_wrapper.sv:334.13-334.65" id="_witness_.check_ph_wrapper_sv_334_cover_661" tracefile="engine_0/trace5.vcd">
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:336.13-336.74" time="0" type="COVER" location="ph_wrapper.sv:336.13-336.74" id="_witness_.check_ph_wrapper_sv_336_cover_666" tracefile="engine_0/trace0.vcd">
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:338.13-338.97" time="0" type="COVER" location="ph_wrapper.sv:338.13-338.97" id="_witness_.check_ph_wrapper_sv_338_cover_671" tracefile="engine_0/trace6.vcd">
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:341.13-341.67" time="0" type="COVER" location="ph_wrapper.sv:341.13-341.67" id="_witness_.check_ph_wrapper_sv_341_cover_680">
+<failure type="COVER" message="Property COVER in ph_wrapper at ph_wrapper.sv:341.13-341.67 failed." />
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:342.13-342.68" time="0" type="COVER" location="ph_wrapper.sv:342.13-342.68" id="_witness_.check_ph_wrapper_sv_342_cover_684">
+<failure type="COVER" message="Property COVER in ph_wrapper at ph_wrapper.sv:342.13-342.68 failed." />
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:343.13-343.68" time="0" type="COVER" location="ph_wrapper.sv:343.13-343.68" id="_witness_.check_ph_wrapper_sv_343_cover_688">
+<failure type="COVER" message="Property COVER in ph_wrapper at ph_wrapper.sv:343.13-343.68 failed." />
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:345.13-345.52" time="0" type="COVER" location="ph_wrapper.sv:345.13-345.52" id="_witness_.check_ph_wrapper_sv_345_cover_692" tracefile="engine_0/trace2.vcd">
+</testcase>
+<testcase classname="default" name="Property COVER in ph_wrapper at ph_wrapper.sv:347.13-348.71" time="0" type="COVER" location="ph_wrapper.sv:347.13-348.71" id="_witness_.check_ph_wrapper_sv_347_cover_695" tracefile="engine_0/trace1.vcd">
+</testcase>
+<system-out>SBY 17:43:46 [legal_cover40] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/../../packet_handler.v' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_cover40/src/packet_handler.v'.
+SBY 17:43:46 [legal_cover40] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/ph_wrapper.sv' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_cover40/src/ph_wrapper.sv'.
+SBY 17:43:46 [legal_cover40] engine_0: smtbmc boolector
+SBY 17:43:46 [legal_cover40] base: starting process &quot;cd legal_cover40/src; yosys -ql ../model/design.log ../model/design.ys&quot;
+SBY 17:43:46 [legal_cover40] base: finished (returncode=0)
+SBY 17:43:46 [legal_cover40] prep: starting process &quot;cd legal_cover40/model; yosys -ql design_prep.log design_prep.ys&quot;
+SBY 17:43:46 [legal_cover40] prep: finished (returncode=0)
+SBY 17:43:46 [legal_cover40] smt2: starting process &quot;cd legal_cover40/model; yosys -ql design_smt2.log design_smt2.ys&quot;
+SBY 17:43:46 [legal_cover40] smt2: finished (returncode=0)
+SBY 17:43:46 [legal_cover40] engine_0: starting process &quot;cd legal_cover40; yosys-smtbmc -s boolector --presat --unroll -c --noprogress -t 40  --append 0 --dump-vcd engine_0/trace%.vcd --dump-yw engine_0/trace%.yw --dump-vlogtb engine_0/trace%_tb.v --dump-smtc engine_0/trace%.smtc model/design_smt2.smt2&quot;
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Solver: boolector
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 0..
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 1..
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 2..
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 3..
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 4..
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 5..
+SBY 17:43:46 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Reached cover statement in step 6 at ph_wrapper: ph_wrapper.sv:336.13-336.74 (_witness_.check_ph_wrapper_sv_336_cover_666)
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace0.vcd
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace0_tb.v
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace0.smtc
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace0.yw
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 6..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Reached cover statement in step 7 at ph_wrapper: ph_wrapper.sv:347.13-348.71 (_witness_.check_ph_wrapper_sv_347_cover_695)
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace1.vcd
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace1_tb.v
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace1.smtc
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace1.yw
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 7..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 8..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Reached cover statement in step 8 at ph_wrapper: ph_wrapper.sv:345.13-345.52 (_witness_.check_ph_wrapper_sv_345_cover_692)
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to VCD file: engine_0/trace2.vcd
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to Verilog testbench: engine_0/trace2_tb.v
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to constraints file: engine_0/trace2.smtc
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Writing trace to Yosys witness file: engine_0/trace2.yw
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:00  Checking cover reachability in step 8..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:01  Checking cover reachability in step 9..
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:01  Reached cover statement in step 9 at ph_wrapper: ph_wrapper.sv:331.13-331.50 (_witness_.check_ph_wrapper_sv_331_cover_653)
+SBY 17:43:47 [legal_cover40] engine_0: ##   0:00:01  Writing trace to VCD file: engine_0/trace3.vcd
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to Verilog testbench: engine_0/trace3_tb.v
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to constraints file: engine_0/trace3.smtc
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to Yosys witness file: engine_0/trace3.yw
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Checking cover reachability in step 9..
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Checking cover reachability in step 10..
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Reached cover statement in step 10 at ph_wrapper: ph_wrapper.sv:333.13-333.53 (_witness_.check_ph_wrapper_sv_333_cover_657)
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to VCD file: engine_0/trace4.vcd
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to Verilog testbench: engine_0/trace4_tb.v
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to constraints file: engine_0/trace4.smtc
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Writing trace to Yosys witness file: engine_0/trace4.yw
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Checking cover reachability in step 10..
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:01  Checking cover reachability in step 11..
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:02  Reached cover statement in step 11 at ph_wrapper: ph_wrapper.sv:334.13-334.65 (_witness_.check_ph_wrapper_sv_334_cover_661)
+SBY 17:43:48 [legal_cover40] engine_0: ##   0:00:02  Writing trace to VCD file: engine_0/trace5.vcd
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace5_tb.v
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace5.smtc
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace5.yw
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Checking cover reachability in step 11..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Reached cover statement in step 11 at ph_wrapper: ph_wrapper.sv:338.13-338.97 (_witness_.check_ph_wrapper_sv_338_cover_671)
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to VCD file: engine_0/trace6.vcd
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to Verilog testbench: engine_0/trace6_tb.v
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to constraints file: engine_0/trace6.smtc
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Writing trace to Yosys witness file: engine_0/trace6.yw
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Checking cover reachability in step 11..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Checking cover reachability in step 12..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Checking cover reachability in step 13..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Checking cover reachability in step 14..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:02  Checking cover reachability in step 15..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 16..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 17..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 18..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 19..
+SBY 17:43:49 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 20..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 21..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 22..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 23..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 24..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 25..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 26..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 27..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 28..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 29..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 30..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 31..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 32..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:03  Checking cover reachability in step 33..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:04  Checking cover reachability in step 34..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:04  Checking cover reachability in step 35..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:04  Checking cover reachability in step 36..
+SBY 17:43:50 [legal_cover40] engine_0: ##   0:00:04  Checking cover reachability in step 37..
+SBY 17:43:51 [legal_cover40] engine_0: ##   0:00:04  Checking cover reachability in step 38..
+SBY 17:43:51 [legal_cover40] engine_0: ##   0:00:04  Checking cover reachability in step 39..
+SBY 17:43:51 [legal_cover40] engine_0: ##   0:00:04  Unreached cover statement at ph_wrapper: ph_wrapper.sv:341.13-341.67 (_witness_.check_ph_wrapper_sv_341_cover_680)
+SBY 17:43:51 [legal_cover40] engine_0: ##   0:00:04  Unreached cover statement at ph_wrapper: ph_wrapper.sv:342.13-342.68 (_witness_.check_ph_wrapper_sv_342_cover_684)
+SBY 17:43:51 [legal_cover40] engine_0: ##   0:00:04  Unreached cover statement at ph_wrapper: ph_wrapper.sv:343.13-343.68 (_witness_.check_ph_wrapper_sv_343_cover_688)
+SBY 17:43:51 [legal_cover40] engine_0: ##   0:00:04  Status: failed
+SBY 17:43:51 [legal_cover40] engine_0: finished (returncode=1)
+SBY 17:43:51 [legal_cover40] engine_0: Status returned by engine: FAIL
+SBY 17:43:51 [legal_cover40] summary: Elapsed clock time [H:MM:SS (secs)]: 0:00:05 (5)
+SBY 17:43:51 [legal_cover40] summary: Elapsed process time [H:MM:SS (secs)]: 0:00:05 (5)
+SBY 17:43:51 [legal_cover40] summary: engine_0 (smtbmc boolector) returned FAIL
+SBY 17:43:51 [legal_cover40] summary: cover trace: legal_cover40/engine_0/trace0.vcd
+SBY 17:43:51 [legal_cover40] summary:   reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_336_cover_666 at ph_wrapper.sv:336.13-336.74 step 6
+SBY 17:43:51 [legal_cover40] summary: cover trace: legal_cover40/engine_0/trace1.vcd
+SBY 17:43:51 [legal_cover40] summary:   reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_347_cover_695 at ph_wrapper.sv:347.13-348.71 step 7
+SBY 17:43:51 [legal_cover40] summary: cover trace: legal_cover40/engine_0/trace2.vcd
+SBY 17:43:51 [legal_cover40] summary:   reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_345_cover_692 at ph_wrapper.sv:345.13-345.52 step 8
+SBY 17:43:51 [legal_cover40] summary: cover trace: legal_cover40/engine_0/trace3.vcd
+SBY 17:43:51 [legal_cover40] summary:   reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_331_cover_653 at ph_wrapper.sv:331.13-331.50 step 9
+SBY 17:43:51 [legal_cover40] summary: cover trace: legal_cover40/engine_0/trace4.vcd
+SBY 17:43:51 [legal_cover40] summary:   reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_333_cover_657 at ph_wrapper.sv:333.13-333.53 step 10
+SBY 17:43:51 [legal_cover40] summary: and 2 further traces
+SBY 17:43:51 [legal_cover40] summary: unreached cover statements:
+SBY 17:43:51 [legal_cover40] summary:   ph_wrapper._witness_.check_ph_wrapper_sv_341_cover_680 at ph_wrapper.sv:341.13-341.67
+SBY 17:43:51 [legal_cover40] summary:   ph_wrapper._witness_.check_ph_wrapper_sv_342_cover_684 at ph_wrapper.sv:342.13-342.68
+SBY 17:43:51 [legal_cover40] summary:   ph_wrapper._witness_.check_ph_wrapper_sv_343_cover_688 at ph_wrapper.sv:343.13-343.68
+SBY 17:43:51 [legal_cover40] summary: see legal_cover40/FAIL for a complete summary
+SBY 17:43:51 [legal_cover40] DONE (FAIL, rc=2)
+</system-out>
+<system-err>
+</system-err>
+</testsuite>
+</testsuites>

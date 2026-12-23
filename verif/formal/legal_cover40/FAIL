@@ -1,0 +1,28 @@
+Elapsed clock time [H:MM:SS (secs)]: 0:00:05 (5)
+Elapsed process time [H:MM:SS (secs)]: 0:00:05 (5)
+engine_0 (smtbmc boolector) returned FAIL
+cover trace: engine_0/trace0.vcd
+cover trace: engine_0/trace0.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_336_cover_666 at ph_wrapper.sv:336.13-336.74 step 6
+cover trace: engine_0/trace1.vcd
+cover trace: engine_0/trace1.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_347_cover_695 at ph_wrapper.sv:347.13-348.71 step 7
+cover trace: engine_0/trace2.vcd
+cover trace: engine_0/trace2.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_345_cover_692 at ph_wrapper.sv:345.13-345.52 step 8
+cover trace: engine_0/trace3.vcd
+cover trace: engine_0/trace3.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_331_cover_653 at ph_wrapper.sv:331.13-331.50 step 9
+cover trace: engine_0/trace4.vcd
+cover trace: engine_0/trace4.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_333_cover_657 at ph_wrapper.sv:333.13-333.53 step 10
+cover trace: engine_0/trace5.vcd
+cover trace: engine_0/trace5.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_334_cover_661 at ph_wrapper.sv:334.13-334.65 step 11
+cover trace: engine_0/trace6.vcd
+cover trace: engine_0/trace6.yw
+  reached cover statement ph_wrapper._witness_.check_ph_wrapper_sv_338_cover_671 at ph_wrapper.sv:338.13-338.97 step 11
+unreached cover statements:
+  ph_wrapper._witness_.check_ph_wrapper_sv_341_cover_680 at ph_wrapper.sv:341.13-341.67
+  ph_wrapper._witness_.check_ph_wrapper_sv_342_cover_684 at ph_wrapper.sv:342.13-342.68
+  ph_wrapper._witness_.check_ph_wrapper_sv_343_cover_688 at ph_wrapper.sv:343.13-343.68
