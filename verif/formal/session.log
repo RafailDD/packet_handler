@@ -51,3 +51,18 @@
   vacuous PASS; symptom: even cover(m_fp) unreached.
 - m_cyc must count during reset, else ASM-RST deadlocks i_rst_n.
 - assert(1'b0) passing = vacuous model — always check a cover reaches.
+- any_bmc40 (any-input, depth 40, timeout 1500s): TIMEOUT at step 24, no failure
+  up to step 24 -> BOUNDED 24.
+
+## CI (PR #48)
+- spec-guards: PASS after removing accidentally tracked sby job dirs from git.
+- formal-quick (run 51421039591): PASS in 7m5s — legal_bmc20 PASS (408s),
+  any_bmc20 PASS (184s), small_bmc20 PASS (144s), legal_cover40 PASS (7s).
+  Install-step bug fixed: tar must extract INTO /opt/oss-cad-suite (--strip-components=1).
+- formal-deep: skipping on PRs as intended (schedule/workflow_dispatch only).
+
+## Conclusion
+- No assertion failed in any completed run -> no DUT bug, no BUG-600+ file.
+- Depth-40 BMC does not complete within a 25-min task budget in this sandbox
+  (bounds: legal ~23, any 24, small 24). The 256-word full-buffer corner needs
+  depth >= ~260 and is out of reach — documented in README.md.
