@@ -178,7 +178,10 @@ package ph_ri_tests_pkg;
 
   class test_reset_outputs extends ri_base_test;
     `uvm_component_utils(test_reset_outputs)
-    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      reset_phase_sel = 1;
+    endfunction
     task run_phase(uvm_phase phase);
       phase.raise_objection(this);
       wait_initial_reset();
@@ -201,7 +204,10 @@ package ph_ri_tests_pkg;
 
   class test_reset_async_deassert extends ri_base_test;
     `uvm_component_utils(test_reset_async_deassert)
-    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      reset_phase_sel = 1;
+    endfunction
     task run_phase(uvm_phase phase);
       phase.raise_objection(this);
       wait_initial_reset();
@@ -227,7 +233,10 @@ package ph_ri_tests_pkg;
 
   class test_reset_mid_header_w0 extends ri_base_test;
     `uvm_component_utils(test_reset_mid_header_w0)
-    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      reset_phase_sel = 2;
+    endfunction
     task run_phase(uvm_phase phase);
       phase.raise_objection(this);
       wait_initial_reset();
@@ -243,7 +252,10 @@ package ph_ri_tests_pkg;
 
   class test_reset_mid_seq extends ri_base_test;
     `uvm_component_utils(test_reset_mid_seq)
-    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      reset_phase_sel = 2;
+    endfunction
     task run_phase(uvm_phase phase);
       phase.raise_objection(this);
       wait_initial_reset();
@@ -260,7 +272,10 @@ package ph_ri_tests_pkg;
 
   class test_reset_mid_payload extends ri_base_test;
     `uvm_component_utils(test_reset_mid_payload)
-    function new(string name, uvm_component parent); super.new(name, parent); endfunction
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      reset_phase_sel = 2;
+    endfunction
     task run_phase(uvm_phase phase);
       phase.raise_objection(this);
       wait_initial_reset();
@@ -323,11 +338,11 @@ package ph_ri_tests_pkg;
     `uvm_component_utils(test_valid_gaps)
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
     task run_phase(uvm_phase phase);
-      int unsigned gaps[9] = '{0, 1, 2, 3, 4, 15, 16, 255, 257};
+      int unsigned gaps[10] = '{0, 1, 2, 3, 4, 15, 16, 255, 256, 257};
       phase.raise_objection(this);
       wait_initial_reset();
       send_packet(12, 1, 32'd1, 4);
-      for (int unsigned i = 0; i < 9; i++)
+      for (int unsigned i = 0; i < 10; i++)
         send_packet_with_gap(12, 1, i + 2, 4, gaps[i], 2);
       drain_output(10000);
       phase.drop_objection(this);
@@ -338,13 +353,13 @@ package ph_ri_tests_pkg;
     `uvm_component_utils(test_valid_gap_mid_packet)
     function new(string name, uvm_component parent); super.new(name, parent); endfunction
     task run_phase(uvm_phase phase);
-      int unsigned gaps[9] = '{0, 1, 2, 3, 4, 15, 16, 255, 257};
+      int unsigned gaps[10] = '{0, 1, 2, 3, 4, 15, 16, 255, 256, 257};
       int unsigned seq;
       phase.raise_objection(this);
       wait_initial_reset();
       seq = 1;
       for (int unsigned p = 0; p < 2; p++) begin
-        for (int unsigned i = 0; i < 9; i++) begin
+        for (int unsigned i = 0; i < 10; i++) begin
           send_packet_with_gap(24, 2, seq, 16, gaps[i], p);
           seq++;
         end

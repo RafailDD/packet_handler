@@ -14,8 +14,9 @@ cd "$(dirname "$0")/.."
 
 SEEDS=${1:-5}
 NUM_PACKETS=${2:-300}
+SEED_START=${SEED_START:-1}
 STRESS_PACKETS=${STRESS_PACKETS:-80}
-REPORTS=reports
+REPORTS=${REPORTS:-reports}
 RUN_DIR=$REPORTS/runs
 COV_DIR=$REPORTS/cov
 mkdir -p "$RUN_DIR" "$COV_DIR"
@@ -24,7 +25,7 @@ TESTS="base_test smoke_test random_test \
   test_reset_outputs test_reset_async_deassert \
   test_reset_mid_header_w0 test_reset_mid_seq test_reset_mid_payload \
   test_reset_after_last test_reset_right_after_release \
-  test_valid_gaps test_valid_gap_mid_packet test_valid_while_not_ready \
+  test_valid_gaps test_valid_gap_mid_packet test_valid_gaps_flowctl test_valid_while_not_ready \
   test_msglength_valid test_msglength_range_low test_msglength_range_high \
   test_msglength_count_mismatch test_msglength_error_timing \
   test_msglength_error_packet_still_emitted \
@@ -80,7 +81,7 @@ SUMMARY=$REPORTS/summary.md
 {
   echo "# UVM regression summary (packet_handler)"
   echo
-  echo "- seeds: 1..$SEEDS, num_packets(random)=$NUM_PACKETS, stress_packets=$STRESS_PACKETS"
+  echo "- seeds: $SEED_START..$SEEDS, num_packets(random)=$NUM_PACKETS, stress_packets=$STRESS_PACKETS"
   echo "- simulator: $(verilator --version)"
   echo
   echo "| test | seed | result |"
@@ -89,7 +90,7 @@ SUMMARY=$REPORTS/summary.md
 
 overall=0
 for t in $TESTS; do
-  for s in $(seq 1 "$SEEDS"); do
+  for s in $(seq "$SEED_START" "$SEEDS"); do
     log="$RUN_DIR/${t}_seed${s}.log"
     covf="$COV_DIR/${t}_seed${s}.json"
     echo "== running $t seed=$s =="
@@ -131,7 +132,7 @@ fi
 if [ -x obj_dir/Vtb_top_cov ]; then
   rm -f "$COV_DIR"/code_*.dat
   for t in $TESTS; do
-    for s in $(seq 1 "$SEEDS"); do
+    for s in $(seq "$SEED_START" "$SEEDS"); do
       (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
         +NUM_PACKETS=$NUM_PACKETS +STRESS_PACKETS=$STRESS_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null +FMT_COV_FILE=/dev/null +FC_COV_FILE=/dev/null +SYS_COV_FILE=/dev/null > /dev/null 2>&1)
       [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"

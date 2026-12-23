@@ -158,11 +158,11 @@ package ph_cov_pkg;
         else if (gap == 2)          bins_gap[2]++;
         else if (gap == 3)          bins_gap[3]++;
         else if (gap <= 15)         bins_gap[4]++;
-        else if (gap <= 255)        bins_gap[5]++;
+        else if (gap <= 256)        bins_gap[5]++;
         else                        bins_gap[6]++;
 `ifdef PH_COVERGROUPS
         sh_gap = (gap == 0) ? 0 : (gap == 1) ? 1 : (gap == 2) ? 2 : (gap == 3) ? 3
-                 : (gap <= 15) ? 4 : (gap <= 255) ? 5 : 6;
+                 : (gap <= 15) ? 4 : (gap <= 256) ? 5 : 6;
         sh_sample = 1'b1;
 `endif
       end
@@ -291,7 +291,7 @@ package ph_cov_pkg;
               bins_ml[0], bins_ml[1], bins_ml[2], bins_ml[3]);
       $fwrite(fh, "    \"pulses\": {\"packet_lost\": %0d, \"msg_length_error\": %0d, \"total\": %0d},\n",
               bins_pulse[0], bins_pulse[1], bins_pulse[2]);
-      $fwrite(fh, "    \"i_valid_gap\": {\"g0\": %0d, \"g1\": %0d, \"g2\": %0d, \"g3\": %0d, \"g4_15\": %0d, \"g16_255\": %0d, \"gt256\": %0d},\n",
+      $fwrite(fh, "    \"i_valid_gap\": {\"g0\": %0d, \"g1\": %0d, \"g2\": %0d, \"g3\": %0d, \"g4_15\": %0d, \"g16_256\": %0d, \"gt256\": %0d},\n",
               bins_gap[0], bins_gap[1], bins_gap[2], bins_gap[3], bins_gap[4], bins_gap[5], bins_gap[6]);
       $fwrite(fh, "    \"i_ready_pattern\": {\"hold1\": %0d, \"hold0\": %0d, \"toggle\": %0d, \"random\": %0d},\n",
               bins_ready[0], bins_ready[1], bins_ready[2], bins_ready[3]);

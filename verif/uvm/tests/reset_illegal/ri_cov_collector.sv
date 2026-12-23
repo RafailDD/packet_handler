@@ -93,9 +93,8 @@ package ph_ri_cov_pkg;
       if (gap == 2) return 2;
       if (gap == 3) return 3;
       if (gap <= 15) return 4;
-      if (gap <= 255) return 5;
-      if (gap > 256) return 6;
-      return -1;
+      if (gap <= 256) return 5;
+      return 6;
     endfunction
 
     function automatic string phase_name(input int unsigned idx);
@@ -115,7 +114,7 @@ package ph_ri_cov_pkg;
         2: return "g2";
         3: return "g3";
         4: return "g4_15";
-        5: return "g16_255";
+        5: return "g16_256";
         default: return "gt256";
       endcase
     endfunction

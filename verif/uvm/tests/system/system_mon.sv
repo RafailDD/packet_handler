@@ -30,13 +30,17 @@ package ph_system_mon_pkg;
     int unsigned first_valid_cycle_q[$];
     bit queued_q[$];
     bit backlog_q[$];
+    bit lat_stall_q[$];
     bit input_stall_q[$];
     bit output_stall_q[$];
     int unsigned output_stall_total_q[$];
     int unsigned cov_l_q[$];
     int unsigned cov_stream_q[$];
     int unsigned cov_delta_q[$];
+    int unsigned cov_ready_q[$];
     bit cov_legal_q[$];
+    int unsigned packet_words_q[$];
+    int unsigned unconsumed_words;
 
     int unsigned accept_cycle_log[$];
     int unsigned first_valid_cycle_log[$];
@@ -56,6 +60,7 @@ package ph_system_mon_pkg;
     int unsigned current_output_stall_cycles;
     bit prev_output_stalling;
     bit stall_backlog;
+    bit presentation_backlog;
     bit prev_ovalid;
     bit [295:0] prev_output_data;
 
@@ -88,6 +93,8 @@ package ph_system_mon_pkg;
       current_output_stall_cycles = 0;
       prev_output_stalling = 1'b0;
       stall_backlog = 1'b0;
+      presentation_backlog = 1'b0;
+      unconsumed_words = 0;
       prev_ovalid = 1'b0;
       prev_output_data = '0;
       stress_cross_hits = 0;
@@ -153,18 +160,23 @@ package ph_system_mon_pkg;
       current_output_stall_cycles = 0;
       prev_output_stalling = 1'b0;
       stall_backlog = 1'b0;
+      presentation_backlog = 1'b0;
+      unconsumed_words = 0;
       prev_ovalid = 1'b0;
       accept_cycle_q.delete();
       first_valid_cycle_q.delete();
       queued_q.delete();
       backlog_q.delete();
+      lat_stall_q.delete();
       input_stall_q.delete();
       output_stall_q.delete();
       output_stall_total_q.delete();
       cov_l_q.delete();
       cov_stream_q.delete();
       cov_delta_q.delete();
+      cov_ready_q.delete();
       cov_legal_q.delete();
+      packet_words_q.delete();
       for (int unsigned i = 0; i < 32; i++) begin
         seen[i] = 1'b0;
         last_seq[i] = 32'd0;
@@ -251,6 +263,7 @@ package ph_system_mon_pkg;
         end
         if (out_stall_now) begin
           current_output_stall_cycles++;
+          presentation_backlog = 1'b1;
           stall_backlog = 1'b1;
           if (accept_cycle_q.size() != 0) begin
             output_stall_q[0] = 1'b1;
@@ -259,10 +272,13 @@ package ph_system_mon_pkg;
               backlog_q[i] = 1'b1;
           end
         end
+        if (!ir && unconsumed_words != 0)
+          stall_backlog = 1'b1;
         prev_output_stalling = out_stall_now;
         bin_ready[g_ready_pattern % 4]++;
 
         if (accepts) begin
+          unconsumed_words++;
           if (word_idx == 0) begin
             msgLength = {vif.i_data[23:16], vif.i_data[31:24]};
             streamId = {vif.i_data[7:0], vif.i_data[15:8]};
@@ -304,7 +320,8 @@ package ph_system_mon_pkg;
               if (current_legal)
                 bin_length[current_L]++;
               queued_q.push_back(accept_cycle_q.size() != 0);
-              backlog_q.push_back(stall_backlog && pending_after_consume != 0);
+              backlog_q.push_back(presentation_backlog && pending_after_consume != 0);
+              lat_stall_q.push_back(stall_backlog || !ir);
               accept_cycle_q.push_back(cycle);
               first_valid_cycle_q.push_back(0);
               input_stall_q.push_back(current_input_stall);
@@ -313,7 +330,9 @@ package ph_system_mon_pkg;
               cov_l_q.push_back(current_L);
               cov_stream_q.push_back(streamId);
               cov_delta_q.push_back(current_delta);
+              cov_ready_q.push_back(g_ready_pattern % 4);
               cov_legal_q.push_back(current_legal);
+              packet_words_q.push_back(payload_words + 2);
               accept_cycle_log.push_back(cycle);
               accept_packet_count++;
               word_idx = 0;
@@ -358,17 +377,26 @@ package ph_system_mon_pkg;
               bin_latency[2]++;
             end else if (backlog_q[0]) begin
               bin_latency[1]++;
+            end else if (lat_stall_q[0]) begin
+              if (queued_q[0])
+                bin_latency[1]++;
+              else
+                bin_latency[2]++;
             end else begin
               bin_latency[3]++;
+              errors++;
+              `uvm_error("SYSMON", $sformatf("cycle %0d: latency %0d exceeds 4 without an output stall or earlier-stall backlog (accept=%0d first_valid=%0d queued=%0b backlog=%0b output_stall_cycles=%0d unconsumed=%0d)",
+                        cycle, latency, accept_cycle_q[0], first_valid_cycle_q[0],
+                        queued_q[0], backlog_q[0], output_stall_total_q[0], unconsumed_words))
             end
             cross_idx = (input_stall_q[0] ? 1 : 0) + (output_stall_q[0] ? 2 : 0);
             bin_ordering_cross[cross_idx]++;
             if (stress_coverage && cov_legal_q[0] && cov_delta_q[0] < 4 &&
                 cov_l_q[0] >= 1 && cov_l_q[0] <= 37 &&
                 cov_stream_q[0] >= 1 && cov_stream_q[0] <= 32) begin
-              if (stress_cross[cov_l_q[0]][cov_stream_q[0]][cov_delta_q[0]][g_ready_pattern % 4] == 0)
+              if (stress_cross[cov_l_q[0]][cov_stream_q[0]][cov_delta_q[0]][cov_ready_q[0]] == 0)
                 stress_cross_hits++;
-              stress_cross[cov_l_q[0]][cov_stream_q[0]][cov_delta_q[0]][g_ready_pattern % 4]++;
+              stress_cross[cov_l_q[0]][cov_stream_q[0]][cov_delta_q[0]][cov_ready_q[0]]++;
             end
             first_valid_cycle_log.push_back(first_valid_cycle_q[0]);
             consume_cycle_log.push_back(cycle);
@@ -382,21 +410,30 @@ package ph_system_mon_pkg;
             consume_data_log.push_back(vif.o_data);
             consume_l_log.push_back(cov_l_q[0]);
             consume_count++;
+            if (unconsumed_words >= packet_words_q[0])
+              unconsumed_words -= packet_words_q[0];
+            else
+              unconsumed_words = 0;
             accept_cycle_q.delete(0);
             first_valid_cycle_q.delete(0);
             queued_q.delete(0);
             backlog_q.delete(0);
+            lat_stall_q.delete(0);
             input_stall_q.delete(0);
             output_stall_q.delete(0);
             output_stall_total_q.delete(0);
             cov_l_q.delete(0);
             cov_stream_q.delete(0);
             cov_delta_q.delete(0);
+            cov_ready_q.delete(0);
             cov_legal_q.delete(0);
+            packet_words_q.delete(0);
             if (pending_after_consume == 0)
-              stall_backlog = 1'b0;
+              presentation_backlog = 1'b0;
           end
         end
+        if (unconsumed_words == 0)
+          stall_backlog = 1'b0;
         prev_ovalid = ov;
         prev_output_data = vif.o_data;
       end
