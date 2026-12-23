@@ -12,6 +12,7 @@ cd "$(dirname "$0")"
 DEPTH="${1:-20}"
 WORK=/tmp/ph_selfcheck
 rm -rf "$WORK"; mkdir -p "$WORK"
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 
 # name | python mutation on the wrapper source
 run_mut() {
@@ -35,7 +36,7 @@ read_verilog -sv -DPH_LEGAL packet_handler.v
 read_verilog -sv -DPH_LEGAL ph_mut.sv
 prep -top ph_wrapper
 [files]
-../../packet_handler.v
+$REPO_ROOT/packet_handler.v
 /tmp/ph_selfcheck/ph_mut.sv
 EOF
     (cd "$WORK" && sby -f mut.sby > mut.out 2>&1)

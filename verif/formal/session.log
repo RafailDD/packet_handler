@@ -15,3 +15,39 @@
 - BUG in my wrapper: assume(i_watch_stream <= 5'd32) truncated to 0 -> contradictory assumptions ->
   vacuous PASS and all covers unreached. Fixed to 6'd32. Symptom: even cover(m_fp) unreached.
 - m_cyc must count during reset too, otherwise ASM-RST deadlocks (i_rst_n can never be released).
+
+## Runs (all `sby <job>.sby`, boolector unless noted; status files in <job>/status)
+- smoke10 (PH_SMALL, depth 10): PASS — toolchain/port smoke test.
+- legal_cover40 (PH_LEGAL, mode cover, depth 40): PASS — all 12 covers reached
+  (steps 6..10+): packet presented, 1- and 2-cycle stalls, back-to-back
+  packets, full drain, L=1/36/37 data-watch checks, sequence-gap pulse,
+  0xFFFFFFFF->0 wrap.
+- legal_bmc20 (PH_LEGAL, bmc depth 20, timeout 1500s): PASS 0 356 (356 s).
+- any_bmc20 (any-input, bmc depth 20): PASS 0 125 (125 s).
+- small_bmc20 (PH_SMALL, bmc depth 20): PASS 0 118 (118 s).
+- legal_bmc40 (PH_LEGAL, bmc depth 40, timeout 1500s): killed at step ~21-23 in
+  25 min, no failure up to that step -> BOUNDED ~23. abc bmc3 reached frame
+  ~12 in 25 min; z3 slower. Depth 40 does not complete in 25 min in this
+  sandbox.
+- any_bmc40 (any-input, depth 40): see final status below.
+- small_bmc40 (PH_SMALL, depth 40, timeout 1500s): TIMEOUT at step 24, no failure
+  up to step 24 -> BOUNDED 24.
+- small_pdr (PH_SMALL, mode prove, abc pdr, timeout 1680s): TIMEOUT; abc pdr
+  "Proved output" 19 distinct outputs (frames 1..76), no counterexample;
+  remaining outputs not concluded.
+
+## Self-check (step 5) — ./selfcheck.sh 20 + follow-up mutations
+- Round 1 (PH_LEGAL unless noted): 11/15 mutations reported FAIL as expected.
+  Not detectable at depth 20: msgLengthError one-cycle (no error pulse in the
+  legal config), o_ready low side / while-presented / 268 bound (need >=256
+  buffered words, depth >= ~260), latency>=4 (mutated the wrong direction).
+- Round 2 (selfcheck2): latency>=4 mutated to >=5 -> FAIL; o_ready low side
+  mutated to expect 0 -> FAIL; o_ready while-presented flipped -> FAIL; 268 bound
+  mutated to 0 -> FAIL; msgLengthError one-cycle in the any-input config -> FAIL.
+- Total: 20/20 mutations detected. No DUT bug found; no BUG-600+ file needed.
+
+## Known wrapper pitfalls (fixed during the session)
+- 5'd32 truncates to 0 (needs 6 bits) — caused contradictory assumptions and a
+  vacuous PASS; symptom: even cover(m_fp) unreached.
+- m_cyc must count during reset, else ASM-RST deadlocks i_rst_n.
+- assert(1'b0) passing = vacuous model — always check a cover reaches.

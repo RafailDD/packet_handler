@@ -1,0 +1,6 @@
+OK   SPEC-6.2 latency >= 4 (mutated to >=5) -> FAIL 2 2
+OK   SPEC-2.2 o_ready low side (mutated to expect 0) -> FAIL 2 0
+OK   SPEC-2.2 o_ready while presented (flipped) -> FAIL 2 2
+OK   SPEC-2.2 buffer 268 bound (mutated to 0) -> FAIL 2 0
+OK   SPEC-7.1 msgLengthError one-cycle (any-input config) -> FAIL 2 1
+rc=0
