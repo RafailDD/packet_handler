@@ -8,8 +8,8 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 
 ## Summary
 
-- Completed: **6/10**
-- Caught: **6**
+- Completed: **7/10**
+- Caught: **7**
 - Missed: **0**
 
 | Mutant | Feature | Spec section(s) | Result |
@@ -20,6 +20,7 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 | M04 | Output stall | SPEC-4.4 | Caught |
 | M05 | Reset | SPEC-1.2, SPEC-7.5 | Caught |
 | M06 | Length check | SPEC-3.3, SPEC-7.1 | Caught |
+| M07 | Byte placement | SPEC-4.2, SPEC-4.3 | Caught |
 
 ## Detailed results
 
@@ -76,3 +77,12 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 - **Result:** **Caught**.
 - **Catching test(s):** `test_msglength_range_high`, `test_msglength_error_timing`, `test_msglength_error_packet_still_emitted`.
 - **Regression note:** 3 failed and 48 passed out of 51 registered runs; regression exit code 2.
+
+### M07 — Byte placement
+
+- **Spec broken:** SPEC-4.2, SPEC-4.3.
+- **Port-level effect:** For a 37-byte payload, o_data[7:0] contains the final input word’s low padding byte instead of the 37th payload byte; the other payload bytes can remain correctly placed.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `smoke_test`, `random_test`, `test_reset_async_deassert`, `test_msglength_valid`, `fmt_lengths_test`, `fmt_random_test`, `test_payload_len_37`, `test_accept_rule`, `test_ready_independence`, `test_buffer_fill_255`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_backpressure_random`, `test_throughput_input`, `test_throughput_output_backtoback`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_backtoback_packets`, `test_ordering_random`, `test_random_stress`.
+- **Regression note:** 21 failed and 30 passed out of 51 registered runs; regression exit code 2.
