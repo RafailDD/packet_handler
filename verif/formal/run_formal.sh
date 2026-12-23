@@ -33,6 +33,7 @@ run_job() {
 case "${1:-quick}" in
     quick)
         run_job legal_bmc40
+        run_job legal_cover40
         run_job any_bmc40
         run_job small_bmc40
         ;;

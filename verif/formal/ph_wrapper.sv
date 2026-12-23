@@ -96,8 +96,8 @@ module ph_wrapper (
     reg [8:0]   m_buf;            // accepted, still unconsumed words (SPEC-2.2)
     reg [5:0]   m_pres_words;     // word count of the presented packet
 
-    reg [15:0]  m_qcyc   [0:63];  // per completed packet: cycle of last-word acceptance
-    reg [5:0]   m_qwords [0:63];  // per completed packet: total word count
+    reg [15:0]  m_qcyc   [0:15];  // per completed packet: cycle of last-word acceptance
+    reg [5:0]   m_qwords [0:15];  // per completed packet: total word count
     reg [5:0]   m_qhead, m_qtail;
     reg [6:0]   m_qcnt;
     reg         m_qovf;
@@ -163,7 +163,7 @@ module ph_wrapper (
             m_ml_v <= 1'b0; m_ml_e <= 1'b0;
             m_pkt_out <= 8'd0; m_pres_cnt <= 8'd0; m_buf <= 9'd0; m_pres_words <= 6'd0;
             m_qhead <= 6'd0; m_qtail <= 6'd0; m_qcnt <= 7'd0; m_qovf <= 1'b0;
-            for (qi = 0; qi < 64; qi = qi + 1) begin
+            for (qi = 0; qi < 16; qi = qi + 1) begin
                 m_qcyc[qi] <= 16'd0;
                 m_qwords[qi] <= 6'd0;
             end
@@ -390,7 +390,7 @@ module ph_wrapper (
                         m_ml_e <= !((m_ml >= 16'd9) && (m_ml <= 16'd45)
                                      && ((m_n + 4'd1) == w_nexp));
                         // SPEC-6.2 latency queue push
-                        if (qc_nx < 7'd64) begin
+                        if (qc_nx < 7'd16) begin
                             m_qcyc[qt_nx]   <= m_cyc;
                             m_qwords[qt_nx] <= {2'b00, m_n} + 6'd3;
                             qt_nx = qt_nx + 6'd1;
