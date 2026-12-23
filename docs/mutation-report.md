@@ -8,8 +8,8 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 
 ## Summary
 
-- Completed: **7/10**
-- Caught: **7**
+- Completed: **8/10**
+- Caught: **8**
 - Missed: **0**
 
 | Mutant | Feature | Spec section(s) | Result |
@@ -21,6 +21,7 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 | M05 | Reset | SPEC-1.2, SPEC-7.5 | Caught |
 | M06 | Length check | SPEC-3.3, SPEC-7.1 | Caught |
 | M07 | Byte placement | SPEC-4.2, SPEC-4.3 | Caught |
+| M08 | Latency and throughput | SPEC-6.1, SPEC-6.2 | Caught |
 
 ## Detailed results
 
@@ -86,3 +87,12 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 - **Result:** **Caught**.
 - **Catching test(s):** `smoke_test`, `random_test`, `test_reset_async_deassert`, `test_msglength_valid`, `fmt_lengths_test`, `fmt_random_test`, `test_payload_len_37`, `test_accept_rule`, `test_ready_independence`, `test_buffer_fill_255`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_backpressure_random`, `test_throughput_input`, `test_throughput_output_backtoback`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_backtoback_packets`, `test_ordering_random`, `test_random_stress`.
 - **Regression note:** 21 failed and 30 passed out of 51 registered runs; regression exit code 2.
+
+### M08 — Latency and throughput
+
+- **Spec broken:** SPEC-6.1, SPEC-6.2.
+- **Port-level effect:** Payload words reach the output more slowly, so o_valid can appear later than final-word acceptance plus four cycles and back-to-back packets can exceed the specified 2+n output interval.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `random_test`, `test_valid_while_not_ready`, `fmt_random_test`, `test_accept_rule`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_throughput_output_backtoback`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_ordering_random`, `test_latency_min_n4`, `test_latency_full_rate`, `test_no_timeout_input`, `test_random_stress`.
+- **Regression note:** 15 failed and 36 passed out of 51 registered runs; regression exit code 2.
