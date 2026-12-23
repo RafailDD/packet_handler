@@ -8,8 +8,8 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 
 ## Summary
 
-- Completed: **5/10**
-- Caught: **5**
+- Completed: **6/10**
+- Caught: **6**
 - Missed: **0**
 
 | Mutant | Feature | Spec section(s) | Result |
@@ -19,6 +19,7 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 | M03 | Buffer full | SPEC-2.1, SPEC-2.2 | Caught |
 | M04 | Output stall | SPEC-4.4 | Caught |
 | M05 | Reset | SPEC-1.2, SPEC-7.5 | Caught |
+| M06 | Length check | SPEC-3.3, SPEC-7.1 | Caught |
 
 ## Detailed results
 
@@ -66,3 +67,12 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 - **Result:** **Caught**.
 - **Catching test(s):** `test_reset_outputs`, `test_reset_async_deassert`, `test_reset_mid_header_w0`, `test_reset_mid_seq`, `test_reset_mid_payload`, `test_reset_after_last`, `test_reset_right_after_release`, `fmt_streams_test`.
 - **Regression note:** 8 failed and 43 passed out of 51 registered runs; regression exit code 2.
+
+### M06 — Length check
+
+- **Spec broken:** SPEC-3.3, SPEC-7.1.
+- **Port-level effect:** A completed packet with msgLength 46 and a matching ten-word payload can fail to pulse o_msgLengthError even though 46 is outside the legal 9–45 range.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `test_msglength_range_high`, `test_msglength_error_timing`, `test_msglength_error_packet_still_emitted`.
+- **Regression note:** 3 failed and 48 passed out of 51 registered runs; regression exit code 2.

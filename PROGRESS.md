@@ -2,7 +2,7 @@
 
 ## Mutation testing session
 
-Measured the seed-1 UVM regression with realistic single mutants in fresh temporary copies outside the repository, covering sequence tracking, wrap-around, buffer full, output stall, reset, length checking, byte placement, latency, and throughput. Progress: **5/10** mutants completed; **5 caught**, **0 missed**. Latest result: **M05 caught**. Only port-level effects and catching tests are recorded in `docs/mutation-report.md`; `packet_handler.v` remains unchanged in the repository. (packet_handler M1)
+Measured the seed-1 UVM regression with realistic single mutants in fresh temporary copies outside the repository, covering sequence tracking, wrap-around, buffer full, output stall, reset, length checking, byte placement, latency, and throughput. Progress: **6/10** mutants completed; **6 caught**, **0 missed**. Latest result: **M06 caught**. Only port-level effects and catching tests are recorded in `docs/mutation-report.md`; `packet_handler.v` remains unchanged in the repository. (packet_handler M1)
 
 ## Spec-alignment verification session (packet_handler V7)
 
