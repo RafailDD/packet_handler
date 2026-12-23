@@ -365,3 +365,24 @@ errors per seed), with `eq4=1`, `gt4_other=11`, and `gt4_queued=0`, and are
 listed under BUG-200 in `known_failures.txt`. No check was weakened. Only the
 VP-16 latency tests were run locally; the full regression remains for CI job
 `verif-uvm`. (packet_handler V7b)
+
+## Verification confirmation and coverage sign-off session
+
+Confirmed PR #41 was merged before starting. BUG-200, BUG-400 and BUG-401
+passed their directed reproductions and are `verified fixed`; issues #35, #39
+and #40 are closed. `known_failures.txt` is empty, and XPASS now fails the
+regression so stale entries cannot be ignored.
+
+Closed the remaining functional-coverage gaps with directed gap/full stimulus,
+an exhaustive stress-cross test, corrected reset selectors, and port-derived
+partial-packet latency accounting. The ordering sequence now guarantees an
+output-stall case. Final result: 51 tests × seeds 1–20 = 1,020/1,020 PASS;
+the separate exhaustive run hit 18,944/18,944 stress-cross bins; required
+functional coverage is 19,603/19,603 bins. Consolidated `docs/vplan.md` to one
+current status table and wrote `verif/uvm/SIGNOFF.md`.
+
+Local code coverage is **not verified**: the required `-j 2` coverage build
+was OOM-killed by the 4 GiB sandbox, so no percentage is claimed. Missing
+coverage data now fails the regression explicitly. Full sign-off is withheld
+pending CI job `verif-uvm`. No RTL, design files, legacy tests, or spec files
+were changed. (packet_handler V8)

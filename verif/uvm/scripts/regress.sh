@@ -119,15 +119,17 @@ done
 # ---- merge functional coverage across seeds ----
 echo "== merging functional coverage =="
 python3 scripts/merge_cov.py "$COV_DIR" "$REPORTS/cov/coverage_merged.json" >> "$SUMMARY" 2>&1 \
-  || echo "coverage merge failed" >> "$SUMMARY"
+  || { echo "coverage merge failed" >> "$SUMMARY"; overall=1; }
 
 # ---- code coverage: rebuild with --coverage, rerun all seeds, merge, HTML ----
 # SKIP_COV_BUILD=1 skips the (heavy) coverage build (development only).
+cov_data_ok=0
 if [ "${SKIP_COV_BUILD:-0}" != "1" ]; then
 echo "== collecting code coverage (Verilator --coverage) =="
+rm -f obj_dir/Vtb_top_cov
 verilator --binary -j 2 --timing -Wall -Wno-fatal -CFLAGS -O0 --coverage --top-module tb_top \
   +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
-  > "$RUN_DIR/build_cov.log" 2>&1 || echo "code-coverage build failed"
+  > "$RUN_DIR/build_cov.log" 2>&1 || { echo "code-coverage build failed"; overall=1; }
 fi
 if [ -x obj_dir/Vtb_top_cov ]; then
   rm -f "$COV_DIR"/code_*.dat
@@ -139,6 +141,7 @@ if [ -x obj_dir/Vtb_top_cov ]; then
     done
   done
   if ls "$COV_DIR"/code_*.dat >/dev/null 2>&1; then
+    cov_data_ok=1
     mkdir -p "$REPORTS/cov_html"
     # annotated per-file sources (best effort)
     verilator_coverage --annotate "$REPORTS/cov_html" --annotate-all \
@@ -147,6 +150,10 @@ if [ -x obj_dir/Vtb_top_cov ]; then
     python3 scripts/cov_html.py $(ls "$COV_DIR"/code_*.dat) "$REPORTS/cov_html" >> "$RUN_DIR/cov_report.log" 2>&1 || true
     echo "- code coverage HTML: reports/cov_html/index.html (annotated sources in the same dir)" >> "$SUMMARY"
   fi
+fi
+if [ "${SKIP_COV_BUILD:-0}" != "1" ] && [ "$cov_data_ok" -eq 0 ]; then
+  echo "code-coverage data missing" | tee -a "$SUMMARY"
+  overall=1
 fi
 
 echo >> "$SUMMARY"
