@@ -29,6 +29,7 @@ package ph_system_mon_pkg;
     int unsigned accept_cycle_q[$];
     int unsigned first_valid_cycle_q[$];
     bit queued_q[$];
+    bit backlog_q[$];
     bit input_stall_q[$];
     bit output_stall_q[$];
     int unsigned output_stall_total_q[$];
@@ -44,6 +45,7 @@ package ph_system_mon_pkg;
     int unsigned consume_latency_log[$];
     int unsigned output_stall_log[$];
     bit queued_log[$];
+    bit backlog_log[$];
     bit input_stall_log[$];
     bit output_stall_flag_log[$];
     bit [295:0] consume_data_log[$];
@@ -53,6 +55,7 @@ package ph_system_mon_pkg;
 
     int unsigned current_output_stall_cycles;
     bit prev_output_stalling;
+    bit stall_backlog;
     bit prev_ovalid;
     bit [295:0] prev_output_data;
 
@@ -84,6 +87,7 @@ package ph_system_mon_pkg;
       consume_count = 0;
       current_output_stall_cycles = 0;
       prev_output_stalling = 1'b0;
+      stall_backlog = 1'b0;
       prev_ovalid = 1'b0;
       prev_output_data = '0;
       stress_cross_hits = 0;
@@ -148,10 +152,12 @@ package ph_system_mon_pkg;
       prev_input_stalling = 1'b0;
       current_output_stall_cycles = 0;
       prev_output_stalling = 1'b0;
+      stall_backlog = 1'b0;
       prev_ovalid = 1'b0;
       accept_cycle_q.delete();
       first_valid_cycle_q.delete();
       queued_q.delete();
+      backlog_q.delete();
       input_stall_q.delete();
       output_stall_q.delete();
       output_stall_total_q.delete();
@@ -197,12 +203,16 @@ package ph_system_mon_pkg;
       int signed signed_delta;
       int unsigned latency;
       int unsigned cross_idx;
+      int unsigned pending_after_consume;
       iv = (vif.i_valid === 1'b1);
       or_ = (vif.o_ready === 1'b1);
       ov = (vif.o_valid === 1'b1);
       ir = (vif.i_ready === 1'b1);
       accepts = iv && or_;
       consumes = ov && ir;
+      pending_after_consume = accept_cycle_q.size();
+      if (consumes && pending_after_consume != 0)
+        pending_after_consume--;
 
       if (vif.i_rst_n !== 1'b1) begin
         clear_model();
@@ -241,9 +251,12 @@ package ph_system_mon_pkg;
         end
         if (out_stall_now) begin
           current_output_stall_cycles++;
+          stall_backlog = 1'b1;
           if (accept_cycle_q.size() != 0) begin
             output_stall_q[0] = 1'b1;
             output_stall_total_q[0]++;
+            for (int unsigned i = 1; i < accept_cycle_q.size(); i++)
+              backlog_q[i] = 1'b1;
           end
         end
         prev_output_stalling = out_stall_now;
@@ -291,6 +304,7 @@ package ph_system_mon_pkg;
               if (current_legal)
                 bin_length[current_L]++;
               queued_q.push_back(accept_cycle_q.size() != 0);
+              backlog_q.push_back(stall_backlog && pending_after_consume != 0);
               accept_cycle_q.push_back(cycle);
               first_valid_cycle_q.push_back(0);
               input_stall_q.push_back(current_input_stall);
@@ -322,6 +336,9 @@ package ph_system_mon_pkg;
             if (latency < 4) begin
               errors++;
               `uvm_error("SYSMON", $sformatf("cycle %0d: first-valid latency %0d is shorter than 4", cycle, latency))
+            end else if (latency > 4 && !output_stall_q[0] && !backlog_q[0]) begin
+              errors++;
+              `uvm_error("SYSMON", $sformatf("cycle %0d: first-valid latency %0d exceeds 4 without an output stall or earlier-stall backlog; expected exactly 4", cycle, latency))
             end
           end
         end
@@ -342,10 +359,12 @@ package ph_system_mon_pkg;
               bin_latency[0]++;
             end else if (output_stall_q[0]) begin
               bin_latency[2]++;
-            end else if (queued_q[0]) begin
+            end else if (backlog_q[0]) begin
               bin_latency[1]++;
             end else begin
               bin_latency[3]++;
+              errors++;
+              `uvm_error("SYSMON", $sformatf("cycle %0d: consume latency %0d exceeds 4 without an output stall or earlier-stall backlog; expected exactly 4", cycle, latency))
             end
             cross_idx = (input_stall_q[0] ? 1 : 0) + (output_stall_q[0] ? 2 : 0);
             bin_ordering_cross[cross_idx]++;
@@ -362,6 +381,7 @@ package ph_system_mon_pkg;
             consume_latency_log.push_back(latency);
             output_stall_log.push_back(output_stall_total_q[0]);
             queued_log.push_back(queued_q[0]);
+            backlog_log.push_back(backlog_q[0]);
             input_stall_log.push_back(input_stall_q[0]);
             output_stall_flag_log.push_back(output_stall_q[0]);
             consume_data_log.push_back(vif.o_data);
@@ -370,6 +390,7 @@ package ph_system_mon_pkg;
             accept_cycle_q.delete(0);
             first_valid_cycle_q.delete(0);
             queued_q.delete(0);
+            backlog_q.delete(0);
             input_stall_q.delete(0);
             output_stall_q.delete(0);
             output_stall_total_q.delete(0);
@@ -377,6 +398,8 @@ package ph_system_mon_pkg;
             cov_stream_q.delete(0);
             cov_delta_q.delete(0);
             cov_legal_q.delete(0);
+            if (pending_after_consume == 0)
+              stall_backlog = 1'b0;
           end
         end
         prev_ovalid = ov;

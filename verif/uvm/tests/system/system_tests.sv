@@ -127,12 +127,53 @@ package ph_system_tests_pkg;
     endtask
   endclass
 
+  class test_latency_full_rate extends system_base_test;
+    `uvm_component_utils(test_latency_full_rate)
+
+    function new(string name = "test_latency_full_rate", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD1;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      fc_script_seq seq;
+      int unsigned pending_seen;
+      phase.raise_objection(this);
+      new_seq(seq);
+      for (int unsigned i = 0; i < 12; i++)
+        seq.add_packet_n(1, 1, 0, 0);
+      seq.start(m_seqr);
+      system_drain();
+      if (sys_mon.consume_latency_log.size() != 12 ||
+          sys_mon.first_valid_latency_log.size() != 12) begin
+        `uvm_error("LATENCY", $sformatf("observed %0d consume and %0d first-valid latencies, expected twelve each",
+                   sys_mon.consume_latency_log.size(), sys_mon.first_valid_latency_log.size()))
+      end else begin
+        pending_seen = 0;
+        for (int unsigned i = 0; i < 12; i++) begin
+          if (sys_mon.queued_log[i])
+            pending_seen++;
+          if (sys_mon.first_valid_latency_log[i] != 4)
+            `uvm_error("LATENCY", $sformatf("full-rate packet %0d first-valid latency=%0d, expected exactly 4",
+                       i, sys_mon.first_valid_latency_log[i]))
+          if (sys_mon.consume_latency_log[i] != 4)
+            `uvm_error("LATENCY", $sformatf("full-rate packet %0d consume latency=%0d, expected exactly 4",
+                       i, sys_mon.consume_latency_log[i]))
+        end
+        if (pending_seen != 11)
+          `uvm_error("LATENCY", $sformatf("only %0d full-rate packets were accepted while an earlier packet was pending, expected 11",
+                     pending_seen))
+      end
+      phase.drop_objection(this);
+    endtask
+  endclass
+
   class test_latency_queued extends system_base_test;
     `uvm_component_utils(test_latency_queued)
 
     function new(string name = "test_latency_queued", uvm_component parent);
       super.new(name, parent);
-      ready_pattern_sel = READY_HOLD1;
+      ready_pattern_sel = READY_HOLD0;
     endfunction
 
     task run_phase(uvm_phase phase);
@@ -140,20 +181,28 @@ package ph_system_tests_pkg;
       int unsigned queued_seen;
       phase.raise_objection(this);
       new_seq(seq);
-      for (int unsigned i = 0; i < 6; i++)
+      seq.add_ready(FC_RT_NOW, 0, READY_HOLD0);
+      for (int unsigned i = 0; i < 7; i++)
         seq.add_packet_n(1, 1, 0, 0);
+      seq.add_ready(FC_RT_ACCEPTS, 21, READY_HOLD0);
+      seq.add_ready(FC_RT_WAIT, 20, 0);
+      seq.add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       seq.start(m_seqr);
       system_drain();
-      if (sys_mon.consume_latency_log.size() != 6)
-        `uvm_error("LATENCY", $sformatf("observed %0d queued-test outputs, expected six",
-                   sys_mon.consume_latency_log.size()))
-      else begin
+      if (sys_mon.consume_latency_log.size() != 7 ||
+          sys_mon.first_valid_latency_log.size() != 7) begin
+        `uvm_error("LATENCY", $sformatf("observed %0d consume and %0d first-valid queued-test latencies, expected seven each",
+                   sys_mon.consume_latency_log.size(), sys_mon.first_valid_latency_log.size()))
+      end else begin
         queued_seen = 0;
-        for (int unsigned i = 0; i < 6; i++) begin
-          if (sys_mon.queued_log[i]) begin
+        for (int unsigned i = 0; i < 7; i++) begin
+          if (sys_mon.backlog_log[i]) begin
             queued_seen++;
+            if (sys_mon.first_valid_latency_log[i] <= 4)
+              `uvm_error("LATENCY", $sformatf("backlogged packet %0d first-valid latency=%0d, expected >4",
+                         i, sys_mon.first_valid_latency_log[i]))
             if (sys_mon.consume_latency_log[i] <= 4)
-              `uvm_error("LATENCY", $sformatf("queued packet %0d latency=%0d, expected >4",
+              `uvm_error("LATENCY", $sformatf("backlogged packet %0d consume latency=%0d, expected >4",
                          i, sys_mon.consume_latency_log[i]))
           end else if (!sys_mon.output_stall_flag_log[i] &&
                        sys_mon.consume_latency_log[i] != 4) begin
@@ -161,11 +210,13 @@ package ph_system_tests_pkg;
                        i, sys_mon.consume_latency_log[i]))
           end
         end
-        if (queued_seen == 0)
-          `uvm_error("LATENCY", "the directed burst never queued a packet behind an earlier output")
+        if (queued_seen < 6)
+          `uvm_error("LATENCY", $sformatf("only %0d packets queued behind the earlier-stall backlog, expected at least 6",
+                     queued_seen))
       end
-      if (sys_mon.bin_latency[1] == 0)
-        `uvm_error("LATENCY", "the >4 queued latency coverage bin was not hit")
+      if (sys_mon.bin_latency[1] < 6)
+        `uvm_error("LATENCY", $sformatf("the >4 queued latency coverage bin was hit %0d times, expected at least 6",
+                   sys_mon.bin_latency[1]))
       phase.drop_objection(this);
     endtask
   endclass
