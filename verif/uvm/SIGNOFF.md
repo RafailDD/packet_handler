@@ -2,8 +2,8 @@
 
 Date: 2026-12-23
 
-Status: **functional verification complete; full sign-off is blocked pending
-code-coverage collection in CI `verif-uvm`.**
+Status: **functional verification signed off; CI code coverage collected and
+reviewed. This is not a claim of complete code coverage.**
 
 ## Specification baseline
 
@@ -39,6 +39,9 @@ Docker. Long builds and regressions ran in the background.
   output-stall stimulus was made deterministic.
 - A final clean rebuild followed by `SKIP_COV_BUILD=1 make -C verif/uvm regress
   SEEDS=1` passed 51/51 runs, confirming the final scripts and binary.
+- Merged PR #44 CI `verif-uvm` run `51322685033`, job `158549606558`, passed
+  51 tests × seeds 1–5 = **255/255 PASS** with Verilator 5.052 and uploaded
+  artifact `verif-uvm-reports` (ID `17658952897`).
 - `make -C verif/uvm coverage-closure` passed `test_stress_cross_exhaustive`
   with seed 1: 18,976 legal packets, including 32 first-packet initializers,
   and all 18,944 L × streamId × seq-delta × ready-pattern combinations.
@@ -53,27 +56,35 @@ Docker. Long builds and regressions ran in the background.
   flow-control limit/release cases, gap crosses, latency classes, and ordering
   crosses are covered.
 - `sys_stress_cross` is **18,944/18,944**.
+- This total is from the final local merge, which includes the separate
+  exhaustive closure run. The CI regression-only artifact does not include
+  that test and consequently reports 658/659 required bins, with
+  `sys_stress_ready.toggle` unhit; it is not the final closure report.
 - The legal 256-cycle `i_valid` gap is included in the `16–256` bin.
 - Violation-only and optional bins are explicitly dispositioned in
   `docs/vplan.md`; they are not silently omitted and their checks remain active.
 
 ## Code coverage
 
-**NOT VERIFIED locally; no code-coverage percentage is claimed.**
+CI `verif-uvm` run `51322685033`, job `158549606558`, produced valid merged
+coverage data for the 51 tests × seeds 1–5 regression. Artifact
+`verif-uvm-reports` (ID `17658952897`) contains the per-run `code_*.dat` files
+and, at its root, `runs/cov_report.log` and `cov_html/index.html`. The aggregate
+Verilator summary in `cov_report.log` is:
 
-The functional portion of `make -C verif/uvm regress SEEDS=5` passed 255/255
-runs, but the Verilator code-coverage build was killed by the sandbox's 4 GiB
-cgroup limit with the required `-j 2` build rule. The concrete compiler error
-was `g++: fatal error: Killed signal terminated program cc1plus`. Reduced
-line/branch and generated-output splitting experiments also exceeded the
-limit; Verilator `-O0` additionally produced invalid generated C++ and was
-reverted. No `code_*.dat` files or valid code-coverage HTML report were
-produced.
+- **Line: 32.2% (5,089/15,804)**.
+- **Toggle: 91.4% (1,208/1,322)**.
+- **Branch: 16.0% (3,238/20,201)**.
+- **Expression: 29.2% (841/2,882)**.
+- FSM state and arc: no points (0/0).
+- Raw covergroup bins: 94.5% (103/109); this raw total includes optional bins
+  and is distinct from the required-bin functional result above.
 
-CI job `verif-uvm` must collect and upload the code-coverage result on a fresh
-GitHub runner. The regression script now fails explicitly on a coverage-build
-failure or missing coverage data instead of silently reporting PASS. Full
-sign-off remains conditional on reviewing that CI result.
+These are aggregate totals across all annotated simulation sources, **not
+DUT-only percentages**. The separate exhaustive closure test was not part of
+the CI code-coverage merge. Local code-coverage builds were OOM-killed by the
+4 GiB sandbox, so the CI artifact is the code-coverage evidence of record. No
+code-coverage threshold was specified; uncovered points remain unverified.
 
 ## Bugs found and fixed
 
@@ -89,7 +100,9 @@ sign-off remains conditional on reviewing that CI result.
 
 ## What was NOT verified
 
-- Code coverage, as detailed above; CI evidence is still required.
+- Unexercised code-coverage points: the aggregate line, branch, expression,
+  and toggle totals above show substantial uncovered logic. No DUT-only
+  breakdown or code-coverage closure is claimed.
 - The best-effort xezim flow was not run. Legacy `tests/`, cocotb, and Icarus
   flows were not part of this UVM sign-off and were not inspected.
 - SPEC-7.2, SPEC-7.3, and SPEC-7.4 inputs are illegal and explicitly out of
@@ -105,6 +118,8 @@ sign-off remains conditional on reviewing that CI result.
 ## Sign-off decision
 
 Functional sign-off is supported for the specification baseline above:
-1,020/1,020 final regression runs passed, the exhaustive cross passed, required
-functional coverage is 100%, and no known failures remain. **Overall sign-off
-is withheld until CI `verif-uvm` supplies a valid code-coverage report.**
+1,020/1,020 final local regression runs passed, the exhaustive cross passed,
+required functional coverage is 100%, no known failures remain, and merged
+PR #44 CI passed 255/255 runs with valid code-coverage data. **Sign-off is
+limited to the exercised functional behavior and the exclusions above; it is
+not a claim of complete code coverage or formal correctness.**
