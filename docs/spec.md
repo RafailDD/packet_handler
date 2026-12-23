@@ -315,10 +315,14 @@ pre-reset stream). `o_packetLost` = 0 while reset is asserted.
 ### SPEC-6.2 Minimum latency [CONFIRMED]
 
 If the final word of a packet is accepted in cycle N, and the output side is
-not stalled (`i_ready` = 1) and has no earlier packet pending, then `o_valid`
-is 1 in cycle **N + 4** (with `o_data` valid in that same cycle). The latency
-is never shorter than 4 cycles; it is longer whenever words are already
-buffered ahead of the packet or the output side is stalled.
+not stalled (`i_ready` = 1) and no backlog from an earlier stall remains, then
+`o_valid` is 1 in cycle **N + 4** (with `o_data` valid in that same cycle).
+
+The latency is never shorter than 4 cycles. As long as the output side has not
+been stalled since the design was last empty, every packet has a latency of
+exactly 4, including back-to-back packets at full input rate. The latency is
+longer only while the output is stalled, or for packets that are still waiting
+behind a backlog caused by an earlier stall.
 
 ### SPEC-6.3 Stability under stall [CONFIRMED]
 
@@ -398,6 +402,7 @@ this spec.
 | A | Input buffer capacity and back-pressure | `o_ready` = 1 whenever fewer than 256 accepted words are unconsumed; while a packet is presented (`o_valid` = 1) its own words do not count and `o_ready` = 0 exactly when 256 further accepted words wait behind it; while `o_valid` = 0 with 256 or more unconsumed words `o_ready` may be 0 or 1; never more than 268 unconsumed words for legal packets; a full buffer returns `o_ready` to 1 in the cycle after a packet is consumed | SPEC-2.2; agreeing cross-references in SPEC-2.1, SPEC-6.1 and SPEC-7.6 |
 | B | Output throughput | Unchanged: one packet per `2 + n` clocks on the output side for back-to-back packets with `i_ready` = 1 | SPEC-6.1 |
 | C | Payload placement for L = 37; padding bit positions | For L = 37 all 37 payload bytes appear on `o_data[295:0]` (first byte at [295:288], last at [7:0]) and the final word's 3 padding bytes do not appear; lengths 1–36 are unchanged. Padding lies in the **low** bits of the final word (MSB-first byte order), not the high bytes | SPEC-3.4, SPEC-4.2 (formula, word-level rule, L = 37 table row, all padding positions), SPEC-4.3 |
+| D | Latency of queued packets | A packet is not delayed merely because an earlier packet is pending; this follows from the `2 + n` throughput (decision B). Latency exceeds 4 only during an output stall or behind the backlog it leaves | SPEC-6.2 |
 
 Note: only OQ-1 requires a DUT interface/logic change (the
 `o_msgLengthError` port and check); it is to be implemented by a design agent
@@ -406,4 +411,5 @@ declare inputs illegal.
 
 Decisions A and C change normative behaviour and may require DUT changes; any
 such work belongs to design agents in separate `[design]` changes. Decision B
-records that the throughput number is unchanged.
+records that the throughput number is unchanged. Decision D clarifies
+SPEC-6.2 so that it agrees with SPEC-6.1; it adds no new DUT requirement.
