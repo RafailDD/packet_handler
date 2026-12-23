@@ -12,7 +12,7 @@ references anywhere under `verif/` (enforced by the CI `spec-guards` job).
 |---|---|
 | UVM library | Accellera **UVM 1800.2-2020** (`uvm-core` tag `2020.3.1`, commit pinned in the Makefile) |
 | Simulator | **Verilator v5.052+** (`--binary --timing --coverage`) and **xezim 0.11.6** (`make xezim`, best-effort) |
-| Code coverage report | `verilator_coverage --annotate` → `reports/cov_html/index.html` |
+| Code coverage report | `verilator_coverage --annotate` → `reports/cov_html/index.html`; numeric DUT-only totals → `reports/design_coverage.json` and `COVERAGE_HOLES.md` |
 | Functional coverage | explicit-bin coverage subscriber → `coverage.json` per run, merged by `scripts/merge_cov.py` |
 
 `make cov-probe` probes whether the pinned simulator supports SystemVerilog
@@ -48,6 +48,7 @@ tests/ph_tests.sv    base_test, smoke_test, random_test
 scripts/regress.sh   regression driver (make regress SEEDS=N)
 scripts/merge_cov.py merge coverage.json across seeds
 scripts/cov_html.py  fallback HTML report from Verilator coverage .dat
+scripts/design_cov.py numeric packet_handler.v-only coverage and uncovered line numbers
 scripts/cov_probe.sv covergroup support probe
 known_failures.txt   tests failing due to known open bugs (BUG-NNN); reported
                      as "known-fail" and do not block CI
@@ -59,8 +60,10 @@ known_failures.txt   tests failing due to known open bugs (BUG-NNN); reported
 make -C verif/uvm deps                          # fetch pinned UVM 1800.2
 make -C verif/uvm verilator TEST=smoke_test SEED=1
 make -C verif/uvm regress SEEDS=5               # full regression + reports
-make -C verif/uvm coverage-closure              # exhaustive stress cross, seed 1
+make -C verif/uvm regress SEEDS=5 SRAM=1         # full regression with the SRAM model
+make -C verif/uvm coverage-closure              # exhaustive stress cross, seed 1 + merge
 make -C verif/uvm check-cov                     # check the merged coverage goal
+make -C verif/uvm coverage-closure check-cov SRAM=1  # close and enforce all required bins
 make -C verif/uvm cov-probe                     # covergroup support probe
 make -C verif/uvm xezim XEZIM=/path/to/xezim TEST=base_test   # xezim, if supported
 ```
@@ -83,8 +86,16 @@ python3 scripts/check_cov.py reports/cov/coverage_merged.json
   coverage summary, code-coverage pointer;
 - `reports/cov/coverage_merged.json` — functional coverage merged across seeds;
 - `reports/cov_html/index.html` — code coverage (Verilator `--coverage`)
-  merged across seeds;
+  merged across seeds, with annotated sources retained as CI artifacts;
+- `reports/design_coverage.json` — merged line, branch, toggle, and expression
+  counts for `packet_handler.v` only, plus `macros/` when `SRAM=1`;
+- `COVERAGE_HOLES.md` — uncovered point counts and unique line numbers, without
+  annotated source or hierarchical point names;
 - `reports/runs/*.log` — per-run simulation logs.
+
+`SRAM=1` defines `PH_SKY130_SRAM`, compiles the model under `macros/`, and uses
+`obj_dir_sram`; the flop build uses `obj_dir`. The specification, tests,
+and expected port behavior are unchanged between the two builds.
 
 A run that fails because of a known open DUT bug must be listed in
 `known_failures.txt` as `<test> <seed> <BUG-NNN>` (bug report in

@@ -1,5 +1,37 @@
 # PROGRESS.md — spec-writer log
 
+## Design-only coverage and SRAM build
+
+- Added numeric merged Verilator reporting for `packet_handler.v` only, plus
+  `macros/` in the SRAM build. Line, branch, toggle, and expression totals are
+  emitted without source text or hierarchical point names. Uncovered point
+  counts and unique line numbers are recorded in `verif/uvm/COVERAGE_HOLES.md`;
+  annotated HTML remains a CI artifact and was not opened.
+- Current PR run 51363882263 merged 255 numeric coverage files per build.
+  Flop DUT-only results: line 28/30 (93.3%), branch 57/60 (95.0%), toggle
+  1042/1154 (90.3%), expression 53/53 (100%). SRAM DUT results: line 28/30,
+  branch 57/60, toggle 1490/1666 (89.4%), expression 53/53. SRAM `macros/`
+  results: line 6/6, branch 8/10 (80.0%), toggle 276/360 (76.7%), expression
+  6/8 (75.0%). Uncovered counts and line numbers are in the holes file and
+  `SIGNOFF.md`, not inferred from the RTL.
+- Added `SRAM=1` to `verif/uvm`, defining `PH_SKY130_SRAM` and compiling the
+  macro model without reading it. Separate object directories prevent flop and
+  SRAM builds from reusing each other's binaries. Single-test pipelines now
+  propagate simulator failures through `tee`.
+- Local OSS CAD Suite 2026-12-22 / Verilator 5.055 run with `-j 2`, `-O0`, no
+  Docker, and the coverage build left to CI: 51 tests × seeds 1–5 passed
+  255/255 with no known-fail or XPASS rows. The exhaustive SRAM closure passed
+  18,976 packets, 18,944/18,944 stress-cross bins, and 19,603/19,603 required
+  functional bins. No SRAM-only mismatch or BUG-500–BUG-599 report resulted.
+- CI job `verif-uvm` is now a flops/SRAM matrix with a 15-minute PR timeout.
+  Pushes to `claude-main` run `make coverage-closure check-cov` in both builds
+  and fail below 100% required functional coverage. PR #47 run 51363882263
+  passed job 158690939757 (flops, 255/255, 8m14s) and job 158690939501 (SRAM,
+  255/255, 9m29s). Artifacts 17674629786 and 17675752613 contain the numeric
+  reports and annotated coverage; the checked-in holes file matches the SRAM
+  artifact. All other required PR jobs passed; `asic` was skipped on the PR.
+  The push-only `claude-main` gate has not yet executed. (packet_handler V9)
+
 ## Mutation testing session
 
 Measured the seed-1 UVM regression with realistic single mutants in fresh temporary copies outside the repository, covering sequence tracking, wrap-around, buffer full, output stall, reset, length checking, byte placement, latency, and throughput. Progress: **10/10** mutants completed; **10 caught**, **0 missed**. Latest result: **M10 caught**. Only port-level effects and catching tests are recorded in `docs/mutation-report.md`; `packet_handler.v` remains unchanged in the repository. (packet_handler M1)

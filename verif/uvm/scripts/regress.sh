@@ -17,6 +17,7 @@ NUM_PACKETS=${2:-300}
 SEED_START=${SEED_START:-1}
 STRESS_PACKETS=${STRESS_PACKETS:-80}
 REPORTS=${REPORTS:-reports}
+SRAM=${SRAM:-0}
 RUN_DIR=$REPORTS/runs
 COV_DIR=$REPORTS/cov
 mkdir -p "$RUN_DIR" "$COV_DIR"
@@ -57,17 +58,29 @@ TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.s
   tb_top.sv"
 UVM_INC="-Ibuild/uvm-core/src -Ibuild/uvm-core/src/macros"
 UVM_SRC="build/uvm-core/src/uvm_pkg.sv"
-DUT_SRC="../../packet_handler.v"
+if [ "$SRAM" = "1" ]; then
+  SRAM_FLAG="+define+PH_SKY130_SRAM"
+  DUT_SRC="../../packet_handler.v ../../macros/*_sram_model.v"
+  OBJ_DIR=${OBJ_DIR:-obj_dir_sram}
+  DESIGN_COV_FLAG="--sram"
+else
+  SRAM_FLAG=""
+  DUT_SRC="../../packet_handler.v"
+  OBJ_DIR=${OBJ_DIR:-obj_dir}
+  DESIGN_COV_FLAG=""
+fi
 
 make deps >/dev/null
 
 # ---- build once without code coverage for the functional regression ----
 # SKIP_BUILD=1 reuses an existing obj_dir/Vtb_top (development only).
 if [ "${SKIP_BUILD:-0}" != "1" ]; then
-  echo "== building Verilator simulation =="
+  rm -f "$COV_DIR"/*_seed*.json "$COV_DIR"/code_*.dat
+  echo "== building Verilator simulation (SRAM=$SRAM) =="
   verilator --binary -j 2 --timing -Wall -Wno-fatal -CFLAGS -O0 --top-module tb_top \
-    +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top \
-    > "$RUN_DIR/build.log" 2>&1 || { echo "BUILD FAILED"; cat "$RUN_DIR/build.log"; exit 1; }
+    --Mdir "$OBJ_DIR" $SRAM_FLAG +define+UVM_NO_DPI +define+PH_COVERGROUPS \
+    $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top \
+    > "$RUN_DIR/build.log" 2>&1 || { echo "BUILD FAILED; see $RUN_DIR/build.log"; exit 1; }
 fi
 
 is_known_fail() {
@@ -82,6 +95,7 @@ SUMMARY=$REPORTS/summary.md
   echo "# UVM regression summary (packet_handler)"
   echo
   echo "- seeds: $SEED_START..$SEEDS, num_packets(random)=$NUM_PACKETS, stress_packets=$STRESS_PACKETS"
+  echo "- SRAM: $SRAM"
   echo "- simulator: $(verilator --version)"
   echo
   echo "| test | seed | result |"
@@ -94,8 +108,9 @@ for t in $TESTS; do
     log="$RUN_DIR/${t}_seed${s}.log"
     covf="$COV_DIR/${t}_seed${s}.json"
     echo "== running $t seed=$s =="
-    ./obj_dir/Vtb_top +UVM_TESTNAME=$t +SEED=$s +NUM_PACKETS=$NUM_PACKETS \
-      +COV_FILE=$covf +FMT_COV_FILE=$COV_DIR/fmt_${t}_seed${s}.json \
+    ./$OBJ_DIR/Vtb_top +UVM_TESTNAME=$t +SEED=$s +NUM_PACKETS=$NUM_PACKETS \
+      +COV_FILE=$covf +RI_COV_FILE=$COV_DIR/ri_${t}_seed${s}.json \
+      +FMT_COV_FILE=$COV_DIR/fmt_${t}_seed${s}.json \
       +FC_COV_FILE=$COV_DIR/flowctl_${t}_seed${s}.json \
       +SYS_COV_FILE=$COV_DIR/sys_${t}_seed${s}.json \
       +STRESS_PACKETS=$STRESS_PACKETS > "$log" 2>&1
@@ -125,22 +140,30 @@ python3 scripts/merge_cov.py "$COV_DIR" "$REPORTS/cov/coverage_merged.json" >> "
 # SKIP_COV_BUILD=1 skips the (heavy) coverage build (development only).
 cov_data_ok=0
 if [ "${SKIP_COV_BUILD:-0}" != "1" ]; then
-echo "== collecting code coverage (Verilator --coverage) =="
-rm -f obj_dir/Vtb_top_cov
+echo "== collecting code coverage (Verilator --coverage, SRAM=$SRAM) =="
+rm -f "$OBJ_DIR/Vtb_top_cov"
 verilator --binary -j 2 --timing -Wall -Wno-fatal -CFLAGS -O0 --coverage --top-module tb_top \
-  +define+UVM_NO_DPI +define+PH_COVERGROUPS $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
-  > "$RUN_DIR/build_cov.log" 2>&1 || { echo "code-coverage build failed"; overall=1; }
+  --Mdir "$OBJ_DIR" $SRAM_FLAG +define+UVM_NO_DPI +define+PH_COVERGROUPS \
+  $UVM_INC $UVM_SRC $TB_SRC $DUT_SRC -o Vtb_top_cov \
+  > "$RUN_DIR/build_cov.log" 2>&1 || { echo "code-coverage build failed; see $RUN_DIR/build_cov.log"; overall=1; }
 fi
-if [ -x obj_dir/Vtb_top_cov ]; then
+if [ -x "$OBJ_DIR/Vtb_top_cov" ]; then
   rm -f "$COV_DIR"/code_*.dat
+  COV_SIM=$(cd "$OBJ_DIR" && pwd)/Vtb_top_cov
   for t in $TESTS; do
     for s in $(seq "$SEED_START" "$SEEDS"); do
-      (cd "$COV_DIR" && ../../obj_dir/Vtb_top_cov +UVM_TESTNAME=$t +SEED=$s \
+      (cd "$COV_DIR" && "$COV_SIM" +UVM_TESTNAME=$t +SEED=$s \
         +NUM_PACKETS=$NUM_PACKETS +STRESS_PACKETS=$STRESS_PACKETS +COV_FILE=/dev/null +RI_COV_FILE=/dev/null +FMT_COV_FILE=/dev/null +FC_COV_FILE=/dev/null +SYS_COV_FILE=/dev/null > /dev/null 2>&1)
       [ -f "$COV_DIR/coverage.dat" ] && mv "$COV_DIR/coverage.dat" "$COV_DIR/code_${t}_seed${s}.dat"
     done
   done
-  if ls "$COV_DIR"/code_*.dat >/dev/null 2>&1; then
+  code_count=$(find "$COV_DIR" -maxdepth 1 -name 'code_*.dat' | wc -l)
+  expected_code_count=$(($(echo $TESTS | wc -w) * (SEEDS - SEED_START + 1)))
+  if [ "$code_count" -ne "$expected_code_count" ]; then
+    echo "code-coverage data incomplete: $code_count/$expected_code_count runs" | tee -a "$SUMMARY"
+    overall=1
+  fi
+  if [ "$code_count" -eq "$expected_code_count" ]; then
     cov_data_ok=1
     mkdir -p "$REPORTS/cov_html"
     # annotated per-file sources (best effort)
@@ -148,7 +171,14 @@ if [ -x obj_dir/Vtb_top_cov ]; then
       $(ls "$COV_DIR"/code_*.dat) > "$RUN_DIR/cov_report.log" 2>&1 || true
     # HTML index with the merged per-file summary
     python3 scripts/cov_html.py $(ls "$COV_DIR"/code_*.dat) "$REPORTS/cov_html" >> "$RUN_DIR/cov_report.log" 2>&1 || true
+    python3 scripts/design_cov.py $DESIGN_COV_FLAG \
+      --output "$REPORTS/design_coverage.json" --holes COVERAGE_HOLES.md \
+      $(ls "$COV_DIR"/code_*.dat) > "$RUN_DIR/design_cov.log" 2>&1
+    design_cov_rc=$?
+    cat "$RUN_DIR/design_cov.log"
+    if [ $design_cov_rc -ne 0 ]; then overall=1; fi
     echo "- code coverage HTML: reports/cov_html/index.html (annotated sources in the same dir)" >> "$SUMMARY"
+    echo "- design-only coverage: reports/design_coverage.json; holes: COVERAGE_HOLES.md" >> "$SUMMARY"
   fi
 fi
 if [ "${SKIP_COV_BUILD:-0}" != "1" ] && [ "$cov_data_ok" -eq 0 ]; then
