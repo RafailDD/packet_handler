@@ -139,6 +139,31 @@ rebuild exceeded the local command timeout and remains for CI job `verif-uvm`.
 
 SPEC-8 confirms no `[OPEN]` items remain, so nothing else is blocked.
 
+### Implementation status — packet_handler V7b
+
+VP-16 now implements the clarified SPEC-6.2 without changing RTL or the spec.
+`test_latency_full_rate` drives twelve back-to-back one-payload-word packets
+with `i_ready` held at 1 and checks first-valid and consume latency exactly 4
+for every packet, including the eleven accepted while an earlier packet was
+pending. `test_latency_queued` holds the output stalled, queues seven packets,
+releases the output, and checks that all six packets behind the stalled head
+have latency greater than 4. `test_latency_min_n4` and
+`test_latency_stalled` are unchanged.
+
+The system monitor distinguishes ordinary pending packets from a backlog
+caused by an output stall. Consequently, full-rate packets accepted behind an
+earlier pending packet no longer populate `gt4_queued`; that bin is reserved
+for packets behind an earlier-stall backlog. Unexplained latency greater than
+4 populates `gt4_other`, while `lt4` remains a violation diagnostic.
+
+Local verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), `-j 2`,
+`-O0`, and no Docker. For seeds 1–5, all fifteen `test_latency_min_n4`,
+`test_latency_queued`, and `test_latency_stalled` runs passed. Each queued run
+recorded `gt4_queued=6` and `gt4_stalled=1`. The five full-rate runs failed
+only on the expected BUG-200 exact-latency checks (22 errors per seed), with
+`eq4=1`, `gt4_other=11`, and `gt4_queued=0`; all five are listed under BUG-200
+in `known_failures.txt`. The full regression remains for CI job `verif-uvm`.
+
 ### Implementation status — packet_handler V7
 
 Alignment of the test bench with the updated spec (SPEC-2.2 decision A,

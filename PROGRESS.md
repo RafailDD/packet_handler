@@ -306,3 +306,25 @@ bins remain zero as expected. The full stress cross hit 1279/18944 bins; the
 flow-control gaps are itemized in the V6 table in `docs/vplan.md`. The local
 run skipped the code-coverage rebuild; CI job `verif-uvm` remains responsible
 for it. (packet_handler V6)
+
+## Clarified SPEC-6.2 latency verification
+
+Aligned VP-16 with the owner's clarified SPEC-6.2. Added
+`test_latency_full_rate` to check exactly four cycles of first-valid and
+consume latency for twelve back-to-back packets with the output never stalled,
+including eleven packets accepted while an earlier packet was pending.
+Reworked `test_latency_queued` to stall the output, queue seven packets,
+release it, and check the six packets behind the stalled head for latency
+greater than 4. Kept `test_latency_min_n4` and `test_latency_stalled`
+byte-for-byte unchanged. Updated `system_mon.sv` so `gt4_queued` counts only
+an earlier-stall backlog, not ordinary full-rate pending traffic, and updated
+the VP-16 bins and plan. No RTL, spec, bug, or other test files changed.
+
+Local verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), `-j 2`,
+`-O0`, and no Docker. All fifteen minimum/queued/stalled runs passed for seeds
+1–5; every queued run hit `gt4_queued=6` and `gt4_stalled=1`. The five
+full-rate runs produced only the expected BUG-200 exact-latency failures (22
+errors per seed), with `eq4=1`, `gt4_other=11`, and `gt4_queued=0`, and are
+listed under BUG-200 in `known_failures.txt`. No check was weakened. Only the
+VP-16 latency tests were run locally; the full regression remains for CI job
+`verif-uvm`. (packet_handler V7b)
