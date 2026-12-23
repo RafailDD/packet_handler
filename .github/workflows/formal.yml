@@ -23,9 +23,13 @@ jobs:
 
       - name: Install OSS CAD Suite (Yosys + SymbiYosys)
         run: |
-          curl -sL -o /tmp/occs.tgz \
+          set -e
+          curl -sSL --retry 3 -o /tmp/occs.tgz \
             https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-23/oss-cad-suite-linux-x64-20261223.tgz
-          sudo tar xzf /tmp/occs.tgz -C /opt --strip-components=1
+          ls -la /tmp/occs.tgz
+          sudo mkdir -p /opt/oss-cad-suite
+          sudo tar xzf /tmp/occs.tgz -C /opt/oss-cad-suite --strip-components=1
+          /opt/oss-cad-suite/bin/yosys -V
           echo "/opt/oss-cad-suite/bin" >> "$GITHUB_PATH"
 
       - name: Quick formal checks (bounded 40 cycles + covers)
@@ -41,9 +45,13 @@ jobs:
 
       - name: Install OSS CAD Suite (Yosys + SymbiYosys)
         run: |
-          curl -sL -o /tmp/occs.tgz \
+          set -e
+          curl -sSL --retry 3 -o /tmp/occs.tgz \
             https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-23/oss-cad-suite-linux-x64-20261223.tgz
-          sudo tar xzf /tmp/occs.tgz -C /opt --strip-components=1
+          ls -la /tmp/occs.tgz
+          sudo mkdir -p /opt/oss-cad-suite
+          sudo tar xzf /tmp/occs.tgz -C /opt/oss-cad-suite --strip-components=1
+          /opt/oss-cad-suite/bin/yosys -V
           echo "/opt/oss-cad-suite/bin" >> "$GITHUB_PATH"
 
       - name: Deep formal checks (bounded 150 cycles + unbounded PDR attempt)
