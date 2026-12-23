@@ -1,0 +1,7 @@
+*.sby.out
+legal_bmc40/
+any_bmc40/
+small_bmc40/
+legal_bmc150/
+any_bmc150/
+small_pdr/
