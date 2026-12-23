@@ -116,7 +116,10 @@ package ph_system_seqs_pkg;
         // unlike the last word whose padding bytes do not appear for L=37
         words[base+2] = 32'h5A00_0000 ^ (i + 1);
       end
-      add_ready(FC_RT_NOW, 0, READY_HOLD1);
+      add_ready(FC_RT_NOW, 0, READY_HOLD0);
+      add_ready(FC_RT_OVALID, 0, READY_HOLD0);
+      add_ready(FC_RT_WAIT, rng.range(8, 20), 0);
+      add_ready(FC_RT_CYCLES, 0, READY_HOLD1);
       add_ready(FC_RT_ACCEPTS, rng.range(3, words.size()-3), READY_HOLD0);
       add_ready(FC_RT_WAIT, rng.range(8, 20), 0);
       add_ready(FC_RT_CYCLES, 0, READY_RANDOM);
