@@ -386,3 +386,17 @@ was OOM-killed by the 4 GiB sandbox, so no percentage is claimed. Missing
 coverage data now fails the regression explicitly. Full sign-off is withheld
 pending CI job `verif-uvm`. No RTL, design files, legacy tests, or spec files
 were changed. (packet_handler V8)
+
+## CI code-coverage review and sign-off
+
+Reviewed merged PR #44 CI `verif-uvm` run `51322685033`, job `158549606558`,
+and artifact `verif-uvm-reports` (ID `17658952897`). The CI regression passed
+255/255 runs with seeds 1–5 and supplied valid merged code-coverage data.
+Aggregate Verilator totals are 32.2% line (5,089/15,804), 91.4% toggle
+(1,208/1,322), 16.0% branch (3,238/20,201), and 29.2% expression (841/2,882).
+These cover all annotated simulation sources, not the DUT alone; no
+code-coverage threshold was specified. Updated `verif/uvm/SIGNOFF.md` to record
+functional sign-off while leaving uncovered points explicitly unverified. The
+CI regression-only functional merge excludes the separate exhaustive closure
+test; the final local merge including it remains 19,603/19,603 required bins.
+No RTL, design files, legacy tests, or spec files were changed. (packet_handler V8)
