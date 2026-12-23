@@ -307,6 +307,43 @@ flow-control gaps are itemized in the V6 table in `docs/vplan.md`. The local
 run skipped the code-coverage rebuild; CI job `verif-uvm` remains responsible
 for it. (packet_handler V6)
 
+## Design session: fix open bugs BUG-200 / BUG-400 / BUG-401 (packet_handler D1)
+
+Design-agent session on `claude-main` fixing every open bug in `bugs/` so that
+`packet_handler.v` matches `docs/spec.md`:
+
+- **BUG-200 (SPEC-6.1 throughput)**: the output FSM loop was
+  `DONE -> IDLE -> HEADER -> DATA` (n+3 clocks per packet). In `DONE` with
+  `i_ready` = 1 the next packet's word 0 is now popped and captured, and the
+  FSM transitions `DONE -> HEADER` (or `IDLE` when empty), making the loop
+  `HEADER -> DATA -> DONE` = 2+n clocks.
+- **BUG-401 (SPEC-2.2 release rule)**: fixed by the same pop — it frees one
+  FIFO slot at the consume edge, so `fifo_count` drops below 256 and `o_ready`
+  is 1 in the cycle after a consume while full. An explicit release flag
+  without the pop would have admitted a 257th word into the 256-deep memory.
+- **BUG-400 (SPEC-4.2 L=37)**: `o_data` on the last payload word is now
+  `floor(P/2^24)` when the FSM's payload-word counter shows n = 10
+  (`{shiftReg[287:0], fifo_data[31:24]}`), keeping all 37 payload bytes and
+  dropping the 3 padding bytes; lengths 1–36 keep `P` with padding
+  pass-through. The branch requires both `msgLength == 45` and the FSM word
+  counter `data_cnt == 9` (illegal/flagged packets with n = 10 keep the
+  historical `P mod 2^296`), and is written as if/else rather than a ternary so
+  an X header word under the SRAM macro model cannot propagate X into `o_data`
+  (caught by the SRAM=1 cocotb variant in CI).
+
+Verification (throwaway Icarus testbenches outside the repo, not committed):
+back-to-back consume intervals 3/4/5 clocks for n=1/2/3, 4-cycle minimum
+latency, `o_valid` = 0 in the cycle after a consume, `o_ready` = 1 in the cycle
+after a consume-while-full, `o_data` matching the SPEC-4.2 formula for every
+legal L = 1..37, output stability under `i_ready` = 0, reset output values,
+and one `o_packetLost` pulse for a sequence gap.
+`verilator --lint-only -Wall packet_handler.v` is clean.
+
+Synthesis (`make synth`, CLK_PERIOD_NS=10, Sky130 HD + OpenSTA, worst max-path
+slack / top chip area): flops 0.541 ns / 447001.2 um^2 before → 0.541 ns /
+449967.8 um^2 after; SRAM=1 0.368 ns / 377616.5 um^2 before → 0.368 ns /
+380578.1 um^2 after. Timing is unchanged; area grows ~0.7% (o_data mux, DONE
+header capture, shiftReg clear, data_cnt). (packet_handler D1)
 ## Clarified SPEC-6.2 latency verification
 
 Aligned VP-16 with the owner's clarified SPEC-6.2. Added

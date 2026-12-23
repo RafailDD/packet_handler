@@ -284,11 +284,20 @@ module packet_handler (
     /* verilator lint_off UNUSEDSIGNAL */
     reg [295:0] shiftReg;
     /* verilator lint_on  UNUSEDSIGNAL */
+    // Payload word count of the packet being shifted in (0 at its first DATA
+    // word); selects the L = 37 o_data rule (n = 10) without trusting the
+    // header word.
+    reg [3:0]  data_cnt;
 
-    // FIFO is consumed in every state except DONE.
+    // FIFO is consumed in every state except DONE. In DONE the next packet's
+    // first header word is popped together with the output consume, so the
+    // per-packet loop is HEADER -> DATA -> DONE (2+n cycles, SPEC-6.1) and
+    // the freed FIFO slot lets o_ready return to 1 in the cycle after a
+    // consume while full (SPEC-2.2 release rule).
     assign fifo_rd_en = ((state == IDLE)   |
                          (state == HEADER) |
-                         (state == DATA)) & fifo_valid;
+                         (state == DATA)   |
+                         ((state == DONE) & i_ready)) & fifo_valid;
 
     // State register
     always @(posedge i_clk or negedge i_rst_n) begin
@@ -303,7 +312,7 @@ module packet_handler (
             IDLE   : if (fifo_valid)              next_state = HEADER;
             HEADER : if (fifo_valid)              next_state = DATA;
             DATA   : if (fifo_valid && fifo_last) next_state = DONE;
-            DONE   : if (i_ready)                 next_state = IDLE;
+            DONE   : if (i_ready) next_state = fifo_valid ? HEADER : IDLE;
             default:                              next_state = IDLE;
         endcase
     end
@@ -317,11 +326,13 @@ module packet_handler (
             streamId  <= 16'b0;
             seqNumber <= 32'b0;
             shiftReg  <= 296'b0;
+            data_cnt  <= 4'd0;
         end else begin
             case (state)
                 IDLE: begin
                     o_valid  <= 1'b0;
                     shiftReg <= 296'b0;
+                    data_cnt <= 4'd0;
                     if (fifo_valid) begin
                         msgLength <= {fifo_data[23:16], fifo_data[31:24]};
                         streamId  <= {fifo_data[7:0],   fifo_data[15:8]};
@@ -339,12 +350,23 @@ module packet_handler (
                 DATA: begin
                     if (fifo_valid) begin
                         shiftReg <= {shiftReg[263:0], fifo_data};
+                        data_cnt <= data_cnt + 1'b1;
                     end
                     if (fifo_valid && fifo_last) begin
                         // Capture the full payload at completion of the data
                         // phase so o_data is valid in the same cycle that
                         // o_valid rises (AXI-stream compliant handshake).
-                        o_data  <= {shiftReg[263:0], fifo_data};
+                        // L = 37 (msgLength 45 AND n = 10, i.e. this is the
+                        // 10th payload word): o_data = floor(P/2^24), dropping
+                        // the 3 padding bytes of the final word; all other
+                        // lengths (including flagged/illegal ones, which keep
+                        // the historical P): o_data = P (SPEC-4.2).
+                        // if/else (not a ternary) so an X header word under the
+                        // SRAM model cannot propagate X into o_data.
+                        if (data_cnt == 4'd9 && msgLength == 16'd45)
+                            o_data <= {shiftReg[287:0], fifo_data[31:24]};
+                        else
+                            o_data <= {shiftReg[263:0], fifo_data};
                         o_valid <= 1'b1;
                     end else begin
                         o_valid <= 1'b0;
@@ -352,7 +374,18 @@ module packet_handler (
                 end
 
                 DONE: begin
-                    if (i_ready) o_valid <= 1'b0;
+                    if (i_ready) begin
+                        o_valid <= 1'b0;
+                        // Next packet's word 0 is popped this edge (fifo_rd_en);
+                        // capture its fields exactly as IDLE does, and clear
+                        // shiftReg as IDLE would for the new packet.
+                        if (fifo_valid) begin
+                            msgLength <= {fifo_data[23:16], fifo_data[31:24]};
+                            streamId  <= {fifo_data[7:0],   fifo_data[15:8]};
+                            shiftReg  <= 296'b0;
+                            data_cnt  <= 4'd0;
+                        end
+                    end
                 end
 
                 default: begin
@@ -362,6 +395,7 @@ module packet_handler (
                     streamId  <= 16'b0;
                     seqNumber <= 32'b0;
                     shiftReg  <= 296'b0;
+                    data_cnt  <= 4'd0;
                 end
             endcase
         end
