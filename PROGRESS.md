@@ -7,10 +7,13 @@
   emitted without source text or hierarchical point names. Uncovered point
   counts and unique line numbers are recorded in `verif/uvm/COVERAGE_HOLES.md`;
   annotated HTML remains a CI artifact and was not opened.
-- Replayed 255 numeric flop coverage files from CI run 51331654757, job
-  158580137138. Baseline DUT-only results: line 28/30 (93.3%), branch 57/60
-  (95.0%), toggle 1042/1154 (90.3%), expression 53/53 (100%). Uncovered lines
-  are listed in the holes file rather than inferred from the RTL.
+- Current PR run 51363882263 merged 255 numeric coverage files per build.
+  Flop DUT-only results: line 28/30 (93.3%), branch 57/60 (95.0%), toggle
+  1042/1154 (90.3%), expression 53/53 (100%). SRAM DUT results: line 28/30,
+  branch 57/60, toggle 1490/1666 (89.4%), expression 53/53. SRAM `macros/`
+  results: line 6/6, branch 8/10 (80.0%), toggle 276/360 (76.7%), expression
+  6/8 (75.0%). Uncovered counts and line numbers are in the holes file and
+  `SIGNOFF.md`, not inferred from the RTL.
 - Added `SRAM=1` to `verif/uvm`, defining `PH_SKY130_SRAM` and compiling the
   macro model without reading it. Separate object directories prevent flop and
   SRAM builds from reusing each other's binaries. Single-test pipelines now
@@ -22,9 +25,12 @@
   functional bins. No SRAM-only mismatch or BUG-500–BUG-599 report resulted.
 - CI job `verif-uvm` is now a flops/SRAM matrix with a 15-minute PR timeout.
   Pushes to `claude-main` run `make coverage-closure check-cov` in both builds
-  and fail below 100% required functional coverage. PR #47 run 51363087029,
-  jobs 158688202931 (flops) and 158688203211 (SRAM), was still running at this
-  log update. (packet_handler V9)
+  and fail below 100% required functional coverage. PR #47 run 51363882263
+  passed job 158690939757 (flops, 255/255, 8m14s) and job 158690939501 (SRAM,
+  255/255, 9m29s). Artifacts 17674629786 and 17675752613 contain the numeric
+  reports and annotated coverage; the checked-in holes file matches the SRAM
+  artifact. All other required PR jobs passed; `asic` was skipped on the PR.
+  The push-only `claude-main` gate has not yet executed. (packet_handler V9)
 
 ## Mutation testing session
 
