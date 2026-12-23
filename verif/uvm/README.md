@@ -59,12 +59,25 @@ known_failures.txt   tests failing due to known open bugs (BUG-NNN); reported
 make -C verif/uvm deps                          # fetch pinned UVM 1800.2
 make -C verif/uvm verilator TEST=smoke_test SEED=1
 make -C verif/uvm regress SEEDS=5               # full regression + reports
+make -C verif/uvm coverage-closure              # exhaustive stress cross, seed 1
+make -C verif/uvm check-cov                     # check the merged coverage goal
 make -C verif/uvm cov-probe                     # covergroup support probe
 make -C verif/uvm xezim XEZIM=/path/to/xezim TEST=base_test   # xezim, if supported
 ```
 
-`make regress SEEDS=N` runs `base_test`, `smoke_test` and `random_test` for
-seeds `1..N` and writes:
+For bounded background batches, run from `verif/uvm` with an existing build:
+
+```bash
+SKIP_BUILD=1 SKIP_COV_BUILD=1 SEED_START=1  bash scripts/regress.sh 5  300
+SKIP_BUILD=1 SKIP_COV_BUILD=1 SEED_START=6  bash scripts/regress.sh 10 300
+SKIP_BUILD=1 SKIP_COV_BUILD=1 SEED_START=11 bash scripts/regress.sh 15 300
+SKIP_BUILD=1 SKIP_COV_BUILD=1 SEED_START=16 bash scripts/regress.sh 20 300
+python3 scripts/merge_cov.py reports/cov reports/cov/coverage_merged.json
+python3 scripts/check_cov.py reports/cov/coverage_merged.json
+```
+
+`make regress SEEDS=N` runs every directed and random test registered in
+`scripts/regress.sh` for seeds `1..N` and writes:
 
 - `reports/summary.md` — pass/fail/known-fail per test and seed, functional
   coverage summary, code-coverage pointer;
@@ -77,7 +90,8 @@ A run that fails because of a known open DUT bug must be listed in
 `known_failures.txt` as `<test> <seed> <BUG-NNN>` (bug report in
 `bugs/BUG-NNN.md`); it is reported as "known-fail" and does not fail the
 regression. A listed test that passes is reported as "XPASS (fixed?)" and
-also does not fail the regression. Any other failure fails the regression.
+fails the regression so the stale entry is removed. Any other failure also
+fails the regression.
 
 ## Checks implemented (spec sections)
 

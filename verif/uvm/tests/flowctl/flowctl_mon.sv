@@ -166,7 +166,7 @@ package ph_flowctl_mon_pkg;
       else if (g == 2)   return 2;
       else if (g == 3)   return 3;
       else if (g <= 15)  return 4;
-      else if (g <= 255) return 5;
+      else if (g <= 256) return 5;
       else               return 6;
     endfunction
 
@@ -421,12 +421,12 @@ package ph_flowctl_mon_pkg;
               bin_ready_full0, bin_ready_release1);
       $fwrite(fh, "    \"fc_limit_sides\": {\"behind255_or1\": %0d, \"behind256_or0\": %0d},\n",
               bin_limit_below, bin_limit_at);
-      $fwrite(fh, "    \"fc_gap_len\": {\"g0\": %0d, \"g1\": %0d, \"g2\": %0d, \"g3\": %0d, \"g4_15\": %0d, \"g16_255\": %0d, \"gt256\": %0d},\n",
+      $fwrite(fh, "    \"fc_gap_len\": {\"g0\": %0d, \"g1\": %0d, \"g2\": %0d, \"g3\": %0d, \"g4_15\": %0d, \"g16_256\": %0d, \"gt256\": %0d},\n",
               bin_gap_len[0], bin_gap_len[1], bin_gap_len[2], bin_gap_len[3],
               bin_gap_len[4], bin_gap_len[5], bin_gap_len[6]);
       $fwrite(fh, "    \"fc_gap_pos\": {\"header\": %0d, \"payload\": %0d, \"between\": %0d},\n",
               bin_gap_pos[0], bin_gap_pos[1], bin_gap_pos[2]);
-      $fwrite(fh, "    \"fc_gap_cross\": {\"header_g0\": %0d, \"header_g1\": %0d, \"header_g2\": %0d, \"header_g3\": %0d, \"header_g4_15\": %0d, \"header_g16_255\": %0d, \"header_gt256\": %0d, \"payload_g0\": %0d, \"payload_g1\": %0d, \"payload_g2\": %0d, \"payload_g3\": %0d, \"payload_g4_15\": %0d, \"payload_g16_255\": %0d, \"payload_gt256\": %0d, \"between_g0\": %0d, \"between_g1\": %0d, \"between_g2\": %0d, \"between_g3\": %0d, \"between_g4_15\": %0d, \"between_g16_255\": %0d, \"between_gt256\": %0d},\n",
+      $fwrite(fh, "    \"fc_gap_cross\": {\"header_g0\": %0d, \"header_g1\": %0d, \"header_g2\": %0d, \"header_g3\": %0d, \"header_g4_15\": %0d, \"header_g16_256\": %0d, \"header_gt256\": %0d, \"payload_g0\": %0d, \"payload_g1\": %0d, \"payload_g2\": %0d, \"payload_g3\": %0d, \"payload_g4_15\": %0d, \"payload_g16_256\": %0d, \"payload_gt256\": %0d, \"between_g0\": %0d, \"between_g1\": %0d, \"between_g2\": %0d, \"between_g3\": %0d, \"between_g4_15\": %0d, \"between_g16_256\": %0d, \"between_gt256\": %0d},\n",
               bin_gap_cross[0][0], bin_gap_cross[0][1], bin_gap_cross[0][2], bin_gap_cross[0][3],
               bin_gap_cross[0][4], bin_gap_cross[0][5], bin_gap_cross[0][6],
               bin_gap_cross[1][0], bin_gap_cross[1][1], bin_gap_cross[1][2], bin_gap_cross[1][3],

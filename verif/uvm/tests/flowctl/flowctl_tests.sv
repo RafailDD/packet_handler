@@ -640,6 +640,8 @@ package ph_flowctl_tests_pkg;
       seq.add_packet_n(3, 5, 0, 0);                         // offered while full
       seq.add_ready(FC_RT_FULL, 0, READY_HOLD0);
       seq.add_ready(FC_RT_WAIT, 20, 0);                     // (hold0, full)
+      seq.add_ready(FC_RT_CYCLES, 0, READY_RANDOM);
+      seq.add_ready(FC_RT_WAIT, 1, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_TOGGLE);         // (toggle, full)
       seq.add_ready(FC_RT_WAIT, 30, 0);
       seq.add_ready(FC_RT_CYCLES, 0, READY_RANDOM);         // (random, any)
@@ -810,6 +812,48 @@ package ph_flowctl_tests_pkg;
         `uvm_error("TEST", $sformatf("VP-20: accepted %0d words, expected 100", m_mon.accept_count));
       if (m_mon.consume_count != 20)
         `uvm_error("TEST", $sformatf("VP-20: consumed %0d packets, expected 20", m_mon.consume_count));
+      phase.drop_objection(this);
+    endtask
+  endclass
+
+  class test_valid_gaps_flowctl extends flowctl_base_test;
+    `uvm_component_utils(test_valid_gaps_flowctl)
+
+    function new(string name, uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD1;
+    endfunction
+
+    task run_phase(uvm_phase phase);
+      fc_script_seq seq;
+      int unsigned gaps[7] = '{0, 1, 2, 3, 15, 256, 257};
+      int unsigned gap_list[$];
+      phase.raise_objection(this);
+      new_seq(seq);
+      for (int unsigned p = 0; p < 3; p++) begin
+        for (int unsigned i = 0; i < 7; i++) begin
+          gap_list.delete();
+          for (int unsigned w = 0; w < 4; w++)
+            gap_list.push_back(0);
+          case (p)
+            0: gap_list[0] = gaps[i];
+            1: gap_list[2] = gaps[i];
+            default: gap_list[3] = gaps[i];
+          endcase
+          seq.add_packet_gaps(2, 1 + p*7 + i, gap_list);
+        end
+      end
+      seq.add_packet_n(1, 31, 0, 0);
+      seq.start(m_seqr);
+      drain();
+      if (m_mon.accept_count != 87)
+        `uvm_error("TEST", $sformatf("VP-05: accepted %0d words, expected 87", m_mon.accept_count))
+      if (m_mon.consume_count != 22)
+        `uvm_error("TEST", $sformatf("VP-05: consumed %0d packets, expected 22", m_mon.consume_count))
+      for (int unsigned p = 0; p < 3; p++)
+        for (int unsigned i = 0; i < 7; i++)
+          if (m_mon.bin_gap_cross[p][i] == 0)
+            `uvm_error("TEST", $sformatf("VP-05: gap position %0d length bin %0d was not hit", p, i))
       phase.drop_objection(this);
     endtask
   endclass

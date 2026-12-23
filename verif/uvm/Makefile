@@ -49,15 +49,16 @@ DUT_SRC := ../../packet_handler.v
 TEST        ?= base_test
 SEED        ?= 1
 SEEDS       ?= 5
+SEED_START  ?= 1
 NUM_PACKETS ?= 300
 STRESS_PACKETS ?= 80
-REPORTS     := reports
+REPORTS     ?= reports
 RUN_DIR     := $(REPORTS)/runs
 COV_DIR     := $(REPORTS)/cov
 
 SIM         := obj_dir/Vtb_top
 
-.PHONY: deps verilator run regress xezim cov-probe clean
+.PHONY: deps verilator run regress coverage-closure check-cov xezim cov-probe clean
 
 deps: $(UVM_CORE)/src/uvm_pkg.sv
 
@@ -87,8 +88,14 @@ run: deps
 	  +SYS_COV_FILE=$(COV_DIR)/sys_$(TEST)_seed$(SEED).json \
 	  +STRESS_PACKETS=$(STRESS_PACKETS) 2>&1 | tee $(RUN_DIR)/$(TEST)_seed$(SEED).log
 
+coverage-closure: deps
+	@$(MAKE) verilator TEST=test_stress_cross_exhaustive SEED=1
+
+check-cov:
+	@python3 scripts/check_cov.py $(REPORTS)/cov/coverage_merged.json
+
 regress: deps
-	@STRESS_PACKETS=$(STRESS_PACKETS) bash scripts/regress.sh $(SEEDS) $(NUM_PACKETS)
+	@STRESS_PACKETS=$(STRESS_PACKETS) SEED_START=$(SEED_START) REPORTS=$(REPORTS) bash scripts/regress.sh $(SEEDS) $(NUM_PACKETS)
 
 xezim: deps
 	@mkdir -p $(RUN_DIR)

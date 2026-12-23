@@ -393,4 +393,64 @@ package ph_system_tests_pkg;
     endtask
   endclass
 
+  class test_stress_cross_exhaustive extends system_base_test;
+    bit [31:0] last_seq[32];
+
+    `uvm_component_utils(test_stress_cross_exhaustive)
+
+    function new(string name = "test_stress_cross_exhaustive", uvm_component parent);
+      super.new(name, parent);
+      ready_pattern_sel = READY_HOLD1;
+      stress_coverage_sel = 1'b1;
+    endfunction
+
+    task automatic run_one(input int unsigned L, input int unsigned stream,
+                           input bit [31:0] seq_number, input int unsigned ready);
+      fc_script_seq seq;
+      set_ready(ready);
+      new_seq(seq);
+      seq.seed = seed ^ seq_number ^ (L << 8) ^ (stream << 16) ^ ready;
+      seq.reset_script();
+      seq.add_packet(8 + L, stream, seq_number, L, 0, 0);
+      seq.start(m_seqr);
+      system_drain();
+    endtask
+
+    task run_phase(uvm_phase phase);
+      bit [31:0] seq_number;
+      int unsigned expected_packets;
+      phase.raise_objection(this);
+      expected_packets = 0;
+      for (int unsigned stream = 1; stream <= 32; stream++) begin
+        run_one(1, stream, 32'd1, READY_HOLD1);
+        last_seq[stream-1] = 32'd1;
+        expected_packets++;
+        for (int unsigned L = 1; L <= 37; L++) begin
+          for (int unsigned d = 0; d < 4; d++) begin
+            for (int unsigned r = 0; r < 4; r++) begin
+              case (d)
+                0: seq_number = last_seq[stream-1] + 32'd1;
+                1: seq_number = last_seq[stream-1] + 32'd2;
+                2: seq_number = last_seq[stream-1];
+                default: seq_number = last_seq[stream-1] - 32'd1;
+              endcase
+              run_one(L, stream, seq_number, r);
+              last_seq[stream-1] = seq_number;
+              expected_packets++;
+            end
+          end
+        end
+      end
+      if (expected_packets != 18976)
+        `uvm_error("STRESS", $sformatf("generated %0d packets, expected 18976", expected_packets))
+      if (sys_mon.accept_packet_count != expected_packets ||
+          sys_mon.consume_count != expected_packets)
+        `uvm_error("STRESS", $sformatf("accepted=%0d consumed=%0d expected=%0d",
+                   sys_mon.accept_packet_count, sys_mon.consume_count, expected_packets))
+      if (sys_mon.stress_cross_hits != 18944)
+        `uvm_error("STRESS", $sformatf("stress cross hit %0d/18944 bins", sys_mon.stress_cross_hits))
+      phase.drop_objection(this);
+    endtask
+  endclass
+
 endpackage
