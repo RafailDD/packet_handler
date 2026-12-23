@@ -344,3 +344,24 @@ slack / top chip area): flops 0.541 ns / 447001.2 um^2 before → 0.541 ns /
 449967.8 um^2 after; SRAM=1 0.368 ns / 377616.5 um^2 before → 0.368 ns /
 380578.1 um^2 after. Timing is unchanged; area grows ~0.7% (o_data mux, DONE
 header capture, shiftReg clear, data_cnt). (packet_handler D1)
+## Clarified SPEC-6.2 latency verification
+
+Aligned VP-16 with the owner's clarified SPEC-6.2. Added
+`test_latency_full_rate` to check exactly four cycles of first-valid and
+consume latency for twelve back-to-back packets with the output never stalled,
+including eleven packets accepted while an earlier packet was pending.
+Reworked `test_latency_queued` to stall the output, queue seven packets,
+release it, and check the six packets behind the stalled head for latency
+greater than 4. Kept `test_latency_min_n4` and `test_latency_stalled`
+byte-for-byte unchanged. Updated `system_mon.sv` so `gt4_queued` counts only
+an earlier-stall backlog, not ordinary full-rate pending traffic, and updated
+the VP-16 bins and plan. No RTL, spec, bug, or other test files changed.
+
+Local verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), `-j 2`,
+`-O0`, and no Docker. All fifteen minimum/queued/stalled runs passed for seeds
+1–5; every queued run hit `gt4_queued=6` and `gt4_stalled=1`. The five
+full-rate runs produced only the expected BUG-200 exact-latency failures (22
+errors per seed), with `eq4=1`, `gt4_other=11`, and `gt4_queued=0`, and are
+listed under BUG-200 in `known_failures.txt`. No check was weakened. Only the
+VP-16 latency tests were run locally; the full regression remains for CI job
+`verif-uvm`. (packet_handler V7b)
