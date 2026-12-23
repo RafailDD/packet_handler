@@ -8,14 +8,15 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 
 ## Summary
 
-- Completed: **2/10**
-- Caught: **2**
+- Completed: **3/10**
+- Caught: **3**
 - Missed: **0**
 
 | Mutant | Feature | Spec section(s) | Result |
 |---|---|---|---|
 | M01 | Sequence tracking | SPEC-5.2 | Caught |
 | M02 | Wrap-around | SPEC-5.3 | Caught |
+| M03 | Buffer full | SPEC-2.1, SPEC-2.2 | Caught |
 
 ## Detailed results
 
@@ -36,3 +37,12 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 - **Result:** **Caught**.
 - **Catching test(s):** `smoke_test`, `fmt_packetlost_test`, `fmt_packetlost_stall_test`.
 - **Regression note:** 3 failed and 48 passed out of 51 registered runs; regression exit code 2.
+
+### M03 — Buffer full
+
+- **Spec broken:** SPEC-2.1, SPEC-2.2.
+- **Port-level effect:** o_ready deasserts one word earlier than the specified 256-word limit, so an offered word is not accepted even though fewer than 256 accepted words remain unconsumed.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `test_valid_while_not_ready`, `test_accept_rule`, `test_ready_independence`, `test_buffer_fill_255`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_random_stress`.
+- **Regression note:** 10 failed and 41 passed out of 51 registered runs; regression exit code 2.
