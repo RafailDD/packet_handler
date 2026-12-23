@@ -1,6 +1,13 @@
 *.sby.out
+legal_bmc20/
+legal_cover40/
 legal_bmc40/
+legal_bmc40_abc/
+legal_bmc40_aig/
+legal_bmc40_z3/
+any_bmc20/
 any_bmc40/
+small_bmc20/
 small_bmc40/
 legal_bmc150/
 any_bmc150/

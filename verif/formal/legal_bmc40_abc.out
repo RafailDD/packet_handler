@@ -1,0 +1,71 @@
+SBY 18:07:30 [legal_bmc40_abc] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/../../packet_handler.v' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_bmc40_abc/src/packet_handler.v'.
+SBY 18:07:30 [legal_bmc40_abc] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/ph_wrapper.sv' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_bmc40_abc/src/ph_wrapper.sv'.
+SBY 18:07:30 [legal_bmc40_abc] engine_0: abc bmc3
+SBY 18:07:30 [legal_bmc40_abc] base: starting process "cd legal_bmc40_abc/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:07:30 [legal_bmc40_abc] base: finished (returncode=0)
+SBY 18:07:30 [legal_bmc40_abc] prep: starting process "cd legal_bmc40_abc/model; yosys -ql design_prep.log design_prep.ys"
+SBY 18:07:30 [legal_bmc40_abc] prep: finished (returncode=0)
+SBY 18:07:30 [legal_bmc40_abc] aig: starting process "cd legal_bmc40_abc/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_clk like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_rst_n like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [0] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [1] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [2] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [3] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [4] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [5] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [6] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [7] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [8] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [9] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [10] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [11] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [12] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [13] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [14] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [15] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [16] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [17] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [18] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [19] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [20] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [21] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [22] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [23] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [24] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [25] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [26] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [27] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [28] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [29] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [30] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_data [31] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_valid like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_last like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_ready like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_watch_len [0] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_watch_len [2] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating undriven bit ph_wrapper.\i_watch_len [5] like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: Warning: Treating a total of 40 undriven bits in ph_wrapper like $anyseq.
+SBY 18:07:32 [legal_bmc40_abc] aig: finished (returncode=0)
+SBY 18:07:32 [legal_bmc40_abc] engine_0: starting process "cd legal_bmc40_abc; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw'"
+SBY 18:07:32 [legal_bmc40_abc] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; bmc3 -F 40 -v; write_cex -a engine_0/trace.aiw"
+SBY 18:07:32 [legal_bmc40_abc] engine_0: Warning: The last 17 outputs are interpreted as constraints.
+SBY 18:07:32 [legal_bmc40_abc] engine_0: Running "bmc3". PI/PO/Reg = 10934/28/11733. And = 116729. Lev =    34. ObjNums = 87723.
+SBY 18:07:32 [legal_bmc40_abc] engine_0: Params: FramesMax = 40. Start = 0. ConfLimit = 0. TimeOut = 0. SolveAll = 0.
+SBY 18:07:32 [legal_bmc40_abc] engine_0: 0 + : Var =       1. Cla =        0. Conf =      0. Learn =      0.    0 MB   4 MB     0.10 sec
+SBY 18:07:32 [legal_bmc40_abc] engine_0: 1 + : Var =    1106. Cla =     2614. Conf =      0. Learn =      0.    1 MB   4 MB     0.10 sec
+SBY 18:07:32 [legal_bmc40_abc] engine_0: 2 + : Var =    7583. Cla =    19743. Conf =      0. Learn =      0.    1 MB   5 MB     0.10 sec
+SBY 18:07:32 [legal_bmc40_abc] engine_0: 3 + : Var =   17541. Cla =    51533. Conf =      0. Learn =      0.    1 MB   6 MB     0.10 sec
+SBY 18:07:32 [legal_bmc40_abc] engine_0: 4 + : Var =   44564. Cla =   120822. Conf =      0. Learn =      0.    2 MB   9 MB     0.12 sec
+SBY 18:07:33 [legal_bmc40_abc] engine_0: 5 + : Var =   92207. Cla =   256189. Conf =     23. Learn =     21.    2 MB  16 MB     0.16 sec
+SBY 18:07:33 [legal_bmc40_abc] engine_0: 6 + : Var =  140077. Cla =   392773. Conf =     69. Learn =     64.    2 MB  27 MB     0.20 sec
+SBY 18:07:33 [legal_bmc40_abc] engine_0: 7 + : Var =  188160. Cla =   530484. Conf =    246. Learn =    236.    3 MB  33 MB     0.26 sec
+SBY 18:07:33 [legal_bmc40_abc] engine_0: 8 + : Var =  236453. Cla =   669317. Conf =  11268. Learn =   9276.    3 MB  50 MB     0.84 sec
+SBY 18:07:37 [legal_bmc40_abc] engine_0: 9 + : Var =  284950. Cla =   809242. Conf =  72969. Learn =  20158.    3 MB  59 MB     4.16 sec
+SBY 18:07:50 [legal_bmc40_abc] engine_0: 10 + : Var =  333646. Cla =   950234. Conf = 288438. Learn =  18918.    4 MB  65 MB    17.85 sec
+SBY 18:08:54 [legal_bmc40_abc] engine_0: 11 + : Var =  382545. Cla =  1092300. Conf =1085381. Learn =  25249.    4 MB  75 MB    81.36 sec
+SBY 18:12:40 [legal_bmc40_abc] engine_0: 12 + : Var =  431542. Cla =  1235009. Conf =3269337. Learn = 128116.    4 MB 141 MB   307.85 sec
+SBY 18:23:04 [legal_bmc40_abc] engine_0: 13 + : Var =  480541. Cla =  1377830. Conf =6981705. Learn =  51311.    5 MB 125 MB   932.03 sec
+SBY ---- Keyboard interrupt or external termination signal ----
+SBY 18:23:14 [legal_bmc40_abc] engine_0: terminating process

@@ -32,15 +32,23 @@ run_job() {
 
 case "${1:-quick}" in
     quick)
-        run_job legal_bmc40
-        run_job legal_cover40
-        run_job any_bmc40
-        run_job small_bmc40
+        # bounded 20-cycle checks (parallel) + cover reachability at 40 cycles
+        run_job legal_bmc20 &
+        run_job any_bmc20 &
+        run_job small_bmc20 &
+        run_job legal_cover40 &
+        wait
         ;;
     deep)
-        run_job legal_bmc150
-        run_job any_bmc150
-        run_job small_pdr
+        # deeper bounded checks at 40 cycles, then 150, then unbounded PDR
+        run_job legal_bmc40 &
+        run_job any_bmc40 &
+        run_job small_bmc40 &
+        run_job legal_cover40
+        run_job legal_bmc150 &
+        run_job any_bmc150 &
+        run_job small_pdr &
+        wait
         ;;
     all)
         run_job legal_bmc40

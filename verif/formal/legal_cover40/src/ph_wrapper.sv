@@ -320,8 +320,10 @@ module ph_wrapper (
             // i_watch_len) appears bit-exact on o_data when presented,
             // including L = 37.
             if (o_valid && !m_d_ovalid && m_following && !m_checked
-                && (m_pres_cnt == m_watch_idx) && m_fp)
+                && (m_pres_cnt == m_watch_idx) && m_fp) begin
                 assert(o_data === m_exp_data);                           // SPEC-4.2
+                m_checked <= 1'b1;
+            end
 `endif
 
             // ==========================================================

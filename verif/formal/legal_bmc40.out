@@ -41,3 +41,23 @@ SBY 17:45:56 [legal_bmc40] engine_0: ##   0:02:09  Checking assumptions in step 
 SBY 17:46:14 [legal_bmc40] engine_0: ##   0:02:28  Checking assertions in step 14..
 SBY 17:46:25 [legal_bmc40] engine_0: ##   0:02:38  Checking assumptions in step 15..
 SBY 17:46:56 [legal_bmc40] engine_0: ##   0:03:09  Checking assertions in step 15..
+SBY 17:47:16 [legal_bmc40] engine_0: ##   0:03:30  Checking assumptions in step 16..
+SBY 17:47:49 [legal_bmc40] engine_0: ##   0:04:03  Checking assertions in step 16..
+SBY 17:48:22 [legal_bmc40] engine_0: ##   0:04:35  Checking assumptions in step 17..
+SBY 17:48:57 [legal_bmc40] engine_0: ##   0:05:11  Checking assertions in step 17..
+SBY 17:49:57 [legal_bmc40] engine_0: ##   0:06:11  waiting for solver (1 minute)
+SBY 17:50:00 [legal_bmc40] engine_0: ##   0:06:13  Checking assumptions in step 18..
+SBY 17:50:08 [legal_bmc40] engine_0: ##   0:06:21  Checking assertions in step 18..
+SBY 17:51:08 [legal_bmc40] engine_0: ##   0:07:21  waiting for solver (1 minute)
+SBY 17:52:27 [legal_bmc40] engine_0: ##   0:08:40  Checking assumptions in step 19..
+SBY 17:53:20 [legal_bmc40] engine_0: ##   0:09:34  Checking assertions in step 19..
+SBY 17:54:20 [legal_bmc40] engine_0: ##   0:10:34  waiting for solver (1 minute)
+SBY 17:58:20 [legal_bmc40] engine_0: ##   0:14:34  waiting for solver (5 minutes)
+SBY 17:58:34 [legal_bmc40] engine_0: ##   0:14:48  Checking assumptions in step 20..
+SBY 17:58:45 [legal_bmc40] engine_0: ##   0:14:59  Checking assertions in step 20..
+SBY 17:59:45 [legal_bmc40] engine_0: ##   0:15:59  waiting for solver (1 minute)
+SBY 18:03:45 [legal_bmc40] engine_0: ##   0:19:59  waiting for solver (5 minutes)
+SBY 18:06:14 [legal_bmc40] engine_0: ##   0:22:27  Checking assumptions in step 21..
+SBY 18:06:47 [legal_bmc40] engine_0: ##   0:23:00  Checking assertions in step 21..
+SBY ---- Keyboard interrupt or external termination signal ----
+SBY 18:07:12 [legal_bmc40] engine_0: terminating process

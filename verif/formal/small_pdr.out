@@ -1,0 +1,117 @@
+SBY 18:47:26 [small_pdr] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/../../packet_handler.v' to '/workspace/github__RafailDD__packet_handler/verif/formal/small_pdr/src/packet_handler.v'.
+SBY 18:47:26 [small_pdr] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/ph_wrapper.sv' to '/workspace/github__RafailDD__packet_handler/verif/formal/small_pdr/src/ph_wrapper.sv'.
+SBY 18:47:26 [small_pdr] engine_0: abc pdr
+SBY 18:47:26 [small_pdr] base: starting process "cd small_pdr/src; yosys -ql ../model/design.log ../model/design.ys"
+SBY 18:47:26 [small_pdr] base: finished (returncode=0)
+SBY 18:47:26 [small_pdr] prep: starting process "cd small_pdr/model; yosys -ql design_prep.log design_prep.ys"
+SBY 18:47:26 [small_pdr] prep: finished (returncode=0)
+SBY 18:47:26 [small_pdr] aig: starting process "cd small_pdr/model; yosys -ql design_aiger.log design_aiger.ys"
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_clk like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_rst_n like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [0] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [1] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [2] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [3] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [4] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [5] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [6] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [7] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [8] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [9] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [10] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [11] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [12] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [13] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [14] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [15] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [16] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [17] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [18] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [19] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [20] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [21] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [22] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [23] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [24] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [25] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [26] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [27] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [28] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [29] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [30] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_data [31] like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_valid like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_last like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating undriven bit ph_wrapper.\i_ready like $anyseq.
+SBY 18:47:28 [small_pdr] aig: Warning: Treating a total of 37 undriven bits in ph_wrapper like $anyseq.
+SBY 18:47:28 [small_pdr] aig: finished (returncode=0)
+SBY 18:47:28 [small_pdr] engine_0: starting process "cd small_pdr; yosys-abc -c 'read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw'"
+SBY 18:47:28 [small_pdr] engine_0: ======== ABC command line "read_aiger model/design_aiger.aig; fold; strash; pdr -v -l; write_cex -a engine_0/trace.aiw"
+SBY 18:47:28 [small_pdr] engine_0: Warning: The last 10 outputs are interpreted as constraints.
+SBY 18:47:28 [small_pdr] engine_0: VarMax = 300. FrameMax = 10000. QueMax = 0. TimeMax = 599. MonoCNF = no. SkipGen = no. SolveAll = no.
+SBY 18:47:29 [small_pdr] engine_0: Frame Clauses                                                     Max Queue Flops Time
+SBY 18:47:29 [small_pdr] engine_0: 1 : 0 19                                                                1    20      0.09 sec  T/O =  0  PRV =  0
+SBY 18:47:29 [small_pdr] engine_0: Proved output 0 in frame 1.
+SBY 18:47:29 [small_pdr] engine_0: Proved output 1 in frame 1.
+SBY 18:47:29 [small_pdr] engine_0: Proved output 2 in frame 1.
+SBY 18:47:29 [small_pdr] engine_0: Proved output 3 in frame 1.
+SBY 18:47:29 [small_pdr] engine_0: Proved output 4 in frame 1.
+SBY 18:47:29 [small_pdr] engine_0: 2 : 0 18 29 ~5                                                           2    39      0.10 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 3 : 0 16 6 26 ~6                                                         1    39      0.11 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 57 ~6                                                      4    76      0.16 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 82 ~6                                                      3   101      0.19 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 107 ~6                                                     3   126      0.23 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 132 ~6                                                     3   151      0.26 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 157 ~6                                                     3   176      0.28 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 182 ~6                                                     3   201      0.30 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 207 ~6                                                     3   226      0.32 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 212 ~6                                                     3   231      0.33 sec  T/O =  0  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: Timing out on output  7 in frame 4 (retrying in next anytime pass).
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 267 ~6                                                     3   276      0.41 sec  T/O =  1  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 317 ~6                                                     3   315      0.45 sec  T/O =  1  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 367 ~6                                                     3   362      0.48 sec  T/O =  1  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 417 ~6                                                     3   417      0.52 sec  T/O =  1  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 9 23 443 ~6                                                     3   445      0.54 sec  T/O =  1  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: Timing out on output 12 in frame 4 (retrying in next anytime pass).
+SBY 18:47:29 [small_pdr] engine_0: 4 : 0 16 10 32 479 ~6                                                    3   463      0.58 sec  T/O =  2  PRV =  5
+SBY 18:47:29 [small_pdr] engine_0: Proved output 8 in frame 4.
+SBY 18:47:29 [small_pdr] engine_0: Proved output 9 in frame 4.
+SBY 18:47:29 [small_pdr] engine_0: 5 : 0 16 4 17 400 53 ~55                                                 7   469      0.75 sec  T/O =  2  PRV =  7
+SBY 18:47:29 [small_pdr] engine_0: Proved output 15 in frame 5.
+SBY 18:47:29 [small_pdr] engine_0: 6 : 0 16 4 27 288 180 37 ~59                                            27   487      0.97 sec  T/O =  2  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 6 : 0 16 4 28 302 195 42 ~59                                            40   498      1.02 sec  T/O =  2  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: Timing out on output 16 in frame 6 (retrying in next anytime pass).
+SBY 18:47:30 [small_pdr] engine_0: 6 : 0 16 4 28 302 195 46 ~59                                             1   498      1.02 sec  T/O =  3  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 7 : 0 16 4 22 49 66 416 57 ~61                                           7   498      1.13 sec  T/O =  3  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 8 : 0 16 5 26 51 69 278 177 26 ~63                                      18   501      1.26 sec  T/O =  3  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 8 : 0 16 5 26 51 69 279 188 51 ~63                                      11   501      1.29 sec  T/O =  3  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 3 21 40 67 33 303 177 39 ~65                                   29   502      1.51 sec  T/O =  3  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: Timing out on output  6 in frame 9 (retrying in next anytime pass).
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 4 24 44 77 39 305 179 40 ~65                                   24   513      1.59 sec  T/O =  4  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 4 24 46 81 59 334 186 40 ~65                                   40   518      1.66 sec  T/O =  4  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 4 24 46 81 60 344 217 42 ~65                                   47   518      1.71 sec  T/O =  4  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: Timing out on output 18 in frame 9 (retrying in next anytime pass).
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 7 30 52 93 71 358 227 46 ~65                                   18   522      1.78 sec  T/O =  5  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 7 30 52 94 75 366 240 59 ~65                                   15   525      1.84 sec  T/O =  5  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 7 30 57 100 82 375 241 62 ~65                                  15   535      1.91 sec  T/O =  5  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: 9 : 0 16 7 30 57 100 83 376 241 62 ~65                                  16   535      1.91 sec  T/O =  5  PRV =  8
+SBY 18:47:30 [small_pdr] engine_0: Timing out on output 21 in frame 9 (retrying in next anytime pass).
+SBY 18:47:31 [small_pdr] engine_0: 9 : 0 16 7 30 57 102 87 383 267 89 ~65                                   8   539      2.02 sec  T/O =  6  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 9 : 0 16 7 30 57 112 103 398 280 89 ~65                                 22   540      2.11 sec  T/O =  6  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: Timing out on output 23 in frame 9 (retrying in next anytime pass).
+SBY 18:47:31 [small_pdr] engine_0: 9 : 0 16 7 30 57 116 114 414 297 105 ~65                                 9   545      2.20 sec  T/O =  7  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 9 : 0 16 7 30 57 118 131 440 308 108 ~65                                23   545      2.29 sec  T/O =  7  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 9 : 0 16 7 30 57 118 131 444 312 108 ~65                                23   545      2.31 sec  T/O =  7  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: Timing out on output 24 in frame 9 (retrying in next anytime pass).
+SBY 18:47:31 [small_pdr] engine_0: 9 : 0 16 7 30 57 118 131 444 312 108 ~65                                 0   545      2.31 sec  T/O =  8  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 10 : 0 16 5 26 45 93 73 379 224 118 102 ~70                               3   547      2.54 sec  T/O =  8  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 10 : 0 16 5 26 45 93 73 379 224 118 152 ~70                               2   549      2.59 sec  T/O =  8  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 10 : 0 16 5 26 45 93 73 379 224 118 202 ~70                               2   570      2.64 sec  T/O =  8  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 10 : 0 16 5 26 45 93 73 379 224 118 213 ~70                               2   581      2.65 sec  T/O =  8  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: Timing out on output 11 in frame 10 (retrying in next anytime pass).
+SBY 18:47:31 [small_pdr] engine_0: 10 : 0 16 5 26 45 93 74 384 234 129 226 ~70                              13   582      2.69 sec  T/O =  9  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 11 : 0 16 5 26 45 92 84 401 247 132 48 84 ~186                           29   582      2.96 sec  T/O =  9  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: 11 : 0 16 5 26 46 93 86 404 249 132 48 84 ~186                           33   582      2.97 sec  T/O =  9  PRV =  8
+SBY 18:47:31 [small_pdr] engine_0: Timing out on output 17 in frame 11 (retrying in next anytime pass).
+SBY 18:47:31 [small_pdr] engine_0: 11 : 0 16 5 26 46 93 86 404 249 132 48 84 ~186                            0   582      2.97 sec  T/O = 10  PRV =  8
+SBY 18:47:32 [small_pdr] engine_0: 12 : 0 16 5 26 44 88 83 394 245 131 61 54 106 ~187                       19   582      3.30 sec  T/O = 10  PRV =  8

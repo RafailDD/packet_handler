@@ -1,0 +1,17 @@
+# Session log — formal verification of packet_handler port rules (packet_handler F1)
+# All times UTC. Tools: OSS CAD Suite 2026-12-23 (Yosys 0.72+113, SBY 0.72, boolector/z3/abc).
+# DUT: packet_handler.v on claude-main @ 18b6d7b. Wrapper: verif/formal/ph_wrapper.sv (black-box, SPEC-1.1 ports only).
+
+## Setup
+- Cloned RafailDD/packet_handler to /workspace/github__RafailDD__packet_handler, checked out claude-main @ 18b6d7b.
+- Downloaded oss-cad-suite-linux-x64-20261223.tgz to /tmp/occs.
+- Branch vibe/formal-port-rules-ffa945.
+
+## Wrapper debugging (important for reproducibility)
+- sby copies [files] into <job>/src, so [script] must use basenames; [files] keeps repo-relative paths.
+- sby 0.72 "timeout" option takes seconds, not "25m".
+- async2sync rejects formal cells in dual-edge always blocks: wrapper main block is posedge-only;
+  model regs use an initial block + synchronous reset; the DUT keeps its async reset.
+- BUG in my wrapper: assume(i_watch_stream <= 5'd32) truncated to 0 -> contradictory assumptions ->
+  vacuous PASS and all covers unreached. Fixed to 6'd32. Symptom: even cover(m_fp) unreached.
+- m_cyc must count during reset too, otherwise ASM-RST deadlocks (i_rst_n can never be released).

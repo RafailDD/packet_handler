@@ -143,425 +143,425 @@ No latch inferred for signal `\packet_handler.\next_state' from process `\packet
 
 3.2.9. Executing PROC_DFF pass (convert process syncs to FFs).
 Creating register for signal `\ph_wrapper.\m_fp' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
-  created $dff cell `$procdff$2551' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_cyc' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
-  created $dff cell `$procdff$2552' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_clean' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2553' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_never_stalled' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_cyc' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2554' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_ivalid' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_clean' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2555' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_ilast' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_never_stalled' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2556' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_iready' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_ivalid' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2557' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_ovalid' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_ilast' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2558' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_oready' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_iready' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2559' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_accept_last' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_ovalid' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2560' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_idata' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_oready' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2561' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_odata' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_accept_last' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2562' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_opacketLost' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_idata' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2563' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_omsgLengthError' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_odata' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2564' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_wstream' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_opacketLost' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2565' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_d_wlen' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_omsgLengthError' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2566' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_stall2' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_wstream' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2567' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pos' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_d_wlen' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2568' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_ml' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_stall2' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2569' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_n' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pos' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2570' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_p' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_ml' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2571' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pkt_in' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_n' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2572' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_seen' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_p' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2573' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_last_seq' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pkt_in' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2574' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pl_v' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_seen' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2575' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pl_e' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_last_seq' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2576' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_ml_v' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pl_v' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2577' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_ml_e' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pl_e' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2578' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pkt_out' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_ml_v' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2579' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pres_cnt' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_ml_e' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2580' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_buf' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pkt_out' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2581' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_pres_words' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pres_cnt' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2582' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_qhead' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_buf' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2583' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_qtail' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_pres_words' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2584' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_qcnt' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_qhead' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2585' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_qovf' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_qtail' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2586' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_following' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_qcnt' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2587' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_checked' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_qovf' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2588' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_watch_idx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_following' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2589' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_exp_data' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_checked' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2590' with positive edge clock.
-Creating register for signal `\ph_wrapper.\m_watch_L' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_watch_idx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2591' with positive edge clock.
-Creating register for signal `\ph_wrapper.\qh_nx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_exp_data' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2592' with positive edge clock.
-Creating register for signal `\ph_wrapper.\qt_nx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\m_watch_L' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2593' with positive edge clock.
-Creating register for signal `\ph_wrapper.\qc_nx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\qh_nx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2594' with positive edge clock.
-Creating register for signal `\ph_wrapper.\qi' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\qt_nx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2595' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$105_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\qc_nx' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2596' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$106_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.\qi' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2597' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$107_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$105_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2598' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$108_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$106_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2599' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$109_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$107_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2600' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$110_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$108_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2601' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$111_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$109_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2602' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$112_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$110_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2603' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$113_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$111_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2604' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$114_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$112_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2605' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$115_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$113_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2606' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$116_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$114_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2607' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$117_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$115_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2608' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$118_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$116_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2609' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$119_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$117_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2610' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$120_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$118_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2611' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$121_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$119_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2612' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$122_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$120_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2613' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$123_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$121_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2614' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$124_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$122_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2615' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$125_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$123_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2616' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$126_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$124_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2617' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$127_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$125_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2618' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$128_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$126_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2619' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$129_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$127_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2620' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$130_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$128_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2621' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$131_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$129_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2622' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$132_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$130_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2623' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$133_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$131_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2624' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$134_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$132_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2625' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$135_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$133_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2626' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$136_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$134_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2627' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$137_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$135_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2628' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$138_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$136_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2629' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$139_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$137_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2630' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$140_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$138_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2631' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$141_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$139_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2632' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$142_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$140_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2633' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$143_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$141_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2634' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$144_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$142_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2635' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$145_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$143_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2636' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$146_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$144_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2637' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$147_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$145_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2638' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$148_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$146_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2639' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$149_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$147_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2640' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$150_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$148_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2641' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$151_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$149_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2642' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$152_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$150_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2643' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$153_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$151_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2644' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$154_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$152_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2645' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$155_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$153_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2646' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$156_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$154_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2647' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$157_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$155_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2648' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$158_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$156_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2649' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$159_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$157_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2650' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$160_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$158_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2651' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$161_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$159_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2652' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$162_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$160_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2653' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$163_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$161_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2654' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$164_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$162_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2655' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$165_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$163_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2656' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$166_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$164_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2657' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$167_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$165_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2658' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$168_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$166_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2659' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$169_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$167_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2660' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$170_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$168_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2661' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$171_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$169_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2662' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$172_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$170_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2663' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$173_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$171_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2664' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$174_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$172_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2665' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$175_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$173_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2666' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$176_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$174_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2667' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$177_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$175_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2668' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$178_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$176_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2669' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$179_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$177_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2670' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$180_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$178_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2671' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$181_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$179_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2672' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$182_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$180_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2673' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$183_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$181_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2674' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$184_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$182_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2675' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$185_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$183_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2676' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$186_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$184_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2677' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$187_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$185_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2678' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$188_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$186_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2679' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$189_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$187_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2680' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$190_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$188_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2681' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$191_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$189_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2682' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$192_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$190_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2683' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$193_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$191_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2684' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$194_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$192_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2685' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$195_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$193_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2686' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$196_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$194_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2687' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$197_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$195_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2688' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$198_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$196_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2689' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$199_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$197_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2690' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$200_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$198_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2691' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$201_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$199_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2692' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$202_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$200_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2693' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$203_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$201_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2694' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$204_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$202_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2695' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$205_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$203_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2696' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$206_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$204_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2697' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$207_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$205_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2698' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$208_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$206_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2699' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$209_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$207_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2700' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$210_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$208_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2701' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$211_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$209_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2702' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$212_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$210_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2703' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$213_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$211_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2704' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$214_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$212_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2705' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$215_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$213_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2706' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$216_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$214_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2707' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$217_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$215_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2708' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$218_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$216_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2709' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$219_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$217_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2710' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$220_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$218_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2711' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$221_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$219_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2712' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$222_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$220_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2713' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$223_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$221_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2714' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$224_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$222_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2715' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$225_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$223_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2716' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$226_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$224_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2717' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$227_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$225_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2718' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$228_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$226_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2719' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$229_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$227_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2720' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$230_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$228_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2721' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$231_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$229_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2722' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$232_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$230_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2723' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:392$233_ADDR' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:167$231_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2724' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:392$233_DATA' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:168$232_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2725' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:394$233_ADDR' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2726' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:393$234_ADDR' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:394$233_DATA' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2727' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:393$234_DATA' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2728' with positive edge clock.
-Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:393$234_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:395$234_ADDR' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2729' with positive edge clock.
-Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.\rdata' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:395$234_DATA' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2730' with positive edge clock.
-Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$memwr$\mem$packet_handler.v:473$780_ADDR' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
+Creating register for signal `\ph_wrapper.$memwr$\m_qwords$ph_wrapper.sv:395$234_EN' using process `\ph_wrapper.$ph_wrapper.sv:151$proc$255'.
   created $dff cell `$procdff$2731' with positive edge clock.
-Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$memwr$\mem$packet_handler.v:473$780_DATA' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
+Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.\rdata' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
   created $dff cell `$procdff$2732' with positive edge clock.
-Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$memwr$\mem$packet_handler.v:473$780_EN' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
+Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$memwr$\mem$packet_handler.v:473$780_ADDR' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
   created $dff cell `$procdff$2733' with positive edge clock.
+Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$memwr$\mem$packet_handler.v:473$780_DATA' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
+  created $dff cell `$procdff$2734' with positive edge clock.
+Creating register for signal `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$memwr$\mem$packet_handler.v:473$780_EN' using process `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.$packet_handler.v:472$proc$781'.
+  created $dff cell `$procdff$2735' with positive edge clock.
 Creating register for signal `\packet_handler.\o_data' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2738' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2740' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\o_valid' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2743' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2745' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\msgLength' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2748' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2750' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\streamId' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2753' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2755' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\seqNumber' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2758' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2760' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\shiftReg' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2763' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2765' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\data_cnt' using process `\packet_handler.$packet_handler.v:321$proc$88'.
-  created $adff cell `$procdff$2768' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2770' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\state' using process `\packet_handler.$packet_handler.v:303$proc$83'.
-  created $adff cell `$procdff$2773' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2775' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\in_state' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2778' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2780' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\in_streamId' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2783' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2785' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\in_msgLength' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2788' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2790' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\in_payload_cnt' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2793' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2795' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\in_packetLost' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2798' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2800' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\in_msgLengthError' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2803' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2805' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\tracker_valid' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2808' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2810' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.$bitselwrite$pos$packet_handler.v:240$1' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2813' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2815' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.$lookahead\tracker_valid$49' using process `\packet_handler.$packet_handler.v:220$proc$50'.
-  created $adff cell `$procdff$2818' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2820' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.$memwr$\packetTracker$packet_handler.v:215$2_ADDR' using process `\packet_handler.$packet_handler.v:213$proc$40'.
-  created $dff cell `$procdff$2819' with positive edge clock.
-Creating register for signal `\packet_handler.$memwr$\packetTracker$packet_handler.v:215$2_DATA' using process `\packet_handler.$packet_handler.v:213$proc$40'.
-  created $dff cell `$procdff$2820' with positive edge clock.
-Creating register for signal `\packet_handler.$memwr$\packetTracker$packet_handler.v:215$2_EN' using process `\packet_handler.$packet_handler.v:213$proc$40'.
   created $dff cell `$procdff$2821' with positive edge clock.
+Creating register for signal `\packet_handler.$memwr$\packetTracker$packet_handler.v:215$2_DATA' using process `\packet_handler.$packet_handler.v:213$proc$40'.
+  created $dff cell `$procdff$2822' with positive edge clock.
+Creating register for signal `\packet_handler.$memwr$\packetTracker$packet_handler.v:215$2_EN' using process `\packet_handler.$packet_handler.v:213$proc$40'.
+  created $dff cell `$procdff$2823' with positive edge clock.
 Creating register for signal `\packet_handler.\fbuf0' using process `\packet_handler.$packet_handler.v:138$proc$21'.
-  created $adff cell `$procdff$2826' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2828' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\fbuf1' using process `\packet_handler.$packet_handler.v:138$proc$21'.
-  created $adff cell `$procdff$2831' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2833' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\fbuf_cnt' using process `\packet_handler.$packet_handler.v:138$proc$21'.
-  created $adff cell `$procdff$2836' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2838' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\fifo_wr_ptr' using process `\packet_handler.$packet_handler.v:117$proc$15'.
-  created $adff cell `$procdff$2841' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2843' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\fifo_rd_ptr' using process `\packet_handler.$packet_handler.v:117$proc$15'.
-  created $adff cell `$procdff$2846' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2848' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\fifo_count' using process `\packet_handler.$packet_handler.v:117$proc$15'.
-  created $adff cell `$procdff$2851' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2853' with positive edge clock and positive level reset.
 Creating register for signal `\packet_handler.\mem_rd_pending' using process `\packet_handler.$packet_handler.v:117$proc$15'.
-  created $adff cell `$procdff$2856' with positive edge clock and positive level reset.
+  created $adff cell `$procdff$2858' with positive edge clock and positive level reset.
 
 3.2.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
 
@@ -612,7 +612,7 @@ Found and reported 0 problems.
 Finding unused cells or wires in module \ph_wrapper..
 Finding unused cells or wires in module $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem..
 Finding unused cells or wires in module \packet_handler..
-Removed 204 unused cells and 1323 unused wires.
+Removed 204 unused cells and 1324 unused wires.
 <suppressed ~213 debug messages>
 
 3.7. Executing OPT pass (performing simple optimizations).
@@ -624,11 +624,11 @@ Optimizing module packet_handler.
 
 3.7.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\ph_wrapper'.
-Computing hashes of 929 cells of `\ph_wrapper'.
+Computing hashes of 930 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 892 cells of `\ph_wrapper'.
+Computing hashes of 893 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 884 cells of `\ph_wrapper'.
+Computing hashes of 885 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
 <suppressed ~135 debug messages>
 Finding identical cells in module `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem'.
@@ -782,13 +782,13 @@ Running muxtree optimizer on module \packet_handler..
   Creating internal representation of mux trees.
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
-    dead port 2/2 on $mux $procmux$2431.
-    dead port 2/2 on $mux $procmux$2418.
-    dead port 2/2 on $mux $procmux$2409.
-    dead port 2/2 on $mux $procmux$2401.
-    dead port 2/2 on $mux $procmux$2394.
+    dead port 2/2 on $mux $procmux$2433.
+    dead port 2/2 on $mux $procmux$2420.
+    dead port 2/2 on $mux $procmux$2411.
+    dead port 2/2 on $mux $procmux$2403.
+    dead port 2/2 on $mux $procmux$2396.
 Removed 130 multiplexer ports.
-<suppressed ~853 debug messages>
+<suppressed ~854 debug messages>
 
 3.7.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \ph_wrapper.
@@ -1314,81 +1314,81 @@ Removed 130 multiplexer ports.
       New connections: $procmux$858_Y [5:1] = { $procmux$858_Y [0] $procmux$858_Y [0] $procmux$858_Y [0] $procmux$858_Y [0] $procmux$858_Y [0] }
   Optimizing cells in module \ph_wrapper.
     Consolidated identical input bits for $mux cell $procmux$1010:
-      Old ports: A=16'0000000000000000, B=$6$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$748, Y=$procmux$1010_Y
+      Old ports: A=16'0000000000000000, B=$6$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$748, Y=$procmux$1010_Y
       New ports: A=1'0, B=$procmux$912_Y [0], Y=$procmux$1010_Y [0]
       New connections: $procmux$1010_Y [15:1] = { $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] $procmux$1010_Y [0] }
     Consolidated identical input bits for $mux cell $procmux$965:
-      Old ports: A=6'000000, B=$6$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$751, Y=$procmux$965_Y
+      Old ports: A=6'000000, B=$6$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$751, Y=$procmux$965_Y
       New ports: A=1'0, B=$procmux$858_Y [0], Y=$procmux$965_Y [0]
       New connections: $procmux$965_Y [5:1] = { $procmux$965_Y [0] $procmux$965_Y [0] $procmux$965_Y [0] $procmux$965_Y [0] $procmux$965_Y [0] }
   Optimizing cells in module \ph_wrapper.
     Consolidated identical input bits for $mux cell $procmux$1121:
-      Old ports: A=$5$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$733, B=16'0000000000000000, Y=$procmux$1121_Y
+      Old ports: A=$5$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$733, B=16'0000000000000000, Y=$procmux$1121_Y
       New ports: A=$procmux$1010_Y [0], B=1'0, Y=$procmux$1121_Y [0]
       New connections: $procmux$1121_Y [15:1] = { $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] $procmux$1121_Y [0] }
     Consolidated identical input bits for $mux cell $procmux$1085:
-      Old ports: A=$5$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$736, B=6'000000, Y=$procmux$1085_Y
+      Old ports: A=$5$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$736, B=6'000000, Y=$procmux$1085_Y
       New ports: A=$procmux$965_Y [0], B=1'0, Y=$procmux$1085_Y [0]
       New connections: $procmux$1085_Y [5:1] = { $procmux$1085_Y [0] $procmux$1085_Y [0] $procmux$1085_Y [0] $procmux$1085_Y [0] $procmux$1085_Y [0] }
   Optimizing cells in module \ph_wrapper.
     Consolidated identical input bits for $mux cell $procmux$1208:
-      Old ports: A=$4$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$723, B=16'0000000000000000, Y=$procmux$1208_Y
+      Old ports: A=$4$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$723, B=16'0000000000000000, Y=$procmux$1208_Y
       New ports: A=$procmux$1121_Y [0], B=1'0, Y=$procmux$1208_Y [0]
       New connections: $procmux$1208_Y [15:1] = { $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] $procmux$1208_Y [0] }
     Consolidated identical input bits for $mux cell $procmux$1181:
-      Old ports: A=$4$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$726, B=6'000000, Y=$procmux$1181_Y
+      Old ports: A=$4$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$726, B=6'000000, Y=$procmux$1181_Y
       New ports: A=$procmux$1085_Y [0], B=1'0, Y=$procmux$1181_Y [0]
       New connections: $procmux$1181_Y [5:1] = { $procmux$1181_Y [0] $procmux$1181_Y [0] $procmux$1181_Y [0] $procmux$1181_Y [0] $procmux$1181_Y [0] }
   Optimizing cells in module \ph_wrapper.
     Consolidated identical input bits for $mux cell $procmux$1270:
-      Old ports: A=16'0000000000000000, B=$3$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$716, Y=$procmux$1270_Y
+      Old ports: A=16'0000000000000000, B=$3$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$716, Y=$procmux$1270_Y
       New ports: A=1'0, B=$procmux$1208_Y [0], Y=$procmux$1270_Y [0]
       New connections: $procmux$1270_Y [15:1] = { $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] $procmux$1270_Y [0] }
     Consolidated identical input bits for $mux cell $procmux$1252:
-      Old ports: A=6'000000, B=$3$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$719, Y=$procmux$1252_Y
+      Old ports: A=6'000000, B=$3$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$719, Y=$procmux$1252_Y
       New ports: A=1'0, B=$procmux$1181_Y [0], Y=$procmux$1252_Y [0]
       New connections: $procmux$1252_Y [5:1] = { $procmux$1252_Y [0] $procmux$1252_Y [0] $procmux$1252_Y [0] $procmux$1252_Y [0] $procmux$1252_Y [0] }
   Optimizing cells in module \ph_wrapper.
     Consolidated identical input bits for $mux cell $procmux$1774:
-      Old ports: A=16'0000000000000000, B=$2$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$705, Y=$0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386
-      New ports: A=1'0, B=$procmux$1270_Y [0], Y=$0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0]
-      New connections: $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [15:1] = { $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:392$233_EN[15:0]$386 [0] }
+      Old ports: A=16'0000000000000000, B=$2$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$705, Y=$0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386
+      New ports: A=1'0, B=$procmux$1270_Y [0], Y=$0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0]
+      New connections: $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [15:1] = { $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] $0$memwr$\m_qcyc$ph_wrapper.sv:394$233_EN[15:0]$386 [0] }
     Consolidated identical input bits for $mux cell $procmux$1765:
-      Old ports: A=6'000000, B=$2$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$708, Y=$0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389
-      New ports: A=1'0, B=$procmux$1252_Y [0], Y=$0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [0]
-      New connections: $0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [5:1] = { $0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:393$234_EN[5:0]$389 [0] }
+      Old ports: A=6'000000, B=$2$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$708, Y=$0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389
+      New ports: A=1'0, B=$procmux$1252_Y [0], Y=$0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [0]
+      New connections: $0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [5:1] = { $0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [0] $0$memwr$\m_qwords$ph_wrapper.sv:395$234_EN[5:0]$389 [0] }
   Optimizing cells in module \ph_wrapper.
   Optimizing cells in module $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.
-    Consolidated identical input bits for $mux cell $procmux$2305:
+    Consolidated identical input bits for $mux cell $procmux$2307:
       Old ports: A=33'000000000000000000000000000000000, B=33'111111111111111111111111111111111, Y=$0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784
       New ports: A=1'0, B=1'1, Y=$0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0]
       New connections: $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [32:1] = { $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] $0$memwr$\mem$packet_handler.v:473$780_EN[32:0]$784 [0] }
   Optimizing cells in module $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem.
   Optimizing cells in module \packet_handler.
-    New ctrl vector for $pmux cell $procmux$2379: { $auto$opt_reduce.cc:138:opt_pmux$2990 $procmux$2423_CMP }
-    Consolidated identical input bits for $mux cell $procmux$2512:
+    New ctrl vector for $pmux cell $procmux$2381: { $auto$opt_reduce.cc:138:opt_pmux$2992 $procmux$2425_CMP }
+    Consolidated identical input bits for $mux cell $procmux$2514:
       Old ports: A=0, B=32'11111111111111111111111111111111, Y=$0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43
       New ports: A=1'0, B=1'1, Y=$0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0]
       New connections: $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [31:1] = { $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] $0$memwr$\packetTracker$packet_handler.v:215$2_EN[31:0]$43 [0] }
-    New ctrl vector for $pmux cell $procmux$2362: { $procmux$2422_CMP $auto$opt_reduce.cc:138:opt_pmux$2992 $procmux$2425_CMP }
+    New ctrl vector for $pmux cell $procmux$2364: { $procmux$2424_CMP $auto$opt_reduce.cc:138:opt_pmux$2994 $procmux$2427_CMP }
   Optimizing cells in module \packet_handler.
 Performed a total of 144 changes.
 
 3.7.5. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\ph_wrapper'.
-Computing hashes of 759 cells of `\ph_wrapper'.
+Computing hashes of 760 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 596 cells of `\ph_wrapper'.
+Computing hashes of 597 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 577 cells of `\ph_wrapper'.
+Computing hashes of 578 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 572 cells of `\ph_wrapper'.
+Computing hashes of 573 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 569 cells of `\ph_wrapper'.
+Computing hashes of 570 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 567 cells of `\ph_wrapper'.
+Computing hashes of 568 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
-Computing hashes of 565 cells of `\ph_wrapper'.
+Computing hashes of 566 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
 <suppressed ~582 debug messages>
 Finding identical cells in module `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem'.
@@ -1430,7 +1430,7 @@ Running muxtree optimizer on module \packet_handler..
   Evaluating internal representation of mux trees.
   Analyzing evaluation results.
 Removed 0 multiplexer ports.
-<suppressed ~368 debug messages>
+<suppressed ~369 debug messages>
 
 3.7.10. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
   Optimizing cells in module \ph_wrapper.
@@ -1440,7 +1440,7 @@ Performed a total of 0 changes.
 
 3.7.11. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\ph_wrapper'.
-Computing hashes of 565 cells of `\ph_wrapper'.
+Computing hashes of 566 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
 Finding identical cells in module `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem'.
 Computing hashes of 7 cells of `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem'.
@@ -1463,10 +1463,9 @@ Optimizing module packet_handler.
 3.7.14. Finished fast OPT passes. (There is nothing left to do.)
 
 3.8. Executing WREDUCE pass (reducing word size of cells).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2980 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2981 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2902 (m_qwords).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2903 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2982 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2983 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2904 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2905 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2906 (m_qwords).
@@ -1543,43 +1542,42 @@ Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2977 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2978 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2979 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2982 (m_qwords).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2983 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2857 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2858 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2980 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2984 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2985 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2859 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2860 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2861 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2862 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2863 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2864 (m_qwords).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2894 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2865 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2866 (m_qwords).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2867 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2895 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2868 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2896 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2867 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2868 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2869 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2870 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2897 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2870 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2898 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2871 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2872 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2899 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2873 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2874 (m_qwords).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2984 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2875 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2898 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2876 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2986 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2877 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2899 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2900 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2878 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2879 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2901 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2880 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2881 (m_qcyc).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2900 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2882 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2883 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2902 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2884 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2885 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2886 (m_qwords).
@@ -1589,8 +1587,10 @@ Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2890 (m_qwords).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2891 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2892 (m_qwords).
-Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2901 (m_qcyc).
 Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2893 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2894 (m_qwords).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2903 (m_qcyc).
+Removed top 26 address bits (of 32) from memory init port ph_wrapper.$auto$proc_memwr.cc:47:proc_memwr$2895 (m_qcyc).
 Removed top 13 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:57$div$237 ($div).
 Removed top 13 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:57$sub$236 ($sub).
 Removed top 3 bits (of 9) from mux cell ph_wrapper.$ph_wrapper.sv:59$ternary$241 ($mux).
@@ -1606,35 +1606,35 @@ Removed top 295 bits (of 296) from port B of cell ph_wrapper.$ph_wrapper.sv:234$
 Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:311$gt$630 ($gt).
 Removed top 13 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:312$ge$638 ($ge).
 Removed top 13 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:314$eq$642 ($eq).
-Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:338$gt$676 ($gt).
-Removed top 5 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:341$eq$682 ($eq).
-Removed top 3 bits (of 9) from port B of cell ph_wrapper.$ph_wrapper.sv:362$sub$711 ($sub).
-Removed top 8 bits (of 9) from port B of cell ph_wrapper.$ph_wrapper.sv:364$add$712 ($add).
-Removed top 1 bits (of 2) from port B of cell ph_wrapper.$ph_wrapper.sv:371$eq$720 ($eq).
-Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:376$add$727 ($add).
-Removed top 3 bits (of 4) from port B of cell ph_wrapper.$ph_wrapper.sv:382$add$730 ($add).
-Removed top 7 bits (of 8) from port B of cell ph_wrapper.$ph_wrapper.sv:385$add$737 ($add).
-Removed top 12 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:388$ge$738 ($ge).
-Removed top 10 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:388$le$739 ($le).
-Removed top 3 bits (of 4) from port B of cell ph_wrapper.$ph_wrapper.sv:389$add$741 ($add).
-Removed top 11 bits (of 16) from port Y of cell ph_wrapper.$ph_wrapper.sv:389$add$741 ($add).
-Removed top 11 bits (of 16) from port A of cell ph_wrapper.$ph_wrapper.sv:389$eq$742 ($eq).
-Removed top 2 bits (of 6) from port A of cell ph_wrapper.$ph_wrapper.sv:393$add$752 ($add).
-Removed top 4 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:393$add$752 ($add).
-Removed top 1 bits (of 6) from port Y of cell ph_wrapper.$ph_wrapper.sv:393$add$752 ($add).
-Removed top 5 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:394$add$753 ($add).
-Removed top 6 bits (of 7) from port B of cell ph_wrapper.$ph_wrapper.sv:395$add$754 ($add).
-Removed top 10 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:402$eq$757 ($eq).
-Removed top 12 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:406$sub$759 ($sub).
-Removed top 10 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:406$eq$760 ($eq).
-Removed top 7 bits (of 8) from port B of cell ph_wrapper.$ph_wrapper.sv:417$add$764 ($add).
-Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:418$gt$765 ($gt).
-Removed top 5 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:420$add$769 ($add).
-Removed top 6 bits (of 7) from port B of cell ph_wrapper.$ph_wrapper.sv:421$sub$770 ($sub).
-Removed top 7 bits (of 8) from port B of cell ph_wrapper.$ph_wrapper.sv:425$add$772 ($add).
-Removed top 3 bits (of 9) from port B of cell ph_wrapper.$ph_wrapper.sv:428$sub$774 ($sub).
+Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:340$gt$676 ($gt).
+Removed top 5 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:343$eq$682 ($eq).
+Removed top 3 bits (of 9) from port B of cell ph_wrapper.$ph_wrapper.sv:364$sub$711 ($sub).
+Removed top 8 bits (of 9) from port B of cell ph_wrapper.$ph_wrapper.sv:366$add$712 ($add).
+Removed top 1 bits (of 2) from port B of cell ph_wrapper.$ph_wrapper.sv:373$eq$720 ($eq).
+Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:378$add$727 ($add).
+Removed top 3 bits (of 4) from port B of cell ph_wrapper.$ph_wrapper.sv:384$add$730 ($add).
+Removed top 7 bits (of 8) from port B of cell ph_wrapper.$ph_wrapper.sv:387$add$737 ($add).
+Removed top 12 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:390$ge$738 ($ge).
+Removed top 10 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:390$le$739 ($le).
+Removed top 3 bits (of 4) from port B of cell ph_wrapper.$ph_wrapper.sv:391$add$741 ($add).
+Removed top 11 bits (of 16) from port Y of cell ph_wrapper.$ph_wrapper.sv:391$add$741 ($add).
+Removed top 11 bits (of 16) from port A of cell ph_wrapper.$ph_wrapper.sv:391$eq$742 ($eq).
+Removed top 2 bits (of 6) from port A of cell ph_wrapper.$ph_wrapper.sv:395$add$752 ($add).
+Removed top 4 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:395$add$752 ($add).
+Removed top 1 bits (of 6) from port Y of cell ph_wrapper.$ph_wrapper.sv:395$add$752 ($add).
+Removed top 5 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:396$add$753 ($add).
+Removed top 6 bits (of 7) from port B of cell ph_wrapper.$ph_wrapper.sv:397$add$754 ($add).
+Removed top 10 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:404$eq$757 ($eq).
+Removed top 12 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:408$sub$759 ($sub).
+Removed top 10 bits (of 16) from port B of cell ph_wrapper.$ph_wrapper.sv:408$eq$760 ($eq).
+Removed top 7 bits (of 8) from port B of cell ph_wrapper.$ph_wrapper.sv:419$add$764 ($add).
+Removed top 31 bits (of 32) from port B of cell ph_wrapper.$ph_wrapper.sv:420$gt$765 ($gt).
+Removed top 5 bits (of 6) from port B of cell ph_wrapper.$ph_wrapper.sv:422$add$769 ($add).
+Removed top 6 bits (of 7) from port B of cell ph_wrapper.$ph_wrapper.sv:423$sub$770 ($sub).
+Removed top 7 bits (of 8) from port B of cell ph_wrapper.$ph_wrapper.sv:427$add$772 ($add).
+Removed top 3 bits (of 9) from port B of cell ph_wrapper.$ph_wrapper.sv:430$sub$774 ($sub).
 Removed top 11 bits (of 16) from wire ph_wrapper.$ph_wrapper.sv:211$add$564_Y.
-Removed top 1 bits (of 6) from wire ph_wrapper.$ph_wrapper.sv:393$add$752_Y.
+Removed top 1 bits (of 6) from wire ph_wrapper.$ph_wrapper.sv:395$add$752_Y.
 Removed top 3 bits (of 9) from wire ph_wrapper.w_pres_now.
 Removed top 7 bits (of 9) from port B of cell packet_handler.$packet_handler.v:94$sub$8 ($sub).
 Removed top 8 bits (of 9) from port B of cell packet_handler.$packet_handler.v:94$sub$9 ($sub).
@@ -1664,12 +1664,12 @@ Removed top 1 bits (of 6) from port A of cell packet_handler.$packet_handler.v:2
 Removed top 31 bits (of 32) from port B of cell packet_handler.$packet_handler.v:242$add$69 ($add).
 Removed top 2 bits (of 4) from mux cell packet_handler.$packet_handler.v:315$ternary$87 ($mux).
 Removed top 10 bits (of 16) from port B of cell packet_handler.$packet_handler.v:366$eq$93 ($eq).
-Removed top 1 bits (of 4) from port B of cell packet_handler.$procmux$2423_CMP0 ($eq).
-Removed top 2 bits (of 4) from port B of cell packet_handler.$procmux$2424_CMP0 ($eq).
-Removed top 3 bits (of 4) from port B of cell packet_handler.$procmux$2425_CMP0 ($eq).
-Removed top 1 bits (of 2) from port B of cell packet_handler.$procmux$2507_CMP0 ($eq).
-Removed top 1 bits (of 2) from port B of cell packet_handler.$procmux$2538_CMP0 ($eq).
-Removed top 1 bits (of 2) from port B of cell packet_handler.$procmux$2545_CMP0 ($eq).
+Removed top 1 bits (of 4) from port B of cell packet_handler.$procmux$2425_CMP0 ($eq).
+Removed top 2 bits (of 4) from port B of cell packet_handler.$procmux$2426_CMP0 ($eq).
+Removed top 3 bits (of 4) from port B of cell packet_handler.$procmux$2427_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell packet_handler.$procmux$2509_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell packet_handler.$procmux$2540_CMP0 ($eq).
+Removed top 1 bits (of 2) from port B of cell packet_handler.$procmux$2547_CMP0 ($eq).
 Removed top 2 bits (of 4) from wire packet_handler.$packet_handler.v:315$ternary$87_Y.
 Removed top 1 bits (of 3) from wire packet_handler.$packet_handler.v:101$add$12_Y.
 Removed top 7 bits (of 17) from wire packet_handler.n_actual.
@@ -1693,7 +1693,7 @@ Optimizing module packet_handler.
 
 3.11.2. Executing OPT_MERGE pass (detect identical cells).
 Finding identical cells in module `\ph_wrapper'.
-Computing hashes of 435 cells of `\ph_wrapper'.
+Computing hashes of 436 cells of `\ph_wrapper'.
 Finding duplicate cells in `\ph_wrapper'.
 Finding identical cells in module `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem'.
 Computing hashes of 6 cells of `$paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem'.
@@ -1768,13 +1768,13 @@ Finding unused cells or wires in module \packet_handler..
 
         +----------Local Count, excluding submodules.
         | 
-      399 wires
-     6830 wire bits
+      400 wires
+     6831 wire bits
        62 public wires
      1881 public wire bits
        13 ports
       348 port bits
-      434 cells
+      435 cells
        12   $add
        52   $check
        41   $dff
@@ -1788,7 +1788,7 @@ Finding unused cells or wires in module \packet_handler..
        14   $logic_not
         5   $lt
         2   $mem_v2
-      203   $mux
+      204   $mux
         1   $ne
         7   $sub
         1 submodules
@@ -1798,14 +1798,14 @@ Finding unused cells or wires in module \packet_handler..
 
         +----------Count including submodules.
         | 
-      586 ph_wrapper
+      587 ph_wrapper
       146 packet_handler
         6   $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem
 
         +----------Count including submodules.
         | 
-      572 wires
-    11057 wire bits
+      573 wires
+    11058 wire bits
       117 public wires
      2993 public wire bits
        31 ports
@@ -1813,7 +1813,7 @@ Finding unused cells or wires in module \packet_handler..
         - memories
         - memory bits
         - processes
-      586 cells
+      587 cells
        23   $add
        20   $adff
         5   $and
@@ -1830,7 +1830,7 @@ Finding unused cells or wires in module \packet_handler..
         1   $logic_or
         5   $lt
         4   $mem_v2
-      254   $mux
+      255   $mux
         4   $ne
         1   $neg
         2   $not
@@ -1870,6 +1870,6 @@ Module ph_wrapper directly or indirectly contains formal properties -> setting "
 6. Executing RTLIL backend.
 Output filename: ../model/design.il
 
-End of script. Logfile hash: d153b99a6a, time: 0.26s, user: 0.24s, system: 0.04s, MEM: 27.18 MB peak
+End of script. Logfile hash: f4bc4c97fb, time: 0.26s, user: 0.24s, system: 0.03s, MEM: 26.93 MB peak
 Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
-Time spent: 23% 2x check (0 sec), 14% 5x opt_clean (0 sec), ...
+Time spent: 22% 2x check (0 sec), 14% 1x proc_mux (0 sec), ...

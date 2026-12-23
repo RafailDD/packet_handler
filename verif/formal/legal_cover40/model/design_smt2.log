@@ -91,28 +91,28 @@ Module ph_wrapper directly or indirectly contains formal properties -> setting "
 
         +----------Local Count, excluding submodules.
         | 
-      287 wires
-     2029 wire bits
-       62 public wires
-     1011 public wire bits
+      305 wires
+     2124 wire bits
+       64 public wires
+     1027 public wire bits
        13 ports
       348 port bits
-      294 cells
-       11   $add
+      312 cells
+       12   $add
        13   $anyseq
        15   $assume
        10   $cover
-        9   $eq
+       10   $eq
         7   $eqx
-       40   $ff
+       42   $ff
         3   $ge
         2   $gt
         3   $le
-       35   $logic_and
-       10   $logic_not
+       39   $logic_and
+       11   $logic_not
         2   $lt
         1   $mem_v2
-      126   $mux
+      135   $mux
         1   $ne
         1   $not
         5   $sub
@@ -123,40 +123,40 @@ Module ph_wrapper directly or indirectly contains formal properties -> setting "
 
         +----------Count including submodules.
         | 
-      494 ph_wrapper
+      512 ph_wrapper
       190 packet_handler
        10   $paramod$2da5f9abca60a18de0d3da464cb6a66ff61c3590\ph_fifo_mem
 
         +----------Count including submodules.
         | 
-      506 wires
-     7912 wire bits
-      141 public wires
-     2989 public wire bits
+      524 wires
+     8007 wire bits
+      143 public wires
+     3005 public wire bits
        31 ports
       770 port bits
         - memories
         - memory bits
         - processes
-      494 cells
-       22   $add
+      512 cells
+       23   $add
         5   $and
        21   $anyinit
        17   $anyseq
        17   $assume
        10   $cover
-       23   $eq
+       24   $eq
         7   $eqx
-       40   $ff
+       42   $ff
         5   $ge
         2   $gt
         5   $le
-       41   $logic_and
-       13   $logic_not
+       45   $logic_and
+       14   $logic_not
         1   $logic_or
         2   $lt
         3   $mem_v2
-      217   $mux
+      226   $mux
         4   $ne
         1   $neg
         5   $not
@@ -179,6 +179,6 @@ Creating SMT-LIBv2 representation of module $paramod$2da5f9abca60a18de0d3da464cb
 Creating SMT-LIBv2 representation of module packet_handler.
 Creating SMT-LIBv2 representation of module ph_wrapper.
 
-End of script. Logfile hash: ddbd127e2e, time: 0.03s, user: 0.01s, system: 0.03s, MEM: 15.91 MB peak
+End of script. Logfile hash: 29309813e9, time: 0.02s, user: 0.02s, system: 0.02s, MEM: 17.20 MB peak
 Yosys 0.72+113 (git sha1 9e486d9dc, Release, Clang /usr/bin/clang++ 21.1.8)
-Time spent: 66% 2x write_smt2 (0 sec), 21% 2x read_rtlil (0 sec), ...
+Time spent: 74% 2x write_smt2 (0 sec), 16% 2x read_rtlil (0 sec), ...
