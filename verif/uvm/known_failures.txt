@@ -15,6 +15,11 @@ test_throughput_output_backtoback 2 BUG-200
 test_throughput_output_backtoback 3 BUG-200
 test_throughput_output_backtoback 4 BUG-200
 test_throughput_output_backtoback 5 BUG-200
+test_latency_full_rate 1 BUG-200
+test_latency_full_rate 2 BUG-200
+test_latency_full_rate 3 BUG-200
+test_latency_full_rate 4 BUG-200
+test_latency_full_rate 5 BUG-200
 
 # BUG-400 (L=37 payload emitted as P mod 2^296 instead of floor(P/2^24))
 fmt_lengths_test 1 BUG-400

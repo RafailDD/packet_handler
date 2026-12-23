@@ -37,8 +37,8 @@ TESTS="base_test smoke_test random_test \
   test_throughput_input test_throughput_output_backtoback \
   test_output_backpressure test_full_buffer_plus_stall test_stall_resume \
   test_backtoback_packets test_backtoback_words \
-  test_ordering_random test_latency_min_n4 test_latency_queued \
-  test_latency_stalled test_no_timeout_input test_no_timeout_output \
+  test_ordering_random test_latency_min_n4 test_latency_full_rate \
+  test_latency_queued test_latency_stalled test_no_timeout_input test_no_timeout_output \
   test_random_stress"
 
 TB_SRC="packet_if.sv ph_rand_pkg.sv ph_vif_pkg.sv ph_items_pkg.sv sva/port_sva.sv \

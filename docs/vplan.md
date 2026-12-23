@@ -101,7 +101,7 @@ assertions, **both** = SB + SVA. Stimulus: **D** = directed, **R** = random.
 | VP-13 | SPEC-5.3 | Wrap-around: seq 0xFFFFFFFF → 0 is continuous (no pulse); wrap with a gap pulses | D | SB+SVA | cp: seq near wrap; bins: …0xFFFFFFFE→0xFFFFFFFF→0 (continuous), 0xFFFFFFFF→2 (pulse), 0xFFFFFFFF→0xFFFFFFFF (duplicate pulse) | test_seq_wraparound_continuous, test_seq_wraparound_gap | P1 |
 | VP-14 | SPEC-3.3, 5.2, 5.5 | All stream IDs 1–32 (incl. boundaries 1 and 32), first packet per stream never pulses, interleaved streams tracked independently; after reset each stream is "first" again | D+R | SB | cp: streamId; bins: 1..32 each ≥1 first-packet + subsequent; cross: streamId × seq behaviour; cp: post-reset first packet | test_all_streams_first_packet, test_stream_boundaries, test_interleaved_streams, test_stream_history_after_reset | P1 |
 | VP-15 | SPEC-6.1 | Throughput: input sustains 1 word/clock while `o_ready`=1; output sustains one packet per `2+n` clocks for back-to-back packets with `i_ready`=1 | D (saturated input, i_ready=1) | both | cp: cycles between consumed outputs for back-to-back packets; bins: 2+n for n=1..10 | test_throughput_input, test_throughput_output_backtoback | P2 |
-| VP-16 | SPEC-6.2 | Minimum latency: final word accepted in cycle N, output free & `i_ready`=1 → `o_valid`=1 in cycle N+4, never shorter; longer when buffered/stalled | D | SB | cp: latency; bins: exactly 4 (free output), >4 (queued), >4 (stalled) | test_latency_min_n4, test_latency_queued, test_latency_stalled | P1 |
+| VP-16 | SPEC-6.2 | Exact latency: final word accepted in cycle N → `o_valid`=1 in cycle N+4 whenever no output stall or earlier-stall backlog applies; at full input rate with `i_ready`=1 every packet has latency exactly 4, including packets accepted while an earlier packet is pending; latency is longer only during an output stall or behind its backlog, and never shorter | D | SB | cp: latency; bins: exactly 4, >4 behind an earlier-stall backlog (`gt4_queued`), >4 during an output stall (`gt4_stalled`); diagnostic violation bins: >4 without stall/backlog (`gt4_other`), <4 (`lt4`) | test_latency_min_n4, test_latency_full_rate, test_latency_queued, test_latency_stalled | P1 |
 | VP-17 | SPEC-6.3 | No timeouts anywhere: missing `i_last`, deasserted `i_valid`, deasserted `i_ready` stall indefinitely without error/loss/spurious output | D+R (long stalls, 1000+ cycles) | both | cp: stall duration; bins: short / long / very long; cross: stall on input side × output side | test_no_timeout_input, test_no_timeout_output | P2 |
 | VP-18 | SPEC-7.1 | `o_msgLengthError`: framing solely by `i_last`; at final-word acceptance checks 9≤`msgLength`≤45 **and** n = ceil((msgLength−8)/4); on failure one-cycle pulse in the cycle after the final word accepted; no effect on `o_data`/`o_valid`/`o_packetLost`; stays 0 when checks pass; flagged packet still emitted normally | D (msgLength = 0, 8, 9, 45, 46, 0xFFFF; consistent vs inconsistent n) + R | both | cp: msgLength check; bins: pass, range-low fail, range-high fail, count-mismatch fail; cp: pulse width = 1 cycle; cross: error pulse × packet still emitted | test_msglength_valid, test_msglength_range_low, test_msglength_range_high, test_msglength_count_mismatch, test_msglength_error_timing, test_msglength_error_packet_still_emitted | P1 |
 | VP-19 | SPEC-2.2, 4.4 | Output back-pressure: `i_ready` patterns (held 0 long, single-cycle pulses, random) combined with input back-pressure (buffer full while output stalled) — no loss, no spurious output, correct resume | R + D | both | cp: i_ready pattern × fill level; bins: (ready held 0, full), (ready held 0, not full), (toggling, full), (random, any) | test_output_backpressure, test_full_buffer_plus_stall, test_stall_resume | P1 |
@@ -138,6 +138,31 @@ rebuild exceeded the local command timeout and remains for CI job `verif-uvm`.
 | SPEC-7.4 | `i_last` asserted on a header word | Illegal input; out of contract (documented recovery is reset, SPEC-7.5, which **is** tested in VP-02) — "blocked on spec" |
 
 SPEC-8 confirms no `[OPEN]` items remain, so nothing else is blocked.
+
+### Implementation status — packet_handler V7b
+
+VP-16 now implements the clarified SPEC-6.2 without changing RTL or the spec.
+`test_latency_full_rate` drives twelve back-to-back one-payload-word packets
+with `i_ready` held at 1 and checks first-valid and consume latency exactly 4
+for every packet, including the eleven accepted while an earlier packet was
+pending. `test_latency_queued` holds the output stalled, queues seven packets,
+releases the output, and checks that all six packets behind the stalled head
+have latency greater than 4. `test_latency_min_n4` and
+`test_latency_stalled` are unchanged.
+
+The system monitor distinguishes ordinary pending packets from a backlog
+caused by an output stall. Consequently, full-rate packets accepted behind an
+earlier pending packet no longer populate `gt4_queued`; that bin is reserved
+for packets behind an earlier-stall backlog. Unexplained latency greater than
+4 populates `gt4_other`, while `lt4` remains a violation diagnostic.
+
+Local verification used OSS CAD Suite 2026-12-22 (Verilator 5.055), `-j 2`,
+`-O0`, and no Docker. For seeds 1–5, all fifteen `test_latency_min_n4`,
+`test_latency_queued`, and `test_latency_stalled` runs passed. Each queued run
+recorded `gt4_queued=6` and `gt4_stalled=1`. The five full-rate runs failed
+only on the expected BUG-200 exact-latency checks (22 errors per seed), with
+`eq4=1`, `gt4_other=11`, and `gt4_queued=0`; all five are listed under BUG-200
+in `known_failures.txt`. The full regression remains for CI job `verif-uvm`.
 
 ### Implementation status — packet_handler V7
 
