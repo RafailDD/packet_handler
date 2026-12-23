@@ -8,8 +8,8 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 
 ## Summary
 
-- Completed: **4/10**
-- Caught: **4**
+- Completed: **5/10**
+- Caught: **5**
 - Missed: **0**
 
 | Mutant | Feature | Spec section(s) | Result |
@@ -18,6 +18,7 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 | M02 | Wrap-around | SPEC-5.3 | Caught |
 | M03 | Buffer full | SPEC-2.1, SPEC-2.2 | Caught |
 | M04 | Output stall | SPEC-4.4 | Caught |
+| M05 | Reset | SPEC-1.2, SPEC-7.5 | Caught |
 
 ## Detailed results
 
@@ -56,3 +57,12 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 - **Result:** **Caught**.
 - **Catching test(s):** `smoke_test`, `random_test`, `test_valid_while_not_ready`, `fmt_packetlost_stall_test`, `fmt_random_test`, `test_accept_rule`, `test_ready_independence`, `test_buffer_fill_255`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_backpressure_random`, `test_output_handshake`, `test_output_stall_hold`, `test_output_valid_gap`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_stall_resume`, `test_ordering_random`, `test_latency_queued`, `test_latency_stalled`, `test_no_timeout_output`, `test_random_stress`.
 - **Regression note:** 23 failed and 28 passed out of 51 registered runs; regression exit code 2.
+
+### M05 — Reset
+
+- **Spec broken:** SPEC-1.2, SPEC-7.5.
+- **Port-level effect:** Driving i_rst_n low does not immediately force the specified reset values at o_ready, o_valid, o_data, o_packetLost, and o_msgLengthError; reset behavior waits for a clock edge.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `test_reset_outputs`, `test_reset_async_deassert`, `test_reset_mid_header_w0`, `test_reset_mid_seq`, `test_reset_mid_payload`, `test_reset_after_last`, `test_reset_right_after_release`, `fmt_streams_test`.
+- **Regression note:** 8 failed and 43 passed out of 51 registered runs; regression exit code 2.
