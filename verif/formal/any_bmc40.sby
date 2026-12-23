@@ -1,0 +1,17 @@
+# Config B ("any input", no packet-format assumptions), bounded, 40 cycles.
+[options]
+mode bmc
+depth 40
+timeout 1500
+
+[engines]
+smtbmc boolector
+
+[script]
+read_verilog -sv packet_handler.v
+read_verilog -sv ph_wrapper.sv
+prep -top ph_wrapper
+
+[files]
+../../packet_handler.v
+ph_wrapper.sv

@@ -1,0 +1,17 @@
+# Config A ("legal packets", -DPH_LEGAL), deeper bounded check, 150 cycles.
+[options]
+mode bmc
+depth 150
+timeout 1680
+
+[engines]
+smtbmc boolector
+
+[script]
+read_verilog -sv -DPH_LEGAL packet_handler.v
+read_verilog -sv -DPH_LEGAL ph_wrapper.sv
+prep -top ph_wrapper
+
+[files]
+../../packet_handler.v
+ph_wrapper.sv
