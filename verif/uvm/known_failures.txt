@@ -1,5 +1,5 @@
-# known_failures.txt — tests that fail because of a known open DUT bug.
-# Format: <test name> <seed> <BUG-NNN>
+# known_failures.txt — tests that fail for a recorded known cause.
+# Format: <test name> <seed> <BUG-NNN|SPEC-conflict>
 # Such entries are reported as "known-fail" in reports/summary.md and do
 # not block CI. A listed test that passes is reported as "XPASS (fixed?)"
 # and also does not block CI. Any other failure fails the regression.
@@ -8,6 +8,18 @@
 # symptom legal); its lines are removed. New causes found while aligning the
 # test bench with the updated spec: BUG-400 (L=37 payload placement) and
 # BUG-401 (o_ready late release after a consume while full).
+#
+# SPEC-6.1 versus SPEC-6.2 at full input rate: decision B requires consume
+# edges 2+n apart, while back-to-back last-word accepts are also 2+n apart.
+# With the first packet's latency exactly 4, every latency in the burst is
+# therefore 4. The full-rate queued >4 check and gt4_queued bin are thus
+# unsatisfiable together with SPEC-6.1. The test remains unchanged pending
+# an owner spec resolution; this is a spec conflict, not a DUT bug.
+test_latency_queued 1 SPEC-6.1-vs-SPEC-6.2
+test_latency_queued 2 SPEC-6.1-vs-SPEC-6.2
+test_latency_queued 3 SPEC-6.1-vs-SPEC-6.2
+test_latency_queued 4 SPEC-6.1-vs-SPEC-6.2
+test_latency_queued 5 SPEC-6.1-vs-SPEC-6.2
 
 # BUG-200
 test_throughput_output_backtoback 1 BUG-200

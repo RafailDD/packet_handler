@@ -49,8 +49,8 @@ scripts/regress.sh   regression driver (make regress SEEDS=N)
 scripts/merge_cov.py merge coverage.json across seeds
 scripts/cov_html.py  fallback HTML report from Verilator coverage .dat
 scripts/cov_probe.sv covergroup support probe
-known_failures.txt   tests failing due to known open bugs (BUG-NNN); reported
-                     as "known-fail" and do not block CI
+known_failures.txt   tests failing for a recorded DUT bug (BUG-NNN) or spec
+                     conflict; reported as "known-fail" and do not block CI
 ```
 
 ## Usage
@@ -76,8 +76,10 @@ seeds `1..N` and writes:
 A run that fails because of a known open DUT bug must be listed in
 `known_failures.txt` as `<test> <seed> <BUG-NNN>` (bug report in
 `bugs/BUG-NNN.md`); it is reported as "known-fail" and does not fail the
-regression. A listed test that passes is reported as "XPASS (fixed?)" and
-also does not fail the regression. Any other failure fails the regression.
+regression. A spec inconsistency uses a `<SPEC-conflict>` cause instead and
+keeps the conflicting check unchanged pending an owner spec resolution. A
+listed test that passes is reported as "XPASS (fixed?)" and also does not
+fail the regression. Any other failure fails the regression.
 
 ## Checks implemented (spec sections)
 
