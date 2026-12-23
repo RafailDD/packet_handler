@@ -112,6 +112,15 @@ jobs:
   # request with fixed seeds; uploads the summary + coverage reports.
   verif-uvm:
     runs-on: ubuntu-latest
+    timeout-minutes: ${{ github.event_name == 'pull_request' && 15 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - build: flops
+            sram: "0"
+          - build: sram
+            sram: "1"
 
     steps:
     - uses: actions/checkout@v4
@@ -122,15 +131,23 @@ jobs:
       run: |
         docker run --rm --entrypoint bash -v "$PWD":/work -w /work \
           verilator/verilator:v5.052 -c \
-          "apt-get update && apt-get install -y --no-install-recommends ca-certificates git make z3 perl perl-doc python3 && make -C verif/uvm regress SEEDS=5"
+          "apt-get update && apt-get install -y --no-install-recommends ca-certificates git make z3 perl perl-doc python3 && make -C verif/uvm regress SEEDS=5 SRAM=${{ matrix.sram }}"
+
+    - name: Close and check required functional coverage on claude-main
+      if: github.event_name == 'push' && github.ref_name == 'refs/heads/claude-main'
+      run: |
+        docker run --rm --entrypoint bash -v "$PWD":/work -w /work \
+          verilator/verilator:v5.052 -c \
+          "apt-get update && apt-get install -y --no-install-recommends ca-certificates git make z3 perl perl-doc python3 && make -C verif/uvm coverage-closure check-cov SRAM=${{ matrix.sram }}"
 
     - name: Upload UVM regression reports
       if: always()
       uses: actions/upload-artifact@v4
       with:
-        name: verif-uvm-reports
+        name: verif-uvm-reports-${{ matrix.build }}
         path: |
           verif/uvm/reports/
+          verif/uvm/COVERAGE_HOLES.md
 
   synthesis:
     if: github.ref_name != 'claude-experimenting' || contains(github.event.head_commit.message, '[run ci]')
