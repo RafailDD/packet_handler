@@ -1,5 +1,9 @@
 # PROGRESS.md — spec-writer log
 
+## Mutation testing session
+
+Measured the seed-1 UVM regression with realistic single mutants in fresh temporary copies outside the repository, covering sequence tracking, wrap-around, buffer full, output stall, reset, length checking, byte placement, latency, and throughput. Progress: **10/10** mutants completed; **10 caught**, **0 missed**. Latest result: **M10 caught**. Only port-level effects and catching tests are recorded in `docs/mutation-report.md`; `packet_handler.v` remains unchanged in the repository. (packet_handler M1)
+
 ## Spec-alignment verification session (packet_handler V7)
 
 Verification agent session aligning the UVM test bench with the updated
