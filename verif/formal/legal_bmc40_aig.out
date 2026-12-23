@@ -1,5 +1,0 @@
-SBY 18:23:15 [legal_bmc40_aig] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/../../packet_handler.v' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_bmc40_aig/src/packet_handler.v'.
-SBY 18:23:15 [legal_bmc40_aig] Copy '/workspace/github__RafailDD__packet_handler/verif/formal/ph_wrapper.sv' to '/workspace/github__RafailDD__packet_handler/verif/formal/legal_bmc40_aig/src/ph_wrapper.sv'.
-SBY 18:23:15 [legal_bmc40_aig] engine_0: aigbmc
-SBY 18:23:15 [legal_bmc40_aig] ERROR: Invalid engine 'aigbmc' for bmc mode.
-rc=1
