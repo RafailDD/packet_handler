@@ -8,8 +8,8 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 
 ## Summary
 
-- Completed: **9/10**
-- Caught: **9**
+- Completed: **10/10**
+- Caught: **10**
 - Missed: **0**
 
 | Mutant | Feature | Spec section(s) | Result |
@@ -23,6 +23,7 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 | M07 | Byte placement | SPEC-4.2, SPEC-4.3 | Caught |
 | M08 | Latency and throughput | SPEC-6.1, SPEC-6.2 | Caught |
 | M09 | Output stall and data retention | SPEC-4.2, SPEC-4.4 | Caught |
+| M10 | Reset history | SPEC-5.5, SPEC-7.5 | Caught |
 
 ## Detailed results
 
@@ -106,3 +107,18 @@ A mutant is **caught** when at least one registered test fails and **missed** wh
 - **Result:** **Caught**.
 - **Catching test(s):** `smoke_test`, `random_test`, `test_reset_async_deassert`, `test_msglength_valid`, `fmt_lengths_test`, `fmt_random_test`, `test_payload_len_37`, `test_accept_rule`, `test_ready_independence`, `test_buffer_fill_255`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_backpressure_random`, `test_throughput_input`, `test_throughput_output_backtoback`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_backtoback_packets`, `test_ordering_random`, `test_random_stress`.
 - **Regression note:** 21 failed and 30 passed out of 51 registered runs; regression exit code 2.
+
+### M10 — Reset history
+
+- **Spec broken:** SPEC-5.5, SPEC-7.5.
+- **Port-level effect:** After a later reset, the first packet on streamId 1 can raise o_packetLost by using pre-reset sequence history instead of being treated as the stream’s first packet.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `test_reset_outputs`, `fmt_streams_test`.
+- **Regression note:** 2 failed and 49 passed out of 51 registered runs; regression exit code 2.
+
+## Assessment
+
+For these ten mutants at seed 1, detection was **10/10 (100%)**. Every requested feature area had at least one catching test, and there are no missed mutants to disposition. Each functional summary contained 51 registered test runs.
+
+This measures only the selected mutants and the single requested seed; it is not proof that other defects or seeds would be detected.
