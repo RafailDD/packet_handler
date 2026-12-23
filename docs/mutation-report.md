@@ -1,0 +1,28 @@
+# Mutation test report — packet_handler M1
+
+## Method
+
+Each mutant was introduced one at a time into a fresh temporary copy outside the repository. The repository RTL was never edited. Every counted run compiled the mutant and executed `make -C verif/uvm regress SEEDS=1` with at most two jobs. Tool or setup failures are not counted as mutant results.
+
+A mutant is **caught** when at least one registered test fails and **missed** when the complete seed-1 regression passes. All descriptions below are limited to top-level port behaviour, so this report is safe for verification-only readers.
+
+## Summary
+
+- Completed: **1/10**
+- Caught: **1**
+- Missed: **0**
+
+| Mutant | Feature | Spec section(s) | Result |
+|---|---|---|---|
+| M01 | Sequence tracking | SPEC-5.2 | Caught |
+
+## Detailed results
+
+### M01 — Sequence tracking
+
+- **Spec broken:** SPEC-5.2.
+- **Port-level effect:** For a stream with an established sequence history, an in-order next sequence number can raise o_packetLost, while a backwards non-consecutive value can fail to raise it. The pulse remains on the input side.
+- **Compilation and run:** compiled successfully; the seed-1 regression produced a pass/fail summary.
+- **Result:** **Caught**.
+- **Catching test(s):** `smoke_test`, `random_test`, `test_valid_gaps`, `test_valid_gap_mid_packet`, `test_valid_while_not_ready`, `test_msglength_valid`, `test_msglength_range_low`, `test_msglength_range_high`, `test_msglength_count_mismatch`, `test_msglength_error_timing`, `test_msglength_error_packet_still_emitted`, `fmt_lengths_test`, `fmt_streams_test`, `fmt_packetlost_test`, `fmt_packetlost_stall_test`, `fmt_random_test`, `test_accept_rule`, `test_ready_independence`, `test_buffer_fill_255`, `test_buffer_full_256`, `test_buffer_full_hold`, `test_buffer_release_after_consume`, `test_backpressure_random`, `test_output_valid_gap`, `test_throughput_input`, `test_throughput_output_backtoback`, `test_output_backpressure`, `test_full_buffer_plus_stall`, `test_stall_resume`, `test_backtoback_packets`, `test_backtoback_words`, `test_ordering_random`, `test_latency_full_rate`, `test_latency_queued`, `test_random_stress`.
+- **Regression note:** 35 failed and 16 passed out of 51 registered runs; regression exit code 2 was expected for this caught mutant.
