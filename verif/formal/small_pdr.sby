@@ -1,0 +1,16 @@
+# Small universal rules (-DPH_SMALL), unbounded proof attempt (PDR).
+[options]
+mode prove
+timeout 1680
+
+[engines]
+abc pdr
+
+[script]
+read_verilog -sv -DPH_SMALL packet_handler.v
+read_verilog -sv -DPH_SMALL ph_wrapper.sv
+prep -top ph_wrapper
+
+[files]
+../../packet_handler.v
+ph_wrapper.sv

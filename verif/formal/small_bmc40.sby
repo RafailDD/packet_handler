@@ -1,0 +1,18 @@
+# Small universal rules (-DPH_SMALL), bounded 40 cycles. Same rule subset
+# that small_pdr.sby tries unbounded.
+[options]
+mode bmc
+depth 40
+timeout 1500
+
+[engines]
+smtbmc boolector
+
+[script]
+read_verilog -sv -DPH_SMALL packet_handler.v
+read_verilog -sv -DPH_SMALL ph_wrapper.sv
+prep -top ph_wrapper
+
+[files]
+../../packet_handler.v
+ph_wrapper.sv

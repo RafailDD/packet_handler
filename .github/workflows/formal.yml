@@ -1,0 +1,59 @@
+name: Formal (SymbiYosys)
+
+# Port-rule formal checks for packet_handler, driven from verif/formal/.
+# Quick bounded checks (40 cycles) run on every PR/push to claude-main and
+# must stay within 20 minutes. The deeper bounded checks and the unbounded
+# PDR attempt run weekly and on manual dispatch.
+on:
+  push:
+    branches: [ "claude-main" ]
+  pull_request:
+    branches: [ "claude-main" ]
+  workflow_dispatch:
+  schedule:
+    - cron: '0 6 * * 1' # weekly, Mondays 06:00 UTC
+
+jobs:
+  formal-quick:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OSS CAD Suite (Yosys + SymbiYosys)
+        run: |
+          set -e
+          curl -sSL --retry 3 -o /tmp/occs.tgz \
+            https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-23/oss-cad-suite-linux-x64-20261223.tgz
+          ls -la /tmp/occs.tgz
+          sudo mkdir -p /opt/oss-cad-suite
+          sudo tar xzf /tmp/occs.tgz -C /opt/oss-cad-suite --strip-components=1
+          /opt/oss-cad-suite/bin/yosys -V
+          echo "/opt/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+      - name: Quick formal checks (bounded 40 cycles + covers)
+        working-directory: verif/formal
+        run: ./run_formal.sh quick
+
+  formal-deep:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install OSS CAD Suite (Yosys + SymbiYosys)
+        run: |
+          set -e
+          curl -sSL --retry 3 -o /tmp/occs.tgz \
+            https://github.com/YosysHQ/oss-cad-suite-build/releases/download/2026-12-23/oss-cad-suite-linux-x64-20261223.tgz
+          ls -la /tmp/occs.tgz
+          sudo mkdir -p /opt/oss-cad-suite
+          sudo tar xzf /tmp/occs.tgz -C /opt/oss-cad-suite --strip-components=1
+          /opt/oss-cad-suite/bin/yosys -V
+          echo "/opt/oss-cad-suite/bin" >> "$GITHUB_PATH"
+
+      - name: Deep formal checks (bounded 150 cycles + unbounded PDR attempt)
+        working-directory: verif/formal
+        run: ./run_formal.sh deep
